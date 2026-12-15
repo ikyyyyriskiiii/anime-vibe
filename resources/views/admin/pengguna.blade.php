@@ -1,0 +1,49 @@
+@extends('layouts.app')
+
+@section('title', 'Kelola Pengguna')
+
+@section('content')
+    <div class="page-head">
+        <div>
+            <h1>Kelola Pengguna</h1>
+            <p class="muted small">Halaman khusus admin.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Rak</th>
+                    <th>Ulasan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($pengguna as $u)
+                    <tr>
+                        <td>{{ $u->name }}</td>
+                        <td>{{ $u->email }}</td>
+                        <td><span class="badge">{{ $u->role }}</span></td>
+                        <td>{{ $u->rak_count }}</td>
+                        <td>{{ $u->ulasan_count }}</td>
+                        <td>
+                            @if ($u->id !== auth()->id())
+                                <form class="inline" action="{{ route('admin.pengguna.hapus', $u) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger">Hapus</button>
+                                </form>
+                            @else
+                                <span class="muted small">Akun Anda</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+@endsection

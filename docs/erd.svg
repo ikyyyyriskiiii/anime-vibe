@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/>
+    </marker>
+    <style>
+      .tbl rect { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
+      .tbl .head { fill: #1e293b; }
+      .tbl .hdr { fill: #ffffff; font-size: 16px; font-weight: 700; }
+      .tbl .row { fill: #0f172a; font-size: 13px; }
+      .tbl .pk { fill: #b45309; font-weight: 700; }
+      .tbl .fk { fill: #1d4ed8; font-weight: 700; }
+      .rel { stroke: #6b7280; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .lbl { fill: #475569; font-size: 12px; font-weight: 600; }
+      .title { fill: #0f172a; font-size: 26px; font-weight: 800; }
+      .sub { fill: #475569; font-size: 14px; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="900" fill="#f8fafc"/>
+  <text x="640" y="42" text-anchor="middle" class="title">ERD Anime Vibe</text>
+  <text x="640" y="66" text-anchor="middle" class="sub">4 tabel · 5 relasi foreign key · Convention: nama tabel Bahasa Indonesia tunggal</text>
+
+  <!-- USERS -->
+  <g class="tbl" transform="translate(60,110)">
+    <rect width="300" height="230" rx="8"/>
+    <path d="M0 8 Q0 0 8 0 H292 Q300 0 300 8 V38 H0 Z" class="head"/>
+    <text x="16" y="26" class="hdr">users</text>
+    <text x="16" y="64" class="row"><tspan class="pk">PK</tspan>  id</text>
+    <text x="16" y="90" class="row">     name</text>
+    <text x="16" y="116" class="row">     email (unique)</text>
+    <text x="16" y="142" class="row">     password</text>
+    <text x="16" y="168" class="row">     role (admin / user)</text>
+    <text x="16" y="194" class="row">     created_at, updated_at</text>
+  </g>
+
+  <!-- RAK -->
+  <g class="tbl" transform="translate(60,560)">
+    <rect width="300" height="200" rx="8"/>
+    <path d="M0 8 Q0 0 8 0 H292 Q300 0 300 8 V38 H0 Z" class="head"/>
+    <text x="16" y="26" class="hdr">rak</text>
+    <text x="16" y="64" class="row"><tspan class="pk">PK</tspan>  id</text>
+    <text x="16" y="90" class="row"><tspan class="fk">FK</tspan>  user_id → users.id</text>
+    <text x="16" y="116" class="row">     nama_rak</text>
+    <text x="16" y="142" class="row">     deskripsi</text>
+    <text x="16" y="168" class="row">     created_at, updated_at</text>
+  </g>
+
+  <!-- ANIME -->
+  <g class="tbl" transform="translate(480,110)">
+    <rect width="340" height="470" rx="8"/>
+    <path d="M0 8 Q0 0 8 0 H332 Q340 0 340 8 V38 H0 Z" class="head"/>
+    <text x="16" y="26" class="hdr">anime</text>
+    <text x="16" y="64" class="row"><tspan class="pk">PK</tspan>  id</text>
+    <text x="16" y="90" class="row">     mal_id (unique, ID Jikan)</text>
+    <text x="16" y="116" class="row"><tspan class="fk">FK</tspan>  user_id → users.id</text>
+    <text x="16" y="142" class="row"><tspan class="fk">FK</tspan>  rak_id → rak.id</text>
+    <text x="16" y="168" class="row">     judul</text>
+    <text x="16" y="194" class="row">     judul_alternatif</text>
+    <text x="16" y="220" class="row">     tahun</text>
+    <text x="16" y="246" class="row">     status</text>
+    <text x="16" y="272" class="row">     genre</text>
+    <text x="16" y="298" class="row">     favorit (boolean)</text>
+    <text x="16" y="324" class="row">     skor</text>
+    <text x="16" y="350" class="row">     episode, episode_ditonton</text>
+    <text x="16" y="376" class="row">     sinopsis, catatan</text>
+    <text x="16" y="402" class="row">     poster_url, trailer_youtube_id</text>
+    <text x="16" y="428" class="row">     created_at, updated_at</text>
+  </g>
+
+  <!-- ULASAN -->
+  <g class="tbl" transform="translate(920,300)">
+    <rect width="310" height="250" rx="8"/>
+    <path d="M0 8 Q0 0 8 0 H302 Q310 0 310 8 V38 H0 Z" class="head"/>
+    <text x="16" y="26" class="hdr">ulasan</text>
+    <text x="16" y="64" class="row"><tspan class="pk">PK</tspan>  id</text>
+    <text x="16" y="90" class="row"><tspan class="fk">FK</tspan>  anime_id → anime.id</text>
+    <text x="16" y="116" class="row"><tspan class="fk">FK</tspan>  user_id → users.id</text>
+    <text x="16" y="142" class="row">     rating (1-10)</text>
+    <text x="16" y="168" class="row">     tanggal_tonton</text>
+    <text x="16" y="194" class="row">     komentar</text>
+    <text x="16" y="220" class="row">     foto_hasil</text>
+    <text x="16" y="246" class="row">     created_at, updated_at</text>
+  </g>
+
+  <!-- relations -->
+  <!-- users -> rak (1 to N) -->
+  <path class="rel" d="M 210 340 L 210 560"/>
+  <text x="220" y="460" class="lbl">1 : N  (User hasMany Rak)</text>
+
+  <!-- users -> anime -->
+  <path class="rel" d="M 360 200 L 480 200"/>
+  <text x="372" y="190" class="lbl">1 : N</text>
+
+  <!-- rak -> anime -->
+  <path class="rel" d="M 360 620 L 420 620 L 420 430 L 480 430"/>
+  <text x="378" y="612" class="lbl">1 : N</text>
+
+  <!-- anime -> ulasan -->
+  <path class="rel" d="M 820 370 L 920 370"/>
+  <text x="840" y="360" class="lbl">1 : N</text>
+
+  <!-- users -> ulasan (long path around bottom) -->
+  <path class="rel" d="M 360 260 L 400 260 L 400 850 L 1075 850 L 1075 550"/>
+  <text x="640" y="842" class="lbl">1 : N  (User hasMany Ulasan)</text>
+</svg>
