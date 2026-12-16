@@ -8,7 +8,7 @@ Aplikasi koleksi anime pribadi: mencari dan mengimpor data anime dari API publik
 
 ## 1. Anggota Kelompok dan Peran
 
-> Lengkapi nama dan NIM anggota sebelum mengumpulkan.
+> Ganti nama dan NIM sesuai anggota kelompokmu.
 
 | Nama | NIM | Peran |
 |------|-----|-------|
@@ -16,17 +16,17 @@ Aplikasi koleksi anime pribadi: mencari dan mengimpor data anime dari API publik
 | *(nama anggota 2)* | *(NIM)* | Database |
 | *(nama anggota 3)* | *(NIM)* | Integrasi API |
 | *(nama anggota 4)* | *(NIM)* | CRUD & validasi |
-| *(nama anggota 5)* | *(NIM)* | Keamanan (login, role, Gate) |
-| *(nama anggota 6)* | *(NIM)* | File & API sendiri |
+| *(nama anggota 5)* | *(NIM)* | Keamanan + File & API sendiri |
 
 Pembagian tugas teknis yang dikerjakan di kode:
 
-- **Ketua / integrator**: layout Blade (`resources/views/layouts/app.blade.php`), navbar partial (`layouts/_navbar.blade.php`), routing (`routes/web.php`).
-- **Database**: migration (`database/migrations/`), model + relasi (`app/Models/`), seeder (`database/seeders/DatabaseSeeder.php`), ERD (`docs/erd.png`).
-- **Integrasi API**: `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php` lewat `AnimeApiService` (Guzzle), alur pencarian & impor (`AnimeController::cariJikan`, `importJikan`).
-- **CRUD & validasi**: `AnimeController`, `RakController`, `UlasanController` — validasi Bahasa Indonesia, `old()`, flash, konfirmasi hapus.
-- **Keamanan**: `AuthController`, `RoleMiddleware`, Gate di `AppServiceProvider`, halaman `resources/views/errors/403.blade.php`.
-- **File & API sendiri**: upload poster/ulasan ke disk `public` (`storage:link`), endpoint `routes/api.php` + API Resource (`app/Http/Resources/`), README ini.
+- **Anggota 1 — Ketua / integrator**: menyiapkan proyek Laravel, layout Blade (`resources/views/layouts/app.blade.php`), navbar partial (`resources/views/layouts/_navbar.blade.php`), routing (`routes/web.php`), dan menggabungkan kode semua anggota.
+- **Anggota 2 — Database**: migration (`database/migrations/`), model dan relasi (`app/Models/User.php`, `Anime.php`, `Rak.php`, `Ulasan.php`), seeder data contoh dan akun uji (`database/seeders/DatabaseSeeder.php`), ERD (`docs/erd.png`).
+- **Anggota 3 — Integrasi API**: service Guzzle `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php` lewat `AnimeApiService`, halaman pencarian (`resources/views/anime/import.blade.php`, `public/js/anime-import.js`) dan alur simpan API ke database (`AnimeController::cariJikan`, `importJikan`).
+- **Anggota 4 — CRUD & validasi**: `AnimeController`, `RakController`, `UlasanController` beserta view `resources/views/anime/`, `rak/`, `ulasan/` — validasi pesan Bahasa Indonesia, `old()`, flash sukses/gagal, konfirmasi hapus, form `_form.blade.php`.
+- **Anggota 5 — Keamanan + File & API sendiri** (merangkap dua peran karena kelompok 5 orang):
+  - Keamanan: login/register/logout (`app/Http/Controllers/Auth/AuthController.php`), `RoleMiddleware`, role admin/user, Gate di `app/Providers/AppServiceProvider.php`, halaman 403 (`resources/views/errors/403.blade.php`), halaman admin pengguna (`AdminController`, `resources/views/admin/pengguna.blade.php`).
+  - File & API sendiri: upload poster anime dan foto ulasan ke disk `public` (`storage:link`, validasi tipe dan ukuran, hapus file lama), endpoint `routes/api.php`, API Resource (`app/Http/Resources/`), `README.md`, dan `docs/`.
 
 ---
 
