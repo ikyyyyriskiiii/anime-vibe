@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AnimeController extends Controller
@@ -108,6 +109,7 @@ class AnimeController extends Controller
         }
         $data['user_id'] = $request->user()->id;
         Anime::create($data);
+        Cache::forget('anime.genres');
 
         return redirect()->route('anime.index')->with('success', 'Anime berhasil ditambahkan.');
     }
@@ -136,6 +138,7 @@ class AnimeController extends Controller
             $data['poster_url'] = asset('storage/' . $path);
         }
         $anime->update($data);
+        Cache::forget('anime.genres');
 
         return redirect()->route('anime.index')->with('success', 'Anime berhasil diperbarui.');
     }
@@ -152,8 +155,9 @@ class AnimeController extends Controller
     public function destroy(Anime $anime): RedirectResponse
     {
         Gate::authorize('kelola-anime', $anime);
+        $this->hapusPosterLama($anime);
         $anime->delete();
-        \Illuminate\Support\Facades\Cache::forget('anime.genres');
+        Cache::forget('anime.genres');
 
         return redirect()->route('anime.index')->with('success', 'Anime berhasil dihapus.');
     }
@@ -210,10 +214,16 @@ class AnimeController extends Controller
         $tersimpan = 0;
         $dilewati = 0;
         foreach ($data['items'] as $item) {
-            if (Anime::where('judul', $item['judul'])->exists()) {
+            $malId = $item['mal_id'] ?? null;
+
+            $sudahAda = ($malId !== null && Anime::where('mal_id', $malId)->exists())
+                || Anime::where('judul', $item['judul'])->exists();
+
+            if ($sudahAda) {
                 $dilewati++;
                 continue;
             }
+
             Anime::create([
                 'mal_id' => $item['mal_id'] ?? null,
                 'judul' => $item['judul'],
@@ -229,6 +239,10 @@ class AnimeController extends Controller
                 'user_id' => $request->user()?->id,
             ]);
             $tersimpan++;
+        }
+
+        if ($tersimpan > 0) {
+            Cache::forget('anime.genres');
         }
 
         return response()->json(['tersimpan' => $tersimpan, 'dilewati' => $dilewati]);
@@ -259,7 +273,7 @@ class AnimeController extends Controller
             'tahun' => ['nullable', 'integer', 'min:1917', 'max:2100'],
             'status' => ['required', 'in:Belum ditonton,Sedang ditonton,Selesai,Ditunda,Dibatalkan'],
             'genre' => ['nullable', 'string', 'max:200'],
-            'rak_id' => ['nullable', 'integer', 'exists:rak,id'],
+            'rak_id' => ['nullable', 'integer', Rule::exists('rak', 'id')->where('user_id', $request->user()?->id)],
             'favorit' => ['nullable', 'boolean'],
             'skor' => ['nullable', 'numeric', 'min:0', 'max:10'],
             'episode' => ['nullable', 'integer', 'min:1', 'max:10000'],

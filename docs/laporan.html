@@ -47,7 +47,7 @@
 
 <section class="page-break">
 <h2>1. Ringkasan Aplikasi</h2>
-<p>Anime Vibe adalah aplikasi koleksi anime pribadi berbasis Laravel 12 dan PHP 8.3. Data anime diambil dari API publik gratis <strong>Jikan v4</strong> (sumber data MyAnimeList) melalui Service class Guzzle, lalu disimpan ke database MySQL milik aplikasi. Pengguna dapat mencari, mengimpor, mengelompokkan ke rak, menulis ulasan dengan foto, mencatat progres tontonan, menandai favorit, dan mengekspor koleksi ke CSV. Sebagian data juga dibuka kembali sebagai REST API milik sendiri.</p>
+<p>Anime Vibe adalah aplikasi koleksi anime pribadi berbasis Laravel 12 dan PHP 8.3. Data anime diambil dari API publik gratis <strong>Jikan v4</strong> (sumber data MyAnimeList) melalui Service class Guzzle, lalu disimpan ke database MySQL milik aplikasi. Pengguna dapat mencari, mengimpor, mengelompokkan ke rak, menulis ulasan dengan foto, mencatat progres tontonan, dan menandai favorit. Sebagian data juga dibuka kembali sebagai REST API milik sendiri.</p>
 
 <h3>Identitas teknis</h3>
 <table>
@@ -63,12 +63,11 @@
 <h2>2. Anggota Kelompok dan Peran</h2>
 <table>
   <tr><th>Nama</th><th>NIM</th><th>Peran</th><th>Bagian kode yang dipegang</th></tr>
-  <tr><td>—</td><td>—</td><td>Ketua / integrator</td><td>Layout Blade, navbar partial, routing</td></tr>
-  <tr><td>—</td><td>—</td><td>Database</td><td>Migration, Model + relasi, Seeder, ERD</td></tr>
-  <tr><td>—</td><td>—</td><td>Integrasi API</td><td>JikanService (Guzzle), alur API → database, command sinkronisasi</td></tr>
-  <tr><td>—</td><td>—</td><td>CRUD &amp; validasi</td><td>AnimeController, RakController, UlasanController</td></tr>
-  <tr><td>—</td><td>—</td><td>Keamanan</td><td>AuthController, RoleMiddleware, Gate, halaman 403</td></tr>
-  <tr><td>—</td><td>—</td><td>File &amp; API sendiri</td><td>Upload poster/ulasan, routes/api.php, API Resource, README</td></tr>
+  <tr><td>(nama anggota 1)</td><td>—</td><td>Ketua / integrator</td><td>Layout Blade, navbar partial, routing, penggabungan kode</td></tr>
+  <tr><td>(nama anggota 2)</td><td>—</td><td>Database</td><td>Migration, Model + relasi, Seeder, ERD</td></tr>
+  <tr><td>(nama anggota 3)</td><td>—</td><td>Integrasi API</td><td>JikanService + AniListService (Guzzle), alur API → database</td></tr>
+  <tr><td>(nama anggota 4)</td><td>—</td><td>CRUD &amp; validasi</td><td>AnimeController, RakController, UlasanController</td></tr>
+  <tr><td>(nama anggota 5)</td><td>—</td><td>Keamanan + File &amp; API sendiri</td><td>AuthController, RoleMiddleware, Gate, halaman 403, upload poster/ulasan, routes/api.php, API Resource, README</td></tr>
 </table>
 
 <h2>3. ERD dan Rancangan Database</h2>
@@ -81,7 +80,7 @@
 
 <section class="page-break">
 <h2>4. Integrasi API Publik (Jikan)</h2>
-<p>Semua urusan komunikasi dengan API publik dikumpulkan di <code>App\Services\JikanService</code>. Alamat API dibaca dari <code>.env</code> lewat <code>config/services.php</code> (<code>JIKAN_URL</code>, <code>JIKAN_TIMEOUT</code>). Klien memakai opsi <code>timeout</code>, membungkus request dalam <code>try/catch GuzzleException</code>, menangani status 429 (rate limit), dan membedakan hasil <code>null</code> (API gagal dihubungi) dari array kosong (tidak ditemukan).</p>
+<p>Semua urusan komunikasi dengan API publik dikumpulkan di <code>App\Services\JikanService</code> (utama) dan <code>App\Services\AniListService</code> (cadangan otomatis lewat <code>AnimeApiService</code> saat Jikan gagal dihubungi). Alamat API dibaca dari <code>.env</code> lewat <code>config/services.php</code> (<code>JIKAN_URL</code>, <code>JIKAN_TIMEOUT</code>). Klien memakai opsi <code>timeout</code>, membungkus request dalam <code>try/catch GuzzleException</code>, menangani status 429 (rate limit), dan membedakan hasil <code>null</code> (API gagal dihubungi) dari array kosong (tidak ditemukan).</p>
 <pre>JIKAN_URL=https://api.jikan.moe/v4/
 JIKAN_TIMEOUT=10</pre>
 <pre>'jikan' =&gt; [
@@ -95,8 +94,7 @@ JIKAN_TIMEOUT=10</pre>
   <li>Pengguna mengetik judul di halaman Tambah Anime atau Impor dari Jikan.</li>
   <li>JavaScript memanggil <code>/anime/cari-jikan?q=...</code> → <code>AnimeController::cariJikan</code> → <code>JikanService::cari</code> (Guzzle).</li>
   <li>Hasil ditampilkan; pengguna memilih/mencentang anime.</li>
-  <li><code>POST /anime/import-jikan</code> menyimpan item terpilih ke tabel <code>anime</code> (validasi, cek duplikat), lalu data diolah lebih lanjut (status, rak, progres, catatan, ulasan).</li>
-  <li>Command <code>anime:sync-jikan</code> (jadwal harian 03:00) dan <code>anime:import-jikan</code> menyinkronkan katalog dari Jikan.</li>
+  <li><code>POST /anime/import-jikan</code> menyimpan item terpilih ke tabel <code>anime</code> (validasi, cek duplikat judul &amp; <code>mal_id</code>), lalu data diolah lebih lanjut (status, rak, progres, catatan, ulasan).</li>
 </ol>
 </section>
 
@@ -112,11 +110,11 @@ JIKAN_TIMEOUT=10</pre>
   <tr><td>6</td><td>Autentikasi</td><td class="check">✓</td><td>Register, login, logout; halaman olah data lewat middleware <code>auth</code></td></tr>
   <tr><td>7</td><td>Otorisasi</td><td class="check">✓</td><td>2 role + <code>role</code> middleware + Gate <code>kelola-anime/rak/ulasan</code> + halaman 403</td></tr>
   <tr><td>8</td><td>File &amp; storage</td><td class="check">✓</td><td>Upload poster &amp; foto ulasan (validasi tipe/ukuran 2 MB), disk <code>public</code>, file lama dihapus</td></tr>
-  <tr><td>9</td><td>RESTful API milik sendiri</td><td class="check">✓</td><td><code>/api/anime</code>, <code>/api/anime/{id}</code>, <code>/api/rak</code>, <code>/api/rak/{id}</code> + API Resource, 200/404</td></tr>
+  <tr><td>9</td><td>RESTful API milik sendiri</td><td class="check">✓</td><td><code>/api/anime</code>, <code>/api/anime/{id}</code> + API Resource, 200/404</td></tr>
   <tr><td>10</td><td>Konsumsi API publik</td><td class="check">✓</td><td>Guzzle di JikanService, URL dari .env + config, timeout, try/catch, pesan ramah</td></tr>
   <tr><td>11</td><td>Alur API ke database</td><td class="check">✓</td><td>Cari di Jikan → pilih → simpan ke tabel lokal → diolah</td></tr>
   <tr><td>B</td><td>Bonus: Cache</td><td class="check">✓</td><td><code>Cache::remember</code> 10 menit pada pencarian Jikan &amp; daftar genre</td></tr>
-  <tr><td>B</td><td>Bonus: Feature test</td><td class="check">✓</td><td>30 test, 104 assertion — semua lulus di PHP 8.3.37</td></tr>
+  <tr><td>B</td><td>Bonus: Feature test</td><td class="check">✓</td><td>39 test, 135 assertion — semua lulus di PHP 8.3.37</td></tr>
   <tr><td>B</td><td>Bonus: Deploy online</td><td>—</td><td>Belum dilakukan</td></tr>
 </table>
 
@@ -125,13 +123,11 @@ JIKAN_TIMEOUT=10</pre>
   <tr><th>Method</th><th>Alamat</th><th>Respons</th></tr>
   <tr><td>GET</td><td><code>/api/anime</code></td><td>200 JSON daftar anime (paginasi; filter <code>?q=</code>, <code>?status=</code>, <code>?genre=</code>, <code>?per_page=</code>)</td></tr>
   <tr><td>GET</td><td><code>/api/anime/{id}</code></td><td>200 JSON detail (dengan rak &amp; ulasan) / 404 JSON bila tidak ada</td></tr>
-  <tr><td>GET</td><td><code>/api/rak</code></td><td>200 JSON daftar rak + jumlah anime</td></tr>
-  <tr><td>GET</td><td><code>/api/rak/{id}</code></td><td>200 JSON detail rak + daftar anime / 404 JSON</td></tr>
 </table>
 
 <h2>6. Pengujian</h2>
 <ul>
-  <li><strong>Feature test:</strong> <code>php artisan test</code> — 30 test, 104 assertion, semua lulus (Auth, Role/403, CRUD + upload, API 200/404, cache, Jikan).</li>
+  <li><strong>Feature test:</strong> <code>php artisan test</code> — 39 test, 135 assertion, semua lulus (Auth, Role/403, CRUD + upload, API 200/404, cache, Jikan/AniList, regresi bug).</li>
   <li><strong>Uji manual browser:</strong> semua halaman utama 200; <code>/api/anime</code> 200; <code>/api/anime/999999</code> 404 JSON.</li>
   <li><strong>Uji gagal:</strong> validasi input kosong/salah, upload tipe salah, akses halaman admin oleh role user (403), API Jikan gagal menampilkan pesan ramah.</li>
 </ul>
@@ -142,22 +138,20 @@ JIKAN_TIMEOUT=10</pre>
 <h2>7. Screenshot Halaman Utama</h2>
 <div class="shot"><img src="screenshots/01-beranda.png"><div class="cap">Gambar 2. Beranda (statistik ringkas &amp; menu fitur)</div></div>
 <div class="shot"><img src="screenshots/02-koleksi.png"><div class="cap">Gambar 3. Koleksi anime (pencarian, filter, urutan, kartu detail)</div></div>
-<div class="shot"><img src="screenshots/03-statistik.png"><div class="cap">Gambar 4. Statistik koleksi</div></div>
-<div class="shot"><img src="screenshots/04-saran.png"><div class="cap">Gambar 5. Saran tontonan</div></div>
 </section>
 
 <section class="page-break">
-<div class="shot"><img src="screenshots/05-masuk.png"><div class="cap">Gambar 6. Halaman masuk</div></div>
-<div class="shot"><img src="screenshots/06-daftar.png"><div class="cap">Gambar 7. Halaman daftar</div></div>
-<div class="shot"><img src="screenshots/07-api-anime.png"><div class="cap">Gambar 8. Endpoint JSON <code>/api/anime</code></div></div>
-<div class="shot"><img src="screenshots/09-detail-anime.png"><div class="cap">Gambar 9. Detail anime (progres, ulasan, aksi)</div></div>
+<div class="shot"><img src="screenshots/05-masuk.png"><div class="cap">Gambar 4. Halaman masuk</div></div>
+<div class="shot"><img src="screenshots/06-daftar.png"><div class="cap">Gambar 5. Halaman daftar</div></div>
+<div class="shot"><img src="screenshots/07-api-anime.png"><div class="cap">Gambar 6. Endpoint JSON <code>/api/anime</code></div></div>
+<div class="shot"><img src="screenshots/09-detail-anime.png"><div class="cap">Gambar 7. Detail anime (progres, ulasan, aksi)</div></div>
 </section>
 
 <section class="page-break">
-<div class="shot"><img src="screenshots/11-impor-jikan.png"><div class="cap">Gambar 10. Impor dari Jikan (MyAnimeList)</div></div>
-<div class="shot"><img src="screenshots/10-rak.png"><div class="cap">Gambar 11. Daftar rak</div></div>
-<div class="shot"><img src="screenshots/12-admin-pengguna.png"><div class="cap">Gambar 12. Manajemen pengguna (khusus admin)</div></div>
-<div class="shot"><img src="screenshots/13-tambah-anime.png"><div class="cap">Gambar 13. Form tambah anime (pencarian Jikan otomatis)</div></div>
+<div class="shot"><img src="screenshots/11-impor-jikan.png"><div class="cap">Gambar 8. Impor dari Jikan (MyAnimeList)</div></div>
+<div class="shot"><img src="screenshots/10-rak.png"><div class="cap">Gambar 9. Daftar rak</div></div>
+<div class="shot"><img src="screenshots/12-admin-pengguna.png"><div class="cap">Gambar 10. Manajemen pengguna (khusus admin)</div></div>
+<div class="shot"><img src="screenshots/13-tambah-anime.png"><div class="cap">Gambar 11. Form tambah anime (pencarian Jikan otomatis)</div></div>
 </section>
 
 <section class="page-break">
@@ -171,7 +165,18 @@ php artisan storage:link
 php artisan serve</pre>
 <p><strong>Akun uji:</strong> admin — <code>admin@animevibe.test</code> / <code>password</code>; user — <code>user@animevibe.test</code> / <code>password</code>.</p>
 
-<h2>9. Penutup</h2>
+<h2>9. Perbaikan Bug</h2>
+<p>Audit menyeluruh menemukan lima bug berikut; semuanya sudah diperbaiki dan dikunci dengan test regresi di <code>tests/Feature/BugFixTest.php</code>.</p>
+<table>
+  <tr><th>Bug</th><th>Penyebab</th><th>Perbaikan</th></tr>
+  <tr><td>Impor Jikan gagal 500 saat <code>mal_id</code> sudah ada</td><td>Pengecekan duplikat hanya memakai judul</td><td>Cek duplikat judul &amp; <code>mal_id</code>; item dilewati</td></tr>
+  <tr><td>User bisa menaruh anime di rak milik orang lain</td><td>Validasi <code>exists:rak,id</code> tanpa cek pemilik</td><td><code>Rule::exists('rak','id')-&gt;where('user_id', auth id)</code></td></tr>
+  <tr><td>File poster tertinggal saat anime dihapus</td><td><code>destroy()</code> tidak memanggil <code>hapusPosterLama()</code></td><td>Panggil <code>hapusPosterLama()</code> sebelum <code>delete()</code></td></tr>
+  <tr><td>Cache daftar genre basi setelah tambah/edit</td><td><code>Cache::forget('anime.genres')</code> hanya ada di <code>destroy()</code></td><td>Forget di <code>store()</code>, <code>update()</code>, dan <code>importJikan()</code></td></tr>
+  <tr><td><code>CACHE_STORE=array</code> di <code>phpunit.xml</code> diabaikan</td><td><code>config/cache.php</code> membaca <code>CACHE_DRIVER</code> (nama env Laravel lama)</td><td>Ganti ke <code>env('CACHE_STORE', 'file')</code>; <code>.env.example</code> disesuaikan</td></tr>
+</table>
+
+<h2>10. Penutup</h2>
 <p>Semua fitur wajib (no. 1–11) beserta bonus cache dan feature test telah diimplementasikan dan diuji. Keterbatasan yang diketahui: fitur deploy online belum dilakukan, dan pemanggilan API Jikan bergantung pada ketersediaan jaringan ke <code>api.jikan.moe</code>.</p>
 </section>
 

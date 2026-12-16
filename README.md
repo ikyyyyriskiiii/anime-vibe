@@ -100,7 +100,7 @@ Role `admin` dapat membuka halaman manajemen pengguna (`/admin/pengguna`); role 
 - [x] **Konsumsi API publik** — Guzzle di dalam `JikanService` (utama) dan `AniListService` (cadangan) via `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`, pesan ramah saat API gagal.
 - [x] **Alur "API ke database"** — cari anime di Jikan lalu simpan ke tabel lokal (impor satuan mengisi form, impor massal dengan centang), lalu diolah (status, progres, favorit, rak, catatan, ulasan).
 - [x] **Bonus — Cache** (`Cache::remember` 10 menit pada hasil pencarian Jikan & daftar genre).
-- [x] **Bonus — Feature test** (33 test, 113 assertion — `php artisan test`).
+- [x] **Bonus — Feature test** (39 test, 135 assertion — `php artisan test`).
 - [ ] **Bonus — Deploy online** (belum).
 
 ---
