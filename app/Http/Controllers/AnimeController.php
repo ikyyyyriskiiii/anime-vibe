@@ -4,15 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Anime;
 use App\Services\AnimeApiService;
-use App\Services\AnimeRecommendationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AnimeController extends Controller
 {
@@ -90,60 +87,6 @@ class AnimeController extends Controller
         return view('anime.index', compact('anime', 'genres', 'q', 'genre', 'status', 'sort'));
     }
 
-    public function acak(): JsonResponse
-    {
-        $anime = Anime::inRandomOrder()->first();
-
-        return response()->json($anime);
-    }
-
-    public function statistik(): View
-    {
-        $perStatusRaw = Anime::selectRaw('status, COUNT(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
-
-        $total = (int) $perStatusRaw->sum();
-        $selesai = (int) ($perStatusRaw['Selesai'] ?? 0);
-        $sedang = (int) ($perStatusRaw['Sedang ditonton'] ?? 0);
-        $belum = (int) ($perStatusRaw['Belum ditonton'] ?? 0);
-        $ditunda = (int) ($perStatusRaw['Ditunda'] ?? 0);
-        $dibatalkan = (int) ($perStatusRaw['Dibatalkan'] ?? 0);
-        $favorit = Anime::where('favorit', true)->count();
-
-        $episodeDitonton = (int) Anime::sum('episode_ditonton');
-        $episodeTotal = (int) Anime::sum('episode');
-
-        $skorRata = Anime::whereNotNull('skor')->avg('skor');
-        $skorTertinggi = Anime::whereNotNull('skor')->orderByDesc('skor')->take(5)->get();
-
-        $perStatus = [
-            'Selesai' => $selesai,
-            'Sedang ditonton' => $sedang,
-            'Belum ditonton' => $belum,
-            'Ditunda' => $ditunda,
-            'Dibatalkan' => $dibatalkan,
-        ];
-
-        $perGenre = Anime::whereNotNull('genre')->pluck('genre')
-            ->flatMap(fn ($g) => array_map('trim', explode(',', $g)))
-            ->filter()
-            ->countBy()
-            ->sortDesc()
-            ->take(10);
-
-        $perTahun = Anime::whereNotNull('tahun')
-            ->selectRaw('tahun, COUNT(*) as jumlah')
-            ->groupBy('tahun')
-            ->orderByDesc('tahun')
-            ->take(10)
-            ->pluck('jumlah', 'tahun');
-
-        return view('anime.statistik', compact(
-            'total', 'selesai', 'sedang', 'belum', 'ditunda', 'dibatalkan', 'favorit',
-            'episodeDitonton', 'episodeTotal', 'skorRata', 'skorTertinggi',
-            'perStatus', 'perGenre', 'perTahun'
-        ));
-    }
-
     public function create(): View
     {
         $rak = \App\Models\Rak::where('user_id', auth()->id())->orderBy('nama_rak')->get();
@@ -153,36 +96,7 @@ class AnimeController extends Controller
 
     public function importForm(): View
     {
-        $syncTerakhir = Cache::get('anime.sync.last');
-        $syncRingkasan = Cache::get('anime.sync.summary', []);
-
-        return view('anime.import', compact('syncTerakhir', 'syncRingkasan'));
-    }
-
-    public function saran(): View
-    {
-        $aiSiap = trim((string) config('services.openai.key')) !== '';
-
-        return view('anime.saran', compact('aiSiap'));
-    }
-
-    public function saranData(Request $request, AnimeRecommendationService $service): JsonResponse
-    {
-        $limit = max(1, min(12, (int) $request->query('limit', 6)));
-        $pakaiAi = !$request->boolean('lokal');
-
-        return response()->json($service->suggest($limit, $pakaiAi));
-    }
-
-    public function syncJikan(): JsonResponse
-    {
-        Artisan::call('anime:sync-jikan');
-
-        return response()->json([
-            'output' => trim(Artisan::output()),
-            'terakhir' => Cache::get('anime.sync.last'),
-            'ringkasan' => Cache::get('anime.sync.summary', []),
-        ]);
+        return view('anime.import');
     }
 
     public function store(Request $request): RedirectResponse
@@ -275,26 +189,6 @@ class AnimeController extends Controller
             'episode_ditonton' => $anime->episode_ditonton,
             'status' => $anime->status,
         ]);
-    }
-
-    public function export(): StreamedResponse
-    {
-        $headers = ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="koleksi-anime.csv"'];
-        $kolom = ['judul', 'judul_alternatif', 'tahun', 'status', 'genre', 'favorit', 'skor', 'episode', 'episode_ditonton', 'sinopsis', 'catatan', 'poster_url', 'trailer_youtube_id'];
-
-        return response()->streamDownload(function () use ($kolom) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, $kolom);
-            foreach (Anime::orderBy('judul')->cursor() as $a) {
-                $row = [];
-                foreach ($kolom as $k) {
-                    $row[] = $a->{$k};
-                }
-                fputcsv($out, $row);
-            }
-            fclose($out);
-        }, 'koleksi-anime.csv', $headers);
     }
 
     public function importJikan(Request $request): JsonResponse

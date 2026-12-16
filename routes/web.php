@@ -8,7 +8,6 @@ use App\Http\Controllers\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AnimeController::class, 'home'])->name('home');
-Route::get('/dashboard', [AnimeController::class, 'home'])->name('dashboard');
 
 Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
@@ -17,11 +16,6 @@ Route::post('/masuk', [AuthController::class, 'login'])->name('login.store');
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/anime', [AnimeController::class, 'index'])->name('anime.index');
-Route::get('/anime/statistik', [AnimeController::class, 'statistik'])->name('anime.statistik');
-Route::get('/anime/saran', [AnimeController::class, 'saran'])->name('anime.saran');
-Route::get('/anime/saran/data', [AnimeController::class, 'saranData'])->name('anime.saran-data');
-Route::get('/anime/acak', [AnimeController::class, 'acak'])->name('anime.acak');
-Route::get('/anime/export', [AnimeController::class, 'export'])->name('anime.export');
 
 Route::middleware('auth')->group(function () {
     Route::get('/anime/create', [AnimeController::class, 'create'])->name('anime.create');
@@ -29,7 +23,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/anime/import', [AnimeController::class, 'importForm'])->name('anime.import');
     Route::get('/anime/cari-jikan', [AnimeController::class, 'cariJikan'])->name('anime.cari-jikan');
     Route::post('/anime/import-jikan', [AnimeController::class, 'importJikan'])->name('anime.import-jikan');
-    Route::post('/anime/sync-jikan', [AnimeController::class, 'syncJikan'])->name('anime.sync-jikan');
 
     Route::get('/anime/{anime}/edit', [AnimeController::class, 'edit'])->name('anime.edit');
     Route::put('/anime/{anime}', [AnimeController::class, 'update'])->name('anime.update');

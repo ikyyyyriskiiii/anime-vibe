@@ -1,8 +1,6 @@
 <nav class="controls" role="navigation" aria-label="Navigasi utama">
     <a class="toggle {{ request()->routeIs('home') ? 'is-active' : '' }}" href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
     <a class="toggle {{ request()->routeIs('anime.index', 'anime.show') ? 'is-active' : '' }}" href="{{ route('anime.index') }}" @if (request()->routeIs('anime.index', 'anime.show')) aria-current="page" @endif>Koleksi</a>
-    <a class="toggle {{ request()->routeIs('anime.statistik') ? 'is-active' : '' }}" href="{{ route('anime.statistik') }}" @if (request()->routeIs('anime.statistik')) aria-current="page" @endif>Statistik</a>
-    <a class="toggle {{ request()->routeIs('anime.saran') ? 'is-active' : '' }}" href="{{ route('anime.saran') }}" @if (request()->routeIs('anime.saran')) aria-current="page" @endif>Saran</a>
     @yield('topbar')
 
     @auth

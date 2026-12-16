@@ -29,10 +29,4 @@ return [
         'timeout' => (int) env('ANILIST_TIMEOUT', 10),
     ],
 
-    'openai' => [
-        'key' => env('OPENAI_API_KEY'),
-        'base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
-        'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
-    ],
-
 ];

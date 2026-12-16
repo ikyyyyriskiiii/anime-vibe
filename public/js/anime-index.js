@@ -253,24 +253,6 @@
         .finally(function () { el.detailProgresSave.disabled = false; });
     });
 
-    var randomBtn = $('random-btn');
-    if (randomBtn) {
-      randomBtn.addEventListener('click', function () {
-        randomBtn.disabled = true;
-        fetch(window.ANIME_ACAK_URL || (base + '/acak'), { headers: { Accept: 'application/json' } })
-          .then(function (res) { return res.json(); })
-          .then(function (a) {
-            if (!a || !a.id) return;
-            var existing = findById(a.id);
-            if (existing) { selectAnime(existing); return; }
-            all.push(a);
-            selectAnime(a);
-          })
-          .catch(function () {})
-          .finally(function () { randomBtn.disabled = false; });
-      });
-    }
-
     var lastId = null;
     try { lastId = window.localStorage.getItem('animevibe.lastId'); } catch (e) {}
     if (lastId) {

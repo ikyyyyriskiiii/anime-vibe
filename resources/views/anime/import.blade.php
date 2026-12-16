@@ -11,25 +11,6 @@
         </div>
     </div>
 
-    <section class="panel sync-panel">
-        <div class="sync-info">
-            <h2>Sinkronisasi otomatis katalog</h2>
-            <p class="small muted">
-                Katalog Jikan tersinkron otomatis setiap hari pukul 03:00 lewat scheduler (anime musim berjalan).
-                @if ($syncTerakhir)
-                    Terakhir sinkron: <strong>{{ $syncTerakhir }}</strong>
-                    @if (!empty($syncRingkasan))
-                        &middot; {{ $syncRingkasan['diperbarui'] ?? 0 }} diperbarui, {{ $syncRingkasan['baru'] ?? 0 }} baru
-                    @endif
-                @else
-                    Belum pernah sinkron.
-                @endif
-            </p>
-        </div>
-        <button type="button" id="sync-btn" class="btn">Sinkronkan sekarang</button>
-        <p id="sync-status" class="small muted sync-status" hidden></p>
-    </section>
-
     <section class="panel">
         <div class="anilist-search">
             <label for="import-q">Cari anime di Jikan (MyAnimeList) / cadangan AniList</label>
@@ -51,9 +32,7 @@
         window.IMPORT_CARI_URL = @json(route('anime.cari-jikan'));
         window.IMPORT_SIMPAN_URL = @json(route('anime.import-jikan'));
         window.IMPORT_BASE = @json(route('anime.index'));
-        window.SYNC_URL = @json(route('anime.sync-jikan'));
         window.CSRF_TOKEN = @json(csrf_token());
     </script>
     <script src="{{ asset('js/anime-import.js') }}" defer></script>
-    <script src="{{ asset('js/anime-sync.js') }}" defer></script>
 @endpush

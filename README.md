@@ -23,7 +23,7 @@ Pembagian tugas teknis yang dikerjakan di kode:
 
 - **Ketua / integrator**: layout Blade (`resources/views/layouts/app.blade.php`), navbar partial (`layouts/_navbar.blade.php`), routing (`routes/web.php`).
 - **Database**: migration (`database/migrations/`), model + relasi (`app/Models/`), seeder (`database/seeders/DatabaseSeeder.php`), ERD (`docs/erd.png`).
-- **Integrasi API**: `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php` lewat `AnimeApiService` (Guzzle), alur pencarian & impor (`AnimeController::cariJikan`, `importJikan`), command sinkronisasi (`anime:sync-jikan`, `anime:import-jikan`).
+- **Integrasi API**: `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php` lewat `AnimeApiService` (Guzzle), alur pencarian & impor (`AnimeController::cariJikan`, `importJikan`).
 - **CRUD & validasi**: `AnimeController`, `RakController`, `UlasanController` — validasi Bahasa Indonesia, `old()`, flash, konfirmasi hapus.
 - **Keamanan**: `AuthController`, `RoleMiddleware`, Gate di `AppServiceProvider`, halaman `resources/views/errors/403.blade.php`.
 - **File & API sendiri**: upload poster/ulasan ke disk `public` (`storage:link`), endpoint `routes/api.php` + API Resource (`app/Http/Resources/`), README ini.
@@ -72,7 +72,6 @@ Buka `http://127.0.0.1:8000` (atau host Laragon `http://anime-vibe.test`).
 
 Catatan:
 - Jika `curl` di Windows mengeluh soal SSL (`cURL error 60`), pastikan `curl.cainfo` dan `openssl.cafile` di `php.ini` menunjuk ke `cacert.pem`.
-- `OPENAI_API_KEY` bersifat opsional untuk fitur "Saran Tontonan"; tanpa key, fitur memakai saran heuristik lokal.
 
 ---
 
@@ -101,7 +100,7 @@ Role `admin` dapat membuka halaman manajemen pengguna (`/admin/pengguna`); role 
 - [x] **Konsumsi API publik** — Guzzle di dalam `JikanService` (utama) dan `AniListService` (cadangan) via `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`, pesan ramah saat API gagal.
 - [x] **Alur "API ke database"** — cari anime di Jikan lalu simpan ke tabel lokal (impor satuan mengisi form, impor massal dengan centang), lalu diolah (status, progres, favorit, rak, catatan, ulasan).
 - [x] **Bonus — Cache** (`Cache::remember` 10 menit pada hasil pencarian Jikan & daftar genre).
-- [x] **Bonus — Feature test** (34 test, 120 assertion — `php artisan test`).
+- [x] **Bonus — Feature test** (33 test, 113 assertion — `php artisan test`).
 - [ ] **Bonus — Deploy online** (belum).
 
 ---
@@ -114,8 +113,6 @@ Semua endpoint mengembalikan JSON dengan API Resource; buka di browser setelah `
 |--------|--------|------------|
 | GET | `/api/anime` | Daftar anime (paginasi). Filter opsional: `?q=`, `?status=`, `?genre=`, `?per_page=`. |
 | GET | `/api/anime/{id}` | Detail satu anime beserta rak & ulasan. Mengembalikan JSON 404 jika tidak ada. |
-| GET | `/api/rak` | Daftar rak beserta jumlah anime. |
-| GET | `/api/rak/{id}` | Detail satu rak beserta daftar anime. Mengembalikan JSON 404 jika tidak ada. |
 
 Contoh uji: `/api/anime` (200), `/api/anime/999999` (404 JSON).
 
@@ -125,9 +122,7 @@ Contoh uji: `/api/anime` (200), `/api/anime/999999` (404 JSON).
 
 | Perintah | Fungsi |
 |----------|--------|
-| `php artisan anime:sync-jikan` | Sinkronisasi anime musim berjalan dari Jikan (cadangan: AniList) — perbarui lama, tambah baru. Jadwal harian 03:00. |
-| `php artisan anime:import-jikan --dari=2023 --sampai=2024` | Impor katalog per musim dari Jikan (cadangan: AniList). |
-| `php artisan test` | Menjalankan feature test (34 test). |
+| `php artisan test` | Menjalankan feature test. |
 
 ---
 

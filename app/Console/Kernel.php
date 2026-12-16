@@ -12,7 +12,6 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->command('anime:sync-jikan')->dailyAt('03:00')->withoutOverlapping();
     }
 
     /**

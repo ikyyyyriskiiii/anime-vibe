@@ -133,13 +133,4 @@ class AnimeCrudTest extends TestCase
 
         $this->get("/anime/{$anime->id}")->assertOk()->assertSee('Seru banget')->assertSee('Sinta');
     }
-
-    public function test_statistik_dan_saran_dapat_diakses(): void
-    {
-        Anime::create($this->dataDasar());
-
-        $this->get('/anime/statistik')->assertOk();
-        $this->get('/anime/saran')->assertOk()->assertSee('saran-acuan');
-        $this->getJson('/anime/saran/data?limit=3&lokal=1')->assertOk()->assertJsonStructure(['mode', 'acuan', 'saran']);
-    }
 }

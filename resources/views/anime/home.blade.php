@@ -30,7 +30,7 @@
         <div class="feature-grid">
             <a class="feature-card" href="{{ route('anime.index') }}">
                 <strong>Koleksi Anime</strong>
-                <span>Cari di koleksi, filter genre/status/favorit, urutkan, pilih kartu untuk detail dan latar trailer, dan tombol Acak.</span>
+                <span>Cari di koleksi, filter genre/status/favorit, urutkan, dan pilih kartu untuk melihat detail dan latar poster/trailer.</span>
             </a>
             <a class="feature-card" href="{{ route('anime.create') }}">
                 <strong>Tambah Anime</strong>
@@ -39,18 +39,6 @@
             <a class="feature-card" href="{{ route('anime.import') }}">
                 <strong>Impor dari Jikan</strong>
                 <span>Cari beberapa anime sekaligus, centang yang diinginkan, lalu impor massal ke koleksi.</span>
-            </a>
-            <a class="feature-card" href="{{ route('anime.statistik') }}">
-                <strong>Statistik Koleksi</strong>
-                <span>Lihat total, status, favorit, episode ditonton, skor rata-rata, genre teratas, tahun rilis, dan skor tertinggi.</span>
-            </a>
-            <a class="feature-card" href="{{ route('anime.saran') }}">
-                <strong>Saran Tontonan AI</strong>
-                <span>Dapat saran anime berikutnya dari koleksi yang belum pernah ditonton, disesuaikan dengan genre dan skor favoritmu.</span>
-            </a>
-            <a class="feature-card" href="{{ route('anime.export') }}">
-                <strong>Ekspor CSV</strong>
-                <span>Unduh seluruh koleksi beserta favorit, progres episode, dan catatan pribadi dalam satu file CSV.</span>
             </a>
             <div class="feature-card feature-card-info">
                 <strong>Favorit &amp; Progres</strong>

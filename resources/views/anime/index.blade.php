@@ -4,10 +4,6 @@
 
 @section('main-class', 'layout')
 
-@section('topbar')
-    <button type="button" id="random-btn" class="toggle" title="Pilih anime acak dari koleksi">Acak</button>
-@endsection
-
 @section('content')
     <section class="results-col" aria-label="Koleksi anime">
         <form class="search panel" id="search-form" role="search" method="GET" action="{{ route('anime.index') }}">
@@ -139,7 +135,6 @@
     <script>
         window.ANIME_DATA = @json($anime->items(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
         window.ANIME_BASE = @json(url('/anime'));
-        window.ANIME_ACAK_URL = @json(route('anime.acak'));
         window.CSRF_TOKEN = @json(csrf_token());
     </script>
     <script src="{{ asset('js/anime-index.js') }}" defer></script>
