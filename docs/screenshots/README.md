@@ -3,6 +3,14 @@
 Folder ini kosong karena screenshot lama (tampilan sebelum rombak UI Figma) sudah dihapus.
 Isi dengan screenshot tampilan terbaru sebelum pengumpulan / presentasi.
 
+## Status Isi Folder (22:00, 17 Des 2026)
+
+Sudah ada (desktop 1440x900): `01-beranda.png`, `02-catalog.png`, `03-detail-anime.png` (anime 16878),
+`05-masuk.png`, `06-daftar.png`, `11-api-anime.png`; mobile 390x844: `13-beranda-mobile.png`.
+
+Belum ada (perlu login / setelah task selesai): `04-my-list.png`, `07-modal-tambah.png`,
+`08-admin-form.png`, `09-admin-pengguna.png`, `10-ulasan-edit.png`, `12-404.png` (menunggu task `B-2`).
+
 Yang perlu diambil (minimal 6 halaman utama, desktop 1440px):
 
 | Nama file | Halaman | URL | Catatan |
