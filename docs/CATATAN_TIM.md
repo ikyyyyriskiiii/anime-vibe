@@ -1,0 +1,187 @@
+# Catatan Tim & Operasional AniVibe
+
+Dokumen ini menampung catatan kerja tim, kondisi lingkungan, deploy, dan troubleshooting yang
+sebelumnya tercampur di `README.md`. README sengaja dibuat mengikuti permintaan modul (anggota & peran,
+API & tautan dokumentasi, langkah instalasi, akun uji, daftar fitur, endpoint API).
+
+Untuk rencana tugas per orang dan status backlog, lihat `docs/RENCANA_KERJA_TIM.md`.
+Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
+
+---
+
+## 1. Kondisi Terakhir (per 17 Desember 2026)
+
+- Baseline test: `php artisan test` -> **60 test, 302 assertion, semua lulus** (PHPUnit, SQLite
+  in-memory, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` di `phpunit.xml`).
+- Database lokal: 14.240 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
+- Data katalog: 76 baris punya `mal_id`, 49 baris punya `tipe`/`status_tayang`/`musim`/`studio`,
+  5.403 baris punya `trailer_youtube_id`, 11 judul kembar (22 baris).
+- Server dev: tidak ada yang berjalan permanen. Jalankan `php artisan serve --host=127.0.0.1 --port=8125`
+  saat butuh mengecek tampilan.
+- Detail lengkap & backlog P0/P1/P2 ada di `docs/RENCANA_KERJA_TIM.md`.
+
+---
+
+## 2. Kondisi API & Mode Jikan Saja
+
+- Jaringan mesin lokal: **Jikan (`api.jikan.moe`) sering timeout** (8-21 detik tanpa jawaban);
+  AniList menjawab ~0,5 detik.
+- `ANILIST_FALLBACK` di `config/services.php` (default `true`): `false` = hanya Jikan, AniList tidak
+  dipanggil sama sekali, pesan gagal menjadi "Jikan sedang tidak bisa dihubungi. Coba lagi nanti.".
+- `.env` lokal saat ini `ANILIST_FALLBACK=false` (mode Jikan saja, sesuai permintaan pemilik proyek untuk
+  mengecek kondisi Jikan). `.env.example` dan `phpunit.xml` tetap `true`.
+- Efek mode Jikan saja tanpa cache di mesin lokal: beranda ~10,6 dtk lalu memakai data lokal, catalog
+  ~10,2 dtk, search ~10,2 dtk + banner error, detail ~4,1 dtk dengan episode generik tanpa Characters.
+- Setelah mengubah `.env`, jalankan `php artisan config:clear`.
+- Panggilan pelengkap detail memakai `JikanService::halamanCepat()` (satu percobaan, timeout 4 dtk).
+  Jangan menambah panggilan Jikan tanpa timeout pendek.
+
+---
+
+## 3. Troubleshooting Lokal
+
+- **`http://anime-vibe.test` HTTP 500 di Laragon**: Apache Laragon memakai PHP 8.1.10 sedangkan proyek
+  butuh PHP >= 8.2 (Laravel 12.77.0). Pakai `php artisan serve` dari CLI PHP 8.2+, atau ubah PHP Apache
+  Laragon ke 8.2+.
+- **`composer` di Git Bash Windows** bisa error "Could not open input file"; pakai
+  `php "C:/ProgramData/ComposerSetup/bin/composer.phar" <args>` (sesuaikan path di mesin masing-masing).
+- **SSL `cURL error 60`**: isi `curl.cainfo` dan `openssl.cafile` di `php.ini` dengan path `cacert.pem`.
+- **Aset CSS/JS lama** setelah deploy: belum ada cache busting (task `B-5`), minta hard refresh
+  (Ctrl+Shift+R) saat mengecek perubahan tampilan.
+- **Modal Add to List**: atribut `data-*` pada tombol `[data-add-anime]` wajib lengkap (`data-id`,
+  `data-judul`, `data-tipe`, `data-tahun`, `data-episode-total`, `data-poster`, `data-status`,
+  `data-episode`, `data-skor`, `data-favorit`).
+- **Status DB tetap Bahasa Indonesia** (`Belum ditonton`, `Sedang ditonton`, `Selesai`, `Ditunda`,
+  `Dibatalkan`); label Inggris di `UserAnime::STATUS_LABELS`. Jangan mengubah nilai DB.
+- **Gate butuh argumen model**: `@can('kelola-anime', $anime)` / `@can('kelola-ulasan', $u)`. Tanpa
+  argumen bisa error 500.
+- **Cache detail**: key `api.detail.v2.{malId}.{totalEpisode}`, 6 jam bila berhasil, 10 menit bila gagal
+  total. Naikkan versi key kalau struktur data detail berubah.
+- **Dump katalog** (`database/data/anime_katalog.sql`): kebanyakan `mal_id` NULL; `ImportAnimeKatalog`
+  melewati impor kalau sudah ada baris `anime` dengan `mal_id` NULL (pakai `--force` untuk impor ulang).
+
+---
+
+## 4. Akun Admin, Akun Demo & Rahasia
+
+- Repo GitHub **public** (`https://github.com/ikyyyyriskiiii/anime-vibe`): jangan pernah commit `.env`
+  lokal, sandi admin, kredensial database, token Railway, atau `APP_KEY`.
+- Akun admin (`admin@animevibe.test`) dibuat seeder dari env `ADMIN_PASSWORD`. Kalau kosong, seeder memberi
+  sandi acak yang tidak diketahui. Untuk laptop demo: isi `ADMIN_PASSWORD` + `DEMO_PASSWORD` di `.env` lokal
+  sebelum `php artisan migrate --seed`, lalu catat sandinya di dokumen offline tim (bukan di repo).
+- Akun demo (`user@animevibe.test`) memakai `DEMO_PASSWORD` (default lokal `password`).
+- Seeder memakai `updateOrCreate`, jadi menjalankan `php artisan db:seed --force` ulang akan memperbarui
+  akun admin/user sesuai env saat itu.
+- Sandi admin production hanya disimpan di Railway Variables. Kalau bocor: ganti `ADMIN_PASSWORD` di
+  Railway -> redeploy (seeder memperbarui akun admin).
+- Jangan menaruh sandi production di chat/dokumen yang ikut ter-commit; bagikan ke anggota tim lewat
+  jalur terpisah.
+
+---
+
+## 5. Deploy Online (Railway)
+
+Aplikasi berjalan di: **https://web-production-0fb21c05.up.railway.app**
+
+Repo berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL, healthcheck
+`/up`). Setiap `git push` ke branch `main` otomatis memicu build dan deploy lewat deployment trigger GitHub
+repo ini. Saat container start, `entrypoint.sh` menjalankan migrasi (dengan retry), seeder opsional
+(`SEED_DEMO=true`), impor katalog anime, `config/route/view:cache`, lalu menjalankan Apache di port `PORT`.
+
+Langkah setup dari nol:
+
+1. Buka https://railway.com -> login dengan GitHub -> **New Project -> Deploy from GitHub repo** -> pilih
+   repo ini.
+2. Di service web: **Variables** -> `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal;
+   bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset), `SEED_DEMO=true`,
+   `ADMIN_PASSWORD=<sandi admin>` dan `DEMO_PASSWORD=<sandi user demo>` bila ingin akun uji
+   `admin@animevibe.test` / `user@animevibe.test`. Jangan pakai `password` untuk admin di production.
+3. **+ New -> Database -> MySQL**. Service web otomatis membaca variabel `MYSQLHOST`, `MYSQLPORT`,
+   `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` dari service MySQL.
+4. **Settings -> Networking -> Generate Domain** -> buka URL publiknya.
+5. Tambahkan volume di service web dengan mount path `/var/www/html/storage/app/public` agar upload poster
+   dan foto ulasan tidak hilang saat redeploy (di production sudah terpasang volume `web-volume`, 500 MB).
+
+Deploy manual bila perlu: `railway redeploy --from-source -s web -y` (atau cukup push ke `main`).
+
+Catatan: `Dockerfile` dan `docker/entrypoint.sh` menormalkan Apache ke `mpm_prefork` (menonaktifkan
+`mpm_event`/`mpm_worker`) agar container tetap bisa start saat volume terpasang. Tanpa volume, file upload
+(`storage/app/public`) disimpan di disk container dan hilang setiap redeploy. Verifikasi ulang deploy
+setelah perubahan besar masih menjadi tugas tim (lihat `E-4` di `docs/RENCANA_KERJA_TIM.md`).
+
+---
+
+## 6. Alur Git & Berbagi Akses ke Anggota Tim
+
+- Repo GitHub **public** — siapa pun yang punya link bisa melihat kode tanpa akun GitHub
+  (`https://github.com/ikyyyyriskiiii/anime-vibe` -> **Code -> Download ZIP**, atau
+  `git clone https://github.com/ikyyyyriskiiii/anime-vibe.git`). Karena public, **jangan menaruh sandi admin
+  atau rahasia apa pun di repo**.
+- Branch dari `main`: `feat/<ID>-slug` atau `fix/<ID>-slug` (contoh `feat/C-1-gabung-duplikat`). Jangan
+  commit langsung ke `main` karena push ke `main` otomatis deploy ke Railway.
+- PR wajib minimal 1 reviewer; perubahan tampilan wajib approve Juli (UI/UX); `php artisan test` lulus;
+  update `docs/ARSITEKTUR.md` bila mengubah route/skema/service/env/cache; update status task di
+  `docs/RENCANA_KERJA_TIM.md`. Detail ada di bagian 5 dokumen itu.
+- Minta teman membuat akun GitHub gratis (`https://github.com/signup`).
+- Undang jadi collaborator: buka `https://github.com/ikyyyyriskiiii/anime-vibe/settings/access` ->
+  **Add people** -> masukkan **username GitHub** teman -> pilih izin **Write** (bisa push) atau **Read**
+  (hanya baca) -> kirim undangan. Teman login lalu menekan **Accept invitation** di email/notifikasi GitHub.
+- Clone & jalankan lokal:
+
+```bash
+git clone https://github.com/ikyyyyriskiiii/anime-vibe.git
+cd anime-vibe
+composer install
+cp .env.example .env
+php artisan key:generate
+# sesuaikan DB_* di .env, isi ADMIN_PASSWORD/DEMO_PASSWORD, lalu:
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+- Untuk push dari branch sendiri:
+
+```bash
+git checkout -b fitur-nama-teman
+# edit kode
+git add .
+git commit -m "fitur: ..."
+git push origin fitur-nama-teman
+```
+
+- Penolakan akses (403/404) saat clone / Download ZIP artinya undangan belum diterima atau akun GitHub
+  belum terdaftar sebagai collaborator.
+- Akses dashboard Railway: buka `https://railway.com` -> login akun pemilik project -> pilih
+  workspace/project `anime-vibe` -> **Settings -> Members** (atau **Invite** di workspace) -> undang email
+  Railway teman, pilih role **Member**. Jangan bagikan token Railway, `APP_KEY`, kredensial MySQL, atau
+  `.env`.
+
+---
+
+## 7. Screenshot, Laporan & Dump Katalog
+
+- `docs/screenshots/` berisi screenshot lama (nama file seperti `02-koleksi.png`, `08-dashboard.png`,
+  `10-rak.png`, `11-impor-jikan.png`) dari tampilan sebelum rombak UI Figma dan sebelum fitur rak/impor
+  manual dihapus. **Perlu diperbarui** ke tampilan sekarang (minimal 6 halaman utama: Home, Catalog, Detail,
+  My List, Tambah/Edit anime admin, Ulasan/Ulasan edit, login/daftar, modal Add to List, 404) — lihat tugas
+  screenshot di `docs/RENCANA_KERJA_TIM.md`.
+- `docs/laporan.pdf` / `docs/laporan.html` juga dokumen laporan lama; sesuaikan bila dipakai untuk
+  pengumpulan.
+- `docs/erd.png` / `docs/erd.svg`: cek ulang relasi terbaru sebelum dikumpulkan (tabel: `users`, `anime`,
+  `user_anime`, `ulasan`; `rak` sudah dihapus).
+- Dump katalog: `database/data/anime_katalog.sql` (~9,8 MB, 14.235 baris di dump, 14.240 di database setelah
+  sinkronisasi). Regenerasi setelah dedupe/perkaya data adalah task `C-7`.
+
+---
+
+## 8. Aturan untuk Agent / Developer Berikutnya
+
+- Jangan commit `.env`, kredensial, atau data pribadi user.
+- Jangan mengubah nilai status DB; jangan menambah Google OAuth; jangan menghapus/melemahkan test yang ada.
+- Jangan mengubah tampilan tanpa review Juli (A, UI/UX); lampirkan screenshot sebelum-sesudah (1440px & 390px).
+- Jangan jalankan perintah destruktif ke database produksi (`migrate:fresh`, `db:wipe`); untuk eksperimen
+  pakai database terpisah.
+- Test tidak boleh memanggil internet: `phpunit.xml` memasang `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true`,
+  `CACHE_STORE=array`, `DB sqlite :memory:`. Mock `AnimeApiService` / `JikanService` / `AniListService`.
+- Detail jebakan teknis lain & backlog: `docs/RENCANA_KERJA_TIM.md` bagian 7 dan `docs/ARSITEKTUR.md`.

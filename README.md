@@ -1,50 +1,78 @@
-# Anime Vibe — Aplikasi Laravel + API Publik Gratis (Jikan / MyAnimeList)
+# Anime Vibe
 
 Proyek akhir Pemrograman Web Lanjut (K43PWL) — TRPL Politani Samarinda.
 
-Aplikasi katalog anime ala MyAnimeList: database anime master diisi otomatis dari API publik Jikan (MyAnimeList) dengan cadangan AniList dan cache, setiap user punya daftar pribadi (status tontonan, progres episode, skor, favorit, catatan), dilengkapi CRUD admin, ulasan, upload gambar, login/role, dan REST API milik sendiri.
+Aplikasi web katalog anime ala MyAnimeList: database anime master diisi otomatis dari API publik
+Jikan (MyAnimeList) dengan cadangan AniList + cache, setiap user punya daftar pribadi (status
+tontonan, progres episode, skor, favorit, catatan), dilengkapi CRUD admin, ulasan, upload gambar,
+login/role, dan REST API milik sendiri.
+
+Aplikasi online: https://web-production-0fb21c05.up.railway.app
 
 ---
 
 ## 1. Anggota Kelompok dan Peran
 
-> Ganti nama dan NIM sesuai anggota kelompokmu.
+| Nama | NIM | Peran (modul) |
+|------|-----|---------------|
+| Juli | *(isi NIM Juli)* | Ketua / Integrator + UI/UX Designer |
+| *(isi nama anggota 2)* | *(isi NIM)* | CRUD & Validasi |
+| *(isi nama anggota 3)* | *(isi NIM)* | Database + Integrasi API |
+| *(isi nama anggota 4)* | *(isi NIM)* | Keamanan |
+| *(isi nama anggota 5)* | *(isi NIM)* | File & API Sendiri |
 
-| Nama | NIM | Peran |
-|------|-----|-------|
-| *(nama anggota 1)* | *(NIM)* | Ketua / integrator |
-| *(nama anggota 2)* | *(NIM)* | Database |
-| *(nama anggota 3)* | *(NIM)* | Integrasi API |
-| *(nama anggota 4)* | *(NIM)* | CRUD & validasi |
-| *(nama anggota 5)* | *(NIM)* | Keamanan + File & API sendiri |
+Pembagian tugas teknis di kode:
 
-Pembagian tugas teknis yang dikerjakan di kode:
-
-- **Anggota 1 — Ketua / integrator**: menyiapkan proyek Laravel, layout Blade (`resources/views/layouts/app.blade.php`), navbar partial (`resources/views/layouts/_navbar.blade.php`), routing (`routes/web.php`), dan menggabungkan kode semua anggota.
-- **Anggota 2 — Database**: migration (`database/migrations/`), model dan relasi (`app/Models/User.php`, `Anime.php`, `UserAnime.php`, `Ulasan.php`), seeder data contoh dan akun uji (`database/seeders/DatabaseSeeder.php`), ERD (`docs/erd.png`).
-- **Anggota 3 — Integrasi API**: service Guzzle `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php` lewat `AnimeApiService` (cache `berjalan` 6 jam & `cari` 10 menit), halaman Catalog (`resources/views/anime/index.blade.php`) dengan auto-sync hasil API ke tabel `anime` (`AnimeController::index`, `simpanKatalog`).
-- **Anggota 4 — CRUD & validasi**: `AnimeController` (master anime, `tambahKeDaftar`, `hapusDariDaftar`), `UlasanController` beserta view `resources/views/anime/`, `ulasan/` — validasi pesan Bahasa Indonesia, `old()`, flash sukses/gagal, konfirmasi hapus, form `_form.blade.php`, modal Add to List (`anime/_modal-tambah.blade.php`).
-- **Anggota 5 — Keamanan + File & API sendiri** (merangkap dua peran karena kelompok 5 orang):
-  - Keamanan: login/register/logout (`app/Http/Controllers/Auth/AuthController.php`), `RoleMiddleware`, role admin/user, Gate di `app/Providers/AppServiceProvider.php`, halaman 403 (`resources/views/errors/403.blade.php`), halaman admin pengguna (`AdminController`, `resources/views/admin/pengguna.blade.php`).
-  - File & API sendiri: upload poster anime dan foto ulasan ke disk `public` (`storage:link`, validasi tipe dan ukuran, hapus file lama), endpoint `routes/api.php`, API Resource (`app/Http/Resources/`), `README.md`, dan `docs/`.
+- **Juli — Ketua / Integrator + UI/UX Designer**: koordinasi tim, review & approve PR, menyiapkan laptop
+  demo, desain tampilan (Figma AniVibe, token & komponen di `public/css/app.css`, `docs/DESIGN.md`), serta
+  memastikan layout Blade (`resources/views/layouts/app.blade.php`, `_navbar.blade.php`) dan penggabungan
+  kode semua anggota berjalan.
+- **Anggota 2 — CRUD & Validasi**: form & interaksi CRUD — form master anime
+  (`resources/views/anime/_form.blade.php`, `create.blade.php`, `edit.blade.php`), form/edit ulasan
+  (`resources/views/ulasan/`), modal Add to List (`anime/_modal-tambah.blade.php`), tombol hapus +
+  konfirmasi, `old()`, pesan validasi Bahasa Indonesia, flash/toast (`layouts/_toast.blade.php`,
+  `public/js/toast.js`), halaman error (`resources/views/errors/`), layout/partial/JS/CSS (`public/js/`,
+  `public/css/app.css`).
+- **Anggota 3 — Database + Integrasi API** (dua peran karena kelompok 5 orang):
+  - Database: migration (`database/migrations/`), model & relasi (`app/Models/User.php`, `Anime.php`,
+    `UserAnime.php`, `Ulasan.php`), seeder data contoh & akun uji (`database/seeders/DatabaseSeeder.php`),
+    ERD (`docs/erd.png`).
+  - Integrasi API: service Guzzle `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php`
+    lewat `AnimeApiService` (cache musim berjalan 6 jam, pencarian 10 menit, detail 6 jam), auto-sync hasil
+    API ke tabel `anime` (`AnimeController::index`, `home`, `simpanKatalog`), switch `ANILIST_FALLBACK`.
+- **Anggota 4 — Keamanan**: login/register/logout (`app/Http/Controllers/Auth/AuthController.php`),
+  `RoleMiddleware`, role admin/user, Gate `kelola-anime` & `kelola-ulasan` di
+  `app/Providers/AppServiceProvider.php`, halaman 403 (`resources/views/errors/403.blade.php`), halaman admin
+  pengguna (`AdminController`, `resources/views/admin/pengguna.blade.php`), aturan validasi backend CRUD.
+- **Anggota 5 — File & API Sendiri**: upload poster anime dan foto ulasan ke disk `public`
+  (`storage:link`, validasi tipe & ukuran, hapus file lama), endpoint `routes/api.php`, API Resource
+  (`app/Http/Resources/`), `README.md`, dokumen `docs/`, feature test, deploy online.
 
 ---
 
 ## 2. API Publik yang Dipakai
 
-- **API utama**: [Jikan v4](https://docs.api.jikan.moe/) — Anime & Manga (sumber data MyAnimeList), gratis, tanpa API key.
-- **API cadangan**: [AniList GraphQL](https://docs.anilist.co/) — dipakai otomatis saat Jikan gagal/timeout (pencarian & musim berjalan).
+- **API utama**: [Jikan v4](https://docs.api.jikan.moe/) — Anime & Manga (sumber data MyAnimeList), gratis,
+  tanpa API key.
+- **API cadangan**: [AniList GraphQL](https://docs.anilist.co/) — dipanggil otomatis saat Jikan
+  gagal/timeout (bisa dimatikan dengan `ANILIST_FALLBACK=false`).
 - **Tautan dokumentasi**: https://docs.api.jikan.moe/ dan https://docs.anilist.co/
-- **Contoh endpoint**: `https://api.jikan.moe/v4/anime?q=naruto&limit=5`, `https://graphql.anilist.co`
-- **Batas API**: Jikan 3 permintaan/detik dan 60 permintaan/menit, sehingga hasil pencarian di-cache dengan `Cache::remember` selama 10 menit dan anime musim berjalan di-cache 6 jam.
-- **Konfigurasi** ada di `.env` (`JIKAN_URL`, `JIKAN_TIMEOUT`, `ANILIST_URL`, `ANILIST_TIMEOUT`, `AUTO_CATALOG`) dan dibaca lewat `config/services.php`.
-- **Penggunaan**: `AnimeApiService` mencoba `JikanService` lebih dulu lalu fallback ke `AniListService` (keduanya Guzzle `Client`), dipanggil dari `AnimeController` (Home & Catalog). Hasil API otomatis di-upsert ke tabel `anime` berdasarkan `mal_id` tanpa langkah impor manual. Tidak ada pemanggilan API publik langsung dari Blade/JavaScript.
+- **Contoh endpoint**: `https://api.jikan.moe/v4/anime?q=naruto&limit=5` dan `https://graphql.anilist.co`
+- **Batas API**: Jikan 3 permintaan/detik dan 60 permintaan/menit, sehingga hasil pencarian di-cache
+  (`Cache::remember`) 10 menit dan anime musim berjalan 6 jam.
+- **Konfigurasi** ada di `.env` (`JIKAN_URL`, `JIKAN_TIMEOUT`, `ANILIST_URL`, `ANILIST_TIMEOUT`,
+  `ANILIST_FALLBACK`, `AUTO_CATALOG`) dan dibaca lewat `config/services.php`.
+- **Penggunaan**: `AnimeApiService` memanggil `JikanService` lebih dulu lalu fallback ke `AniListService`
+  (keduanya Guzzle `Client` dengan timeout dan `try/catch GuzzleException`), dipanggil dari `AnimeController`
+  (Home, Catalog, detail). Hasil API otomatis di-upsert ke tabel `anime` berdasarkan `mal_id` tanpa impor
+  manual. Tidak ada pemanggilan API publik langsung dari Blade/JavaScript.
 
 ---
 
 ## 3. Langkah Instalasi
 
-Prasyarat: PHP 8.2 atau lebih baru (dengan ekstensi `curl`, `intl`, `pdo_mysql`, `mbstring`, `openssl`), Composer, MySQL/MariaDB.
+Prasyarat: PHP 8.2 atau lebih baru (ekstensi `curl`, `intl`, `pdo_mysql`, `mbstring`, `openssl`),
+Composer, MySQL/MariaDB.
 
 ```bash
 # 1. Install dependency
@@ -57,16 +85,10 @@ cp .env.example .env
 php artisan key:generate
 
 # 4. Sesuaikan kredensial database di .env (DB_DATABASE=anime_vibe, dst.)
+#    Isi juga ADMIN_PASSWORD dan DEMO_PASSWORD untuk akun uji (lihat bagian 4)
 
 # 5. Jalankan migration + seeder (membuat tabel dan akun uji)
 php artisan migrate --seed
-
-# 5b. (Opsional) Impor katalog lengkap 14.226 anime + 18 genre dari dump di repo
-php artisan anime:import-katalog
-# atau langsung lewat MySQL:
-# mysql -u root anime_vibe < database/data/anime_katalog.sql
-# Catatan: tanpa langkah ini pun katalog terisi otomatis saat Home/Catalog dibuka
-# (butuh internet). Dump berguna untuk demo offline.
 
 # 6. Buat symbolic link storage publik (untuk upload poster & foto ulasan)
 php artisan storage:link
@@ -75,59 +97,104 @@ php artisan storage:link
 php artisan serve
 ```
 
-Buka `http://127.0.0.1:8000` (atau host Laragon `http://anime-vibe.test`).
+Buka `http://127.0.0.1:8000`.
 
-Catatan:
-- Jika `curl` di Windows mengeluh soal SSL (`cURL error 60`), pastikan `curl.cainfo` dan `openssl.cafile` di `php.ini` menunjuk ke `cacert.pem`.
-- Dump katalog (<code>database/data/anime_katalog.sql</code>, ~9,8 MB) berisi 14.235 baris anime master (<code>INSERT IGNORE INTO anime (...)</code>, tanpa kolom personal) yang diimpor lewat <code>php artisan anime:import-katalog</code> (atau dump SQL langsung). Tanpa dump, katalog tetap terisi otomatis dari Jikan/AniList saat Home/Catalog dibuka atau dicari (on-demand + cache; atur <code>AUTO_CATALOG=true</code> di <code>.env</code>). Entri katalog hanya bisa diedit/dihapus admin (Gate <code>kelola-anime</code>); data pribadi setiap user (status, progres, skor, favorit, catatan) disimpan di tabel <code>user_anime</code>.
+Opsional:
+
+```bash
+# Impor katalog 14.240 anime + genre dari dump di repo (berguna untuk demo offline)
+php artisan anime:import-katalog
+# atau lewat MySQL:
+# mysql -u root anime_vibe < database/data/anime_katalog.sql
+# Catatan: tanpa langkah ini pun katalog terisi otomatis dari Jikan/AniList saat Home/Catalog dibuka
+# (butuh internet, AUTO_CATALOG=true).
+
+# Jalankan feature test
+php artisan test
+```
+
+Catatan instalasi:
+
+- Jika `curl` di Windows mengeluh soal SSL (`cURL error 60`), pastikan `curl.cainfo` dan `openssl.cafile`
+  di `php.ini` menunjuk ke `cacert.pem`.
+- Dump katalog (`database/data/anime_katalog.sql`, ~9,8 MB) berisi baris anime master saja (tanpa kolom
+  personal) dan diimpor lewat `php artisan anime:import-katalog` (atau dump SQL langsung, tambah `--force`
+  untuk impor ulang). Data pribadi setiap user (status, progres, skor, favorit, catatan) disimpan di tabel
+  `user_anime`; entri katalog hanya bisa diedit/dihapus admin (Gate `kelola-anime`).
+- Masalah umum, catatan operasional tim, dan troubleshooting ada di `docs/CATATAN_TIM.md`.
 
 ---
 
-## 4. Akun Admin dan Akun Pengguna
+## 4. Akun Uji
 
-| Role | Email | Kata sandi | Untuk siapa |
-|------|-------|-----------|-------------|
-| admin | `admin@animevibe.test` | env `ADMIN_PASSWORD` (tidak ditulis di repo; di production nilainya ada di Railway Variables) | khusus anggota kelompok |
-| user | `user@animevibe.test` | `DEMO_PASSWORD` (default lokal `password`) | demo / tamu |
+| Role | Email | Kata sandi |
+|------|-------|-----------|
+| admin | `admin@animevibe.test` | diatur lewat env `ADMIN_PASSWORD` saat `php artisan migrate --seed` (tidak ditulis di repo) |
+| user | `user@animevibe.test` | diatur lewat env `DEMO_PASSWORD` (default lokal: `password`) |
 
-- Akun admin hanya dibuat seeder dari env `ADMIN_PASSWORD`; kalau kosong, seeder memberi sandi acak yang tidak diketahui. Pendaftaran lewat `/daftar` selalu menghasilkan role `user`, jadi tidak ada cara mendaftar jadi admin dari halaman publik.
-- Repo ini **public**: jangan pernah mencommit sandi admin, file `.env` lokal, kredensial database, atau token Railway. Sandi admin production hanya disimpan di Railway Variables.
-- Ganti kata sandi admin kapan pun lewat variable `ADMIN_PASSWORD` di Railway lalu redeploy — seeder memakai `updateOrCreate` sehingga akun admin ikut diperbarui.
+- Akun admin dibuat seeder dari `ADMIN_PASSWORD`; kalau kosong, seeder memberi sandi acak yang tidak
+  diketahui. Untuk laptop demo, isi `ADMIN_PASSWORD` dan `DEMO_PASSWORD` di `.env` lokal sebelum
+  `php artisan migrate --seed`, lalu catat sandinya di luar repo untuk dipakai saat presentasi.
+- Pendaftaran lewat `/daftar` selalu menghasilkan role `user`, jadi tidak ada cara mendaftar jadi admin
+  dari halaman publik. Info akun & rahasia production ada di `docs/CATATAN_TIM.md`.
 
 ### Pembagian hak akses
 
 | Fitur | Pengguna biasa (`user`) | Admin (`admin`) |
 |-------|--------------------------|-----------------|
-| Lihat Home, Catalog, detail anime, API publik | ✅ | ✅ |
-| Cari anime di Catalog (otomatis dari API + cache) | ✅ | ✅ |
-| Simpan/edit/hapus anime di My List sendiri (`user_anime`) | ✅ (miliknya saja) | ✅ (miliknya saja) |
-| Tandai favorit & isi progres episode | ✅ (tersimpan di My List sendiri) | ✅ |
-| Tambah/edit/hapus anime master (Catalog) | ❌ 403 | ✅ |
-| Tulis/edit/hapus ulasan + foto | ✅ (miliknya saja) | ✅ (semua ulasan) |
-| Halaman manajemen pengguna `/admin/pengguna` + hapus pengguna | ❌ 403 | ✅ |
+| Lihat Home, Catalog, detail anime, API publik | Ya | Ya |
+| Cari anime di Catalog (otomatis dari API + cache) | Ya | Ya |
+| Simpan/edit/hapus anime di My List sendiri (`user_anime`) | Ya (miliknya saja) | Ya (miliknya saja) |
+| Tandai favorit & isi progres episode | Ya (tersimpan di My List sendiri) | Ya |
+| Tambah/edit/hapus anime master (Catalog) | Tidak (403) | Ya |
+| Tulis/edit/hapus ulasan + foto | Ya (miliknya saja) | Ya (semua ulasan) |
+| Halaman manajemen pengguna `/admin/pengguna` + hapus pengguna | Tidak (403) | Ya |
 | Menu **Pengguna** di navbar (`/admin/pengguna`) | Tersembunyi | Tampil |
 | Tombol Edit/Hapus anime di detail (`@can('kelola-anime')`) | Tersembunyi | Tampil |
 
-Aturan teknisnya: middleware `role:admin` untuk rute `/admin/*`, dan Gate `kelola-anime` (khusus admin, untuk `anime`) serta `kelola-ulasan` (pemilik ulasan atau admin) di `app/Providers/AppServiceProvider.php`. Semua rute selain halaman publik (`/`, `/anime`, `/anime/{anime}`, `/api/*`, `/masuk`, `/daftar`) wajib login (`auth`). Data pribadi tiap user dipisah di tabel `user_anime` (unik per `user_id` + `anime_id`), sehingga tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
+Aturan teknisnya: middleware `role:admin` untuk rute `/admin/*`, Gate `kelola-anime` (khusus admin, untuk
+`anime`) serta `kelola-ulasan` (pemilik ulasan atau admin) di `app/Providers/AppServiceProvider.php`. Semua
+rute selain halaman publik (`/`, `/anime`, `/anime/{anime}`, `/api/*`, `/masuk`, `/daftar`) wajib login
+(`auth`). Data pribadi tiap user dipisah di tabel `user_anime` (unik per `user_id` + `anime_id`), sehingga
+tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
 
 ---
 
 ## 5. Daftar Fitur
 
 - [x] **Struktur MVC, routing, named route** — semua halaman lewat controller, memakai `route()`.
-- [x] **Blade layout & partial** — satu layout utama dengan `@yield`, navbar partial `layouts/_navbar.blade.php`, form dipakai ulang lewat `_form.blade.php` (anime & ulasan) dan modal Add to List `_modal-tambah.blade.php`.
-- [x] **Migration & seeder** — tabel `users`, `anime`, `user_anime`, `ulasan` (4 tabel, 4 relasi foreign key: `user_anime.user_id`, `user_anime.anime_id`, `ulasan.user_id`, `ulasan.anime_id`); seeder mengisi 4 anime master contoh, entri My List untuk akun admin & user demo.
-- [x] **Model & relasi Eloquent** — `User hasMany UserAnime/Ulasan`, `Anime hasMany UserAnime/Ulasan`, `UserAnime belongsTo User/Anime`, `Ulasan belongsTo Anime/User`; daftar relasi memakai `with()`/`load()` (bebas N+1).
-- [x] **CRUD + validasi + flash** — CRUD lengkap untuk 3 entitas: **Anime master** (admin: create/edit/delete + upload poster), **My List** (`user_anime`: tambah/edit lewat modal Add to List, hapus dengan konfirmasi, validasi status/progres/skor), dan **Ulasan** (tulis/edit/hapus + foto); validasi pesan Bahasa Indonesia, `old()`, flash sukses/gagal.
-- [x] **Autentikasi** — register, login, logout; semua halaman olah data (My List, form, modal, ulasan) terlindungi middleware `auth`.
-- [x] **Otorisasi** — 2 role (`admin`, `user`), middleware `role`, Gate `kelola-anime` (khusus admin) dan `kelola-ulasan` (pemilik/admin), halaman 403 khusus.
-- [x] **File & storage** — upload poster anime dan foto ulasan (validasi tipe `jpg,jpeg,png,webp` dan ukuran maks 2 MB), disimpan di disk `public`; file lama dihapus saat diganti.
-- [x] **RESTful API milik sendiri** — endpoint GET daftar + detail di `routes/api.php` dengan API Resource dan status 200/404 yang benar.
-- [x] **Konsumsi API publik** — Guzzle di dalam `JikanService` (utama) dan `AniListService` (cadangan) via `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`, pesan ramah saat API gagal; item bergenre `Hentai`/`Ecchi` disaring.
-- [x] **Alur "API ke database"** — saat Home/Catalog dibuka atau dicari, data diambil dari Jikan/AniList lalu otomatis di-upsert ke tabel `anime` master (berdasarkan `mal_id`) dan di-cache; user menekan + pada kartu untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
-- [x] **Bonus — Cache** (`Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, daftar genre 10 menit).
-- [x] **Bonus — Feature test** (47 test, 171 assertion — `php artisan test`).
-- [x] **Bonus — Deploy online** (Railway, lihat bagian 9).
+- [x] **Blade layout & partial** — satu layout utama dengan `@yield`, navbar partial
+  `layouts/_navbar.blade.php`, footer, toast, form dipakai ulang lewat `_form.blade.php` (anime & ulasan),
+  kartu `anime/_card.blade.php`, modal Add to List `_modal-tambah.blade.php`.
+- [x] **Migration & seeder** — tabel `users`, `anime`, `user_anime`, `ulasan` (4 tabel, 4 foreign key:
+  `user_anime.user_id`, `user_anime.anime_id`, `ulasan.user_id`, `ulasan.anime_id`); seeder mengisi 4 anime
+  master contoh, entri My List untuk akun admin & user demo.
+- [x] **Model & relasi Eloquent** — `User hasMany UserAnime/Ulasan`, `Anime hasMany UserAnime/Ulasan`,
+  `UserAnime belongsTo User/Anime`, `Ulasan belongsTo Anime/User`; daftar relasi memakai `with()`/`load()`
+  (bebas N+1).
+- [x] **CRUD + validasi + flash** — CRUD lengkap untuk 3 entitas: **Anime master** (admin: create/edit/delete
+  + upload poster), **My List** (`user_anime`: tambah/edit lewat modal Add to List, hapus dengan konfirmasi,
+  validasi status/progres/skor), dan **Ulasan** (tulis/edit/hapus + foto); validasi pesan Bahasa Indonesia,
+  `old()`, flash sukses/gagal.
+- [x] **Autentikasi** — register, login, logout; semua halaman olah data (My List, form, modal, ulasan)
+  terlindungi middleware `auth`.
+- [x] **Otorisasi** — 2 role (`admin`, `user`), middleware `role`, Gate `kelola-anime` (khusus admin) dan
+  `kelola-ulasan` (pemilik/admin), halaman 403 khusus.
+- [x] **File & storage** — upload poster anime dan foto ulasan (validasi tipe `jpg,jpeg,png,webp` dan ukuran
+  maks 2 MB), disimpan di disk `public`; file lama dihapus saat diganti.
+- [x] **RESTful API milik sendiri** — endpoint GET daftar + detail di `routes/api.php` dengan API Resource
+  dan status 200/404 yang benar.
+- [x] **Konsumsi API publik** — Guzzle di `JikanService` (utama) dan `AniListService` (cadangan) via
+  `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`,
+  pesan ramah saat API gagal; item bergenre `Hentai`/`Ecchi` disaring.
+- [x] **Alur "API ke database"** — saat Home/Catalog dibuka atau dicari, data diambil dari Jikan/AniList lalu
+  otomatis di-upsert ke tabel `anime` master (berdasarkan `mal_id`) dan di-cache; user menekan + pada kartu
+  untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
+- [x] **Bonus — Cache** — `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
+  (karakter + episode) 6 jam, genre 10 menit.
+- [x] **Bonus — Feature test** — 60 test, 302 assertion, lulus semua (`php artisan test`).
+- [x] **Bonus — Deploy online** — Railway: https://web-production-0fb21c05.up.railway.app (langkah deploy di
+  `docs/CATATAN_TIM.md`).
 
 ---
 
@@ -137,95 +204,19 @@ Semua endpoint mengembalikan JSON dengan API Resource; buka di browser setelah `
 
 | Method | Alamat | Keterangan |
 |--------|--------|------------|
-| GET | `/api/anime` | Daftar anime master (paginasi). Filter opsional: `?q=`, `?genre=`, `?per_page=`. |
+| GET | `/api/anime` | Daftar anime master (paginasi). Filter opsional: `?q=`, `?genre=`, `?per_page=` (default 20, maks 100). |
 | GET | `/api/anime/{id}` | Detail satu anime beserta ulasan. Mengembalikan JSON 404 jika tidak ada. |
 
-Contoh uji: `/api/anime` (200), `/api/anime/999999` (404 JSON).
+Contoh uji: `/api/anime` (200), `/api/anime?q=naruto` (200), `/api/anime/999999` (404 JSON).
 
 ---
 
-## 7. Perintah Artisan Tambahan
+## 7. Dokumentasi Lain
 
-| Perintah | Fungsi |
-|----------|--------|
-| `php artisan test` | Menjalankan feature test. |
-| `php artisan anime:import-katalog` | Impor katalog lengkap dari `database/data/anime_katalog.sql` (otomatis dilewati bila katalog sudah ada; tambah `--force` untuk impor ulang). |
----
-
-## 8. Dokumentasi Lain
-
-- ERD: `docs/erd.png`
-- Screenshot halaman utama: `docs/screenshots/`
-- Laporan: `docs/laporan.pdf`
-
----
-
-## 9. Deploy Online (Railway)
-
-Aplikasi sudah berjalan di Railway: **https://web-production-0fb21c05.up.railway.app**
-
-Repo berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL, healthcheck `/up`). Setiap `git push` ke branch `main` otomatis memicu build dan deploy lewat deployment trigger GitHub repo ini. Saat container start, `entrypoint.sh` menjalankan migrasi (dengan retry), seeder opsional (`SEED_DEMO=true`), impor katalog anime, `config/route/view:cache`, lalu menjalankan Apache di port `PORT`.
-
-1. Buka https://railway.com → login dengan GitHub → **New Project → Deploy from GitHub repo** → pilih repo ini.
-2. Di service web: **Variables** → `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal; bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset), `SEED_DEMO=true`, `ADMIN_PASSWORD=<sandi admin>` dan `DEMO_PASSWORD=<sandi user demo>` bila ingin akun uji `admin@animevibe.test` / `user@animevibe.test`. Jangan pakai `password` untuk admin di production.
-3. **+ New → Database → MySQL**. Service web otomatis membaca variabel `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` dari service MySQL.
-4. **Settings → Networking → Generate Domain** → buka URL publiknya.
-5. Tambahkan volume di service web dengan mount path `/var/www/html/storage/app/public` agar upload poster dan foto ulasan tidak hilang saat redeploy (di production sudah terpasang volume `web-volume`, 500 MB).
-
-Deploy manual bila perlu: `railway redeploy --from-source -s web -y` (atau cukup push ke `main`).
-
-Catatan: `Dockerfile` dan `docker/entrypoint.sh` menormalkan Apache ke `mpm_prefork` (menonaktifkan `mpm_event`/`mpm_worker`) agar container tetap bisa start saat volume terpasang. Tanpa volume, file upload (`storage/app/public`) disimpan di disk container dan hilang setiap redeploy.
-
----
-
-## 10. Cara Berbagi Proyek ke Teman Kelompok
-
-Repo GitHub ini **public** — siapa pun yang punya link bisa melihat kode tanpa akun GitHub (`https://github.com/ikyyyyriskiiii/anime-vibe` → **Code → Download ZIP**, atau `git clone https://github.com/ikyyyyriskiiii/anime-vibe.git`). Karena public, **jangan menaruh sandi admin atau rahasia apa pun di repo**.
-
-### 1) Kalau teman ingin ikut mengubah dan push kode
-
-1. Minta teman membuat akun GitHub gratis (`https://github.com/signup`).
-2. Buka `https://github.com/ikyyyyriskiiii/anime-vibe/settings/access` → **Add people**.
-3. Masukkan **username GitHub** temanmu, pilih izin **Write** (bisa push ke repo) → kirim undangan.
-4. Temanmu login ke GitHub lalu menekan **Accept invitation** di email / notifikasi GitHub.
-
-Cukup melihat/men-download kode? Tidak perlu undangan — repo sudah public.
-
-### 2) Teman meng-clone dan menjalankan secara lokal
-
-```bash
-git clone https://github.com/ikyyyyriskiiii/anime-vibe.git
-cd anime-vibe
-composer install
-cp .env.example .env
-php artisan key:generate
-# sesuaikan DB_* di .env, lalu:
-php artisan migrate --seed
-php artisan storage:link
-php artisan serve
-```
-
-Untuk login admin di lokal, isi `ADMIN_PASSWORD=` di `.env` dengan sandi pilihanmu sendiri (atau sandi admin production yang dikirim terpisah oleh pemilik proyek) sebelum menjalankan `php artisan migrate --seed`. Jangan menulis sandi admin asli ke file yang di-commit.
-
-### 3) Kalau ada yang ingin ikut push ke GitHub
-
-- **Push ke `main` otomatis men-deploy ke Railway.** Supaya aman, biasakan temanmu push ke branch sendiri lalu buat Pull Request, dan hanya kamu yang merge ke `main`:
-  ```bash
-  git checkout -b fitur-nama-teman
-  # edit kode
-  git add .
-  git commit -m "fitur: ..."
-  git push origin fitur-nama-teman
-  ```
-- Karena repo sudah public, clone / Download ZIP tidak butuh undangan. Undangan **Write** hanya perlu bila teman ingin ikut push ke repo (dan `main` otomatis deploy ke Railway, jadi pakai branch + PR).
-
-### 4) Kalau teman perlu akses Railway (dashboard / deploy manual)
-
-1. Buka `https://railway.com` → masuk dengan akun pemilik project → pilih workspace/project `anime-vibe`.
-2. **Settings → Members** (atau **Invite** di workspace) → undang email Railway temanmu, pilih role **Member**.
-3. Beri tahu bahwa **jangan bagikan token Railway, `APP_KEY`, kredensial MySQL, atau `.env`** — cukup pakai fitur invite ini.
-
-### 5) Hal yang jangan ikut dibagikan
-
-- File `.env` lokal, isi **Variables** Railway, password MySQL, dan `APP_KEY`.
-- Kalau sandi admin bocor, ganti `ADMIN_PASSWORD` di Railway → redeploy (seeder otomatis memperbarui akun `admin@animevibe.test`).
+- ERD: `docs/erd.png` (sumber SVG `docs/erd.svg`)
+- Screenshot halaman: `docs/screenshots/` (lihat catatan pembaruan di `docs/CATATAN_TIM.md`)
+- Laporan: `docs/laporan.pdf` (sumber `docs/laporan.html`)
+- Arsitektur & peta kode: `docs/ARSITEKTUR.md`
+- Desain & token: `docs/DESIGN.md`, `docs/design-tokens.json`
+- Rencana kerja & pembagian tugas tim: `docs/RENCANA_KERJA_TIM.md`
+- Catatan tim, operasional, deploy, dan troubleshooting: `docs/CATATAN_TIM.md`
