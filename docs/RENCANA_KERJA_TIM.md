@@ -33,7 +33,7 @@ tanpa perlu bertanya dulu ke pemilik proyek.
 - Jangan mengubah nilai status DB (`Belum ditonton`, `Sedang ditonton`, `Selesai`, `Ditunda`, `Dibatalkan`) karena dipakai test dan logika auto-status.
 - Jangan menambah Google OAuth (sudah dihapus atas keputusan pemilik produk).
 - Jangan menghapus atau melemahkan test yang sudah ada; kalau perilaku memang berubah, sesuaikan test dan jelaskan di commit.
-- Jangan mengubah tampilan/desain tanpa review A (UI/UX). Perubahan tampilan wajib lampirkan screenshot sebelum-sesudah.
+- Jangan mengubah tampilan/desain tanpa review Juli (A, UI/UX). Perubahan tampilan wajib lampirkan screenshot sebelum-sesudah.
 - Jangan menjalankan perintah destruktif ke database produksi (`migrate:fresh`, `db:wipe`, dll). Untuk eksperimen DB pakai database terpisah.
 - Jangan mengubah teks status/istilah desain yang sudah disepakati (Watching, Completed, Planning, On Hold, Dropped, label Sort, dll) kecuali task P1-04.
 
@@ -83,9 +83,9 @@ Format tiap task:
 
 - **Status**, **Depends**, **File**, **Kerjakan**, **Verifikasi**, **Selesai jika**, **Estimasi**
 
-### A — UI/UX Designer (pemilik produk)
+### A — Juli (UI/UX Designer)
 
-A tidak menulis kode aplikasi; output A berupa desain Figma, spec/daftar temuan di dokumen ini atau di Figma, dan review PR tampilan.
+A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa desain Figma, spec/daftar temuan di dokumen ini atau di Figma, dan review PR tampilan. Agent yang mendampingi Juli boleh membantu menyiapkan spec/cek kontras, tapi keputusan akhir desain tetap di Juli.
 
 #### `A-1` Desain halaman Profil / Pengaturan akun (P1-02)
 - Status: `[ ] TODO`
@@ -140,7 +140,7 @@ A tidak menulis kode aplikasi; output A berupa desain Figma, spec/daftar temuan 
 #### `A-7` Review PR tampilan (rutin)
 - Status: `[~] berjalan`
 - Depends: -
-- Kerjakan: setiap PR yang mengubah UI wajib di-approve A sebelum merge (lihat bagian 4).
+- Kerjakan: setiap PR yang mengubah UI wajib di-approve Juli (A) sebelum merge (lihat bagian 4).
 
 ---
 
@@ -500,7 +500,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 - Branch dari `main`: `feat/<ID>-slug` atau `fix/<ID>-slug`, contoh `feat/C-1-gabung-duplikat`, `fix/B-2-halaman-404`. Jangan commit langsung ke `main`.
 - Pesan commit gaya repo: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...` (boleh diawali ID task, mis. `feat(C-1): gabung judul kembar`).
 - PR wajib:
-  - minimal 1 reviewer; **semua perubahan tampilan wajib approve A (UI/UX)**;
+  - minimal 1 reviewer; **semua perubahan tampilan wajib approve Juli (A, UI/UX)**;
   - sertakan screenshot sebelum/sesudah untuk perubahan UI (1440px + 390px);
   - `php artisan test` lulus; `php artisan view:clear` sudah dijalankan;
   - `vendor/bin/pint` untuk file PHP yang diubah.
