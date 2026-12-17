@@ -84,16 +84,17 @@ Acuan: modul **"Panduan Proyek Akhir Pemrograman Web Lanjut" bagian 1 (Gambaran 
 Modul membagi 6 peran: Ketua/integrator (P1-P3), Database (P4-P5), Integrasi API (P13 + Tutorial Guzzle),
 CRUD & validasi (P6-P7), Keamanan (P9-P10), File & API sendiri (P11-P12).
 
-Tim kita 5 orang: **Juli sebagai UI/UX Designer** (peran ini tidak ada di tabel peran modul, tapi dipakai
-karena tampilan web memakai desain Figma), plus 4 orang lain yang mengisi 6 peran modul. Sesuai aturan
-modul ("satu orang boleh memegang dua peran jika kelompok berisi 5 orang"), dua orang memegang dua peran:
+Tim kita 5 orang: **Juli memegang Ketua / Integrator sekaligus UI/UX Designer** (UI/UX tidak ada di
+tabel peran modul, dipakai karena tampilan web mengikuti desain Figma). Empat orang lain mengisi sisa
+peran modul. Sesuai aturan modul ("satu orang boleh memegang dua peran jika kelompok berisi 5 orang"),
+C memegang dua peran (Database + Integrasi API). Total 6 peran modul terbagi ke 5 orang:
 
 | Kode | Nama (isi di sini) | Peran modul | Materi acuan | Alasan berdasarkan kondisi web sekarang |
 |---|---|---|---|---|
-| **A** | **Juli** | UI/UX Designer (di luar tabel peran modul) | - (P1-P3 tampilan) | Desain web sudah dibuat di Figma dan dipakai seluruh halaman; Juli tetap review PR tampilan + dokumentasi visual |
-| **B** | (nama anggota B) | **Ketua / Integrator** | P1-P3 | Layout Blade (`layouts/app`, `_navbar`, `_toast`, partial `_card`) dan seluruh CSS/JS ada di tangan B; B juga yang menggabungkan branch anggota lain, cek PR tampilan bersama Juli, dan menyiapkan laptop demo |
+| **A** | **Juli** | **Ketua / Integrator** + UI/UX Designer | P1-P3 | Sebagai ketua: koordinasi pembagian tugas, memantau status di dokumen ini, review & approve semua PR (khusus tampilan wajib approve Juli), memimpin latihan demo dan menyiapkan laptop demo. Sebagai UI/UX: desain Figma seluruh halaman dan review visual. Teknis layout Blade & merge dibantu B |
+| **B** | (nama anggota B) | **CRUD & Validasi** | P6-P7 | Semua form & interaksi CRUD ada di Blade/JS miliknya: form master admin (`_form`, create/edit), form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error. Layout Blade/partial/JS/CSS juga di tangan B (bantuan teknis untuk ketua) |
 | **C** | (nama anggota C) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.240 anime, 11 judul kembar, 14.164 belum ber-`mal_id`, index minim. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
-| **D** | (nama anggota D) | **CRUD & Validasi + Keamanan** (2 peran) | P6-P7, P9-P10 | CRUD anime/ulasan/user_anime, validasi, flash, auth/register/login/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, 403 sudah jalan; sisanya melengkapi edit ulasan, reset password, throttle, aturan ulasan |
+| **D** | (nama anggota D) | **Keamanan** | P9-P10 | Login/register/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, halaman 403 sudah jalan; sisanya reset password, throttle register, validasi terms, aturan ulasan. D juga membantu B di sisi backend untuk validasi CRUD (pesan Bahasa Indonesia, aturan validasi) |
 | **E** | (nama anggota E) | **File & API Sendiri** | P11-P12 | Upload poster + foto ulasan, `storage:link`, endpoint `/api/anime` + `/api/anime/{anime}` + `AnimeResource` sudah ada; README, dokumentasi endpoint, test/deploy (bonus) = tanggung jawab E |
 
 ### Yang harus dijelaskan tiap orang saat presentasi / tanya jawab
@@ -103,10 +104,10 @@ orang wajib membaca file berikut sebelum demo:
 
 | Kode | Bagian yang dijelaskan | File kode yang harus dikuasai |
 |---|---|---|
-| **A (Juli)** | Desain & tampilan: token warna/font, komponen (kartu, dropdown, modal, toast, animasi), mengapa tampilan seperti Figma, checklist tampilan & screenshot | `public/css/app.css`, `docs/DESIGN.md`, Figma AniVibe, `docs/screenshots/` |
-| **B** | Struktur proyek & layout: `layouts/app.blade.php`, partial navbar/footer/toast/modal, semua halaman Blade memakai `@extends`/`@include`, routing memakai `route()`/named route, aset CSS/JS, alur merge branch, laptop demo | `resources/views/layouts/*`, `resources/views/anime/*.blade.php`, `resources/views/auth/*`, `routes/web.php`, `public/js/*`, `public/css/app.css` |
+| **A (Juli)** | Sebagai ketua: alur kerja tim & git, pembagian tugas, status backlog, alur demo 15 menit, laptop demo. Sebagai UI/UX: desain & tampilan (token warna/font, komponen kartu/dropdown/modal/toast/animasi, mengapa tampilan seperti Figma, screenshot) | `public/css/app.css`, `docs/DESIGN.md`, Figma AniVibe, `docs/screenshots/`, `docs/ARSITEKTUR.md` bagian 8 |
+| **B** | CRUD & validasi tampilan: form master anime (`create`/`edit`/`_form`), `old()`, error dekat field, konfirmasi hapus, flash/toast, modal Add to List & form My List, halaman error; ditambah struktur layout Blade (`layouts/app`, `_navbar`, partial) dan seluruh JS/CSS | `resources/views/anime/_form.blade.php`, `create/edit`, `mylist.blade.php`, `_modal-tambah.blade.php`, `ulasan/_form.blade.php`, `ulasan/edit.blade.php`, `errors/*`, `layouts/*`, `public/js/*`, `public/css/app.css` |
 | **C** | Skema database & relasi (ERD: `users` 1-n `user_anime` n-1 `anime`, `users` 1-n `ulasan` n-1 `anime`), migration, model, seeder, eager loading `with()`; Service Guzzle (`JikanService`, `AniListService`, `AnimeApiService`), `.env`/`config/services.php`, timeout, try/catch `GuzzleException`, cache `Cache::remember`, alur API ke database (`simpanKatalog`, `katalogMusimBerjalan`, `detailTambahan`), switch `ANILIST_FALLBACK` | `database/migrations/*`, `database/seeders/DatabaseSeeder.php`, `app/Models/*`, `app/Services/*`, `config/services.php`, `app/Http/Controllers/AnimeController.php` (bagian `home`, `index`, `katalogMusimBerjalan`, `simpanKatalog`) |
-| **D** | CRUD + validasi: form create/edit/hapus anime, `old()`, pesan validasi Bahasa Indonesia, flash, konfirmasi hapus; Auth: register/login/logout, `role` middleware, Gate `kelola-anime` & `kelola-ulasan`, `@can`, halaman 403; CRUD My List (`user_anime` lewat modal, stepper progres, favorit) dan ulasan | `app/Http/Controllers/Auth/AuthController.php`, `app/Http/Controllers/UlasanController.php`, `app/Http/Controllers/AdminController.php`, `app/Http/Middleware/RoleMiddleware.php`, `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/AnimeController.php` (bagian CRUD & My List), `resources/views/anime/_form.blade.php`, `errors/403.blade.php` |
+| **D** | Keamanan: register/login/logout, `role` middleware, Gate `kelola-anime` & `kelola-ulasan`, `@can`, halaman 403, throttle, aturan reset password; ditambah aturan validasi backend CRUD (pesan Bahasa Indonesia, `old()`, aturan foto/rating) | `app/Http/Controllers/Auth/AuthController.php`, `app/Http/Middleware/RoleMiddleware.php`, `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/UlasanController.php`, `app/Http/Controllers/AdminController.php`, `errors/403.blade.php` |
 | **E** | File & storage: upload poster (form master) + foto ulasan, validasi tipe/ukuran, hapus file lama; API sendiri: `routes/api.php`, `AnimeApiController`, `AnimeResource`, status 200/404 JSON; README (anggota + peran, API + tautan, langkah instalasi, akun uji, daftar endpoint), feature test, CI/deploy bonus | `app/Http/Controllers/AnimeController.php` (`store`/`update`/`destroy` bagian upload), `app/Http/Controllers/UlasanController.php` (upload foto), `app/Http/Controllers/Api/AnimeApiController.php`, `app/Http/Resources/AnimeResource.php`, `routes/api.php`, `README.md`, `tests/Feature/`, `.github/workflows/` |
 
 ### Kesesuaian fitur wajib modul dengan kondisi web
@@ -114,10 +115,10 @@ orang wajib membaca file berikut sebelum demo:
 | No | Fitur wajib modul | Status sekarang | Penanggung jawab |
 |---|---|---|---|
 | 1 | MVC, routing, named route (tanpa closure) | Sudah: semua halaman lewat controller, semua link `route()` | B |
-| 2 | Blade layout & partial (`@yield`, navbar partial, `_form` dipakai ulang) | Sudah: `layouts/app`, `_navbar`, `_toast`, `anime/_card`, `anime/_form`, `anime/_modal-tambah` | B |
+| 2 | Blade layout & partial (`@yield`, navbar partial, `_form` dipakai ulang) | Sudah: `layouts/app`, `_navbar`, `_toast`, `anime/_card`, `anime/_form`, `anime/_modal-tambah` | A (ketua memastikan) + B (teknis) |
 | 3 | Migration & seeder: min 4 tabel, 3 FK, akun tiap role | Sudah: `users`, `anime`, `user_anime` (2 FK), `ulasan` (2 FK); seeder admin + user | C |
 | 4 | Model & relasi `hasMany`/`belongsTo`, `with()` tanpa N+1 | Sudah: `User/Anime/Ulasan/UserAnime`, eager loading di `myList`/`home`/`show`/`ApiController` | C |
-| 5 | CRUD minimal 3 entitas + validasi + `old()` + flash + konfirmasi hapus | Sudah: anime (admin), `user_anime` (tambah/edit/hapus via modal & My List), ulasan (tambah/edit/hapus); edit ulasan belum ditautkan (task `D-1`) | D |
+| 5 | CRUD minimal 3 entitas + validasi + `old()` + flash + konfirmasi hapus | Sudah: anime (admin), `user_anime` (tambah/edit/hapus via modal & My List), ulasan (tambah/edit/hapus); edit ulasan belum ditautkan (task `D-1`) | B (form) + D (validasi backend) |
 | 6 | Autentikasi register, login, logout; halaman olah data wajib login | Sudah: `AuthController`, middleware `auth`, throttle login | D |
 | 7 | Otorisasi 2 role, middleware role, minimal 1 Gate/`@can` | Sudah: role `admin`/`user`, `RoleMiddleware`, Gate `kelola-anime`, `kelola-ulasan`, halaman 403 | D |
 | 8 | Upload file + validasi tipe/ukuran, disk public, hapus file lama | Sudah: poster di form master, foto di ulasan, `storage:link` | E |
@@ -140,9 +141,14 @@ Format tiap task:
 
 - **Status**, **Depends**, **File**, **Kerjakan**, **Verifikasi**, **Selesai jika**, **Estimasi**
 
-### A — Juli (UI/UX Designer) — di luar 6 peran modul
+### A — Juli (UI/UX Designer + Ketua / Integrator) — peran modul: Ketua / Integrator (P1-P3)
 
-A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa desain Figma, spec/daftar temuan di dokumen ini atau di Figma, dan review PR tampilan. Agent yang mendampingi Juli boleh membantu menyiapkan spec/cek kontras, tapi keputusan akhir desain tetap di Juli. Untuk presentasi, Juli menjelaskan bagian tampilan/desain (lihat bagian 2).
+A adalah Juli: ketua tim sekaligus UI/UX Designer (pemilik produk). Sebagai ketua, Juli tidak menulis
+kode aplikasi; tanggung jawabnya: koordinasi pembagian tugas mingguan, memantau status backlog di
+dokumen ini, me-review & approve semua PR (perubahan tampilan wajib approve Juli), memimpin latihan
+demo, dan menyiapkan laptop demo. Sebagai UI/UX: desain Figma, spec/daftar temuan di dokumen ini,
+dan review PR tampilan. Agent yang mendampingi Juli boleh membantu menyiapkan spec/cek kontras,
+tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B.
 
 #### `A-1` Desain halaman Profil / Pengaturan akun (P1-02)
 - Status: `[ ] TODO`
@@ -197,13 +203,18 @@ A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa d
 #### `A-7` Review PR tampilan (rutin)
 - Status: `[~] berjalan`
 - Depends: -
-- Kerjakan: setiap PR yang mengubah UI wajib di-approve Juli (A) sebelum merge (lihat bagian 5).
+- Kerjakan: setiap PR yang mengubah UI wajib di-approve Juli (A) sebelum merge; pastikan ada screenshot 1440px & 390px (lihat bagian 5).
+
+#### `A-8` Koordinasi ketua: pantau backlog & latihan demo (rutin)
+- Status: `[~] berjalan`
+- Depends: -
+- Kerjakan: sebagai ketua tim: cek status task di dokumen ini minimal tiap hari (pastikan tidak ada yang menganggur/menumpuk di satu orang), bantu selesaikan konflik branch/merge dengan B, siapkan laptop demo (DB terisi, akun admin + user diketahui tim, internet cadangan/DB lokal cukup), pimpin latihan presentasi 15 menit sesuai pembagian di bagian 2.
 
 ---
 
-### B — Frontend Developer (Blade / CSS / JS) — peran modul: Ketua / Integrator (P1-P3)
+### B — Frontend Developer (Blade / CSS / JS) — peran modul: CRUD & Validasi (P6-P7)
 
-Tanggung jawab peran modul: proyek Laravel, layout Blade, menggabungkan kode semua anggota, menyiapkan laptop demo. Di kode: semua file tampilan/CSS/JS + koordinasi merge (lihat bagian 2).
+Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia, flash, konfirmasi hapus. Di kode: form & interaksi CRUD (form master admin, form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error), plus layout Blade/partial/JS/CSS dan bantuan teknis merge untuk ketua (lihat bagian 2).
 
 #### `B-1` Restyle halaman admin & ulasan (P0-04)
 - Status: `[ ] TODO`
@@ -387,9 +398,9 @@ Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & 
 
 ---
 
-### D — Backend Auth, Admin & Ulasan — peran modul: CRUD & Validasi (P6-P7) + Keamanan (P9-P10)
+### D — Backend Auth, Admin & Ulasan — peran modul: Keamanan (P9-P10)
 
-Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia, flash, konfirmasi hapus; login, register, logout, role, middleware, Gate/@can, halaman 403 (lihat bagian 2).
+Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can, halaman 403. D juga membantu B di sisi backend untuk aturan validasi CRUD & pesan Bahasa Indonesia (lihat bagian 2).
 
 #### `D-1` Tautkan tombol Edit ulasan (P0-06)
 - Status: `[ ] TODO`
