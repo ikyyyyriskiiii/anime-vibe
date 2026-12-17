@@ -12,20 +12,22 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::firstOrCreate(
+        $demoPassword = (string) env('DEMO_PASSWORD', 'password');
+
+        $admin = User::updateOrCreate(
             ['email' => 'admin@animevibe.test'],
             [
                 'name' => 'Admin Anime Vibe',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($demoPassword),
                 'role' => 'admin',
             ]
         );
 
-        $user = User::firstOrCreate(
+        $user = User::updateOrCreate(
             ['email' => 'user@animevibe.test'],
             [
                 'name' => 'Pengguna Anime Vibe',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($demoPassword),
                 'role' => 'user',
             ]
         );
