@@ -43,13 +43,8 @@ php artisan view:cache
 
 chown -R www-data:www-data storage bootstrap/cache
 
-echo "MPM modules before fix:" >&2
-ls -l /etc/apache2/mods-enabled/ 2>&1 | grep -i mpm >&2 || true
-a2dismod -q mpm_event 2>&1 >&2 || true
-a2dismod -q mpm_worker 2>&1 >&2 || true
-a2enmod mpm_prefork 2>&1 >&2 || true
-echo "MPM modules after fix:" >&2
-ls -l /etc/apache2/mods-enabled/ 2>&1 | grep -i mpm >&2 || true
-apache2ctl configtest >&2 2>&1 || true
+a2dismod -q mpm_event >/dev/null 2>&1 || true
+a2dismod -q mpm_worker >/dev/null 2>&1 || true
+a2enmod -q mpm_prefork >/dev/null 2>&1 || true
 
 exec "$@"
