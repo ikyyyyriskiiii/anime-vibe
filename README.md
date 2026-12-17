@@ -61,6 +61,9 @@ php artisan key:generate
 # 5. Jalankan migration + seeder (membuat tabel dan akun uji)
 php artisan migrate --seed
 
+# 5b. (Opsional) Impor katalog lengkap 16.837 anime + 20 genre dari dump di repo
+mysql -u root anime_vibe < database/data/anime_katalog.sql
+
 # 6. Buat symbolic link storage publik (untuk upload poster & foto ulasan)
 php artisan storage:link
 
@@ -72,6 +75,7 @@ Buka `http://127.0.0.1:8000` (atau host Laragon `http://anime-vibe.test`).
 
 Catatan:
 - Jika `curl` di Windows mengeluh soal SSL (`cURL error 60`), pastikan `curl.cainfo` dan `openssl.cafile` di `php.ini` menunjuk ke `cacert.pem`.
+- Dump katalog (<code>database/data/anime_katalog.sql</code>, ~15 MB) berisi baris anime milik katalog umum (<code>user_id NULL</code>) yang diimpor massal lewat halaman **Impor Jikan**. Baris ini tidak punya pemilik, jadi muncul di daftar Koleksi dan API, tapi tidak bisa diedit/dihapus user biasa (Gate <code>kelola-anime</code>). Data user (akun, rak, ulasan) tetap berasal dari seeder.
 
 ---
 
