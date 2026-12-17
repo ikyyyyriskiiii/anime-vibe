@@ -58,7 +58,7 @@ class AnimeController extends Controller
                 if (is_array($hasil)) {
                     $this->simpanKatalog($hasil);
                 } else {
-                    $apiError = 'Jikan dan AniList sedang tidak bisa dihubungi. Coba lagi nanti.';
+                    $apiError = $this->pesanApiGagal();
                 }
             } else {
                 $this->katalogMusimBerjalan($api);
@@ -381,6 +381,13 @@ class AnimeController extends Controller
         return back()->with($dihapus ? 'success' : 'error', $dihapus ? 'Anime dihapus dari My List.' : 'Anime tidak ada di My List.');
     }
 
+    private function pesanApiGagal(): string
+    {
+        return config('services.anilist_fallback', true)
+            ? 'Jikan dan AniList sedang tidak bisa dihubungi. Coba lagi nanti.'
+            : 'Jikan sedang tidak bisa dihubungi. Coba lagi nanti.';
+    }
+
     public function cariJikan(Request $request, AnimeApiService $api): JsonResponse
     {
         $q = $request->string('q')->trim()->toString();
@@ -392,7 +399,7 @@ class AnimeController extends Controller
         $results = $api->cari($q);
 
         if ($results === null) {
-            return response()->json(['error' => 'Jikan dan AniList sedang tidak bisa dihubungi. Coba lagi nanti.'], 502);
+            return response()->json(['error' => $this->pesanApiGagal()], 502);
         }
 
         return response()->json(['results' => $results]);

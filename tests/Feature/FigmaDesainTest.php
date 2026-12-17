@@ -180,6 +180,29 @@ class FigmaDesainTest extends TestCase
             ->assertDontSee('Daftar Satu');
     }
 
+    public function test_tanpa_fallback_anilist_tidak_dipanggil_dan_pesan_jikan_saja(): void
+    {
+        config(['services.anilist_fallback' => false]);
+
+        $jikan = $this->mock(JikanService::class);
+        $jikan->shouldReceive('cari')->once()->andReturn(null);
+
+        $anilist = $this->mock(AniListService::class);
+        $anilist->shouldNotReceive('cari');
+
+        $this->assertNull(app(AnimeApiService::class)->cari('Frieren'));
+
+        $this->mock(AnimeApiService::class, function ($mock) {
+            $mock->shouldReceive('cari')->once()->andReturn(null);
+        });
+
+        $user = $this->buatUser('tanpafallback@example.test');
+        $this->actingAs($user)
+            ->getJson('/anime/cari-jikan?q=Frieren')
+            ->assertStatus(502)
+            ->assertJsonPath('error', 'Jikan sedang tidak bisa dihubungi. Coba lagi nanti.');
+    }
+
     public function test_detail_tambahan_jikan_lalu_fallback_generate(): void
     {
         $jikan = $this->mock(JikanService::class);

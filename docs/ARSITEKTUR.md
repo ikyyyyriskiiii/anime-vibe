@@ -287,7 +287,7 @@ Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, 
 
 ## 7. Service API Eksternal, Auto-Sync & Cache
 
-Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://api.jikan.moe/v4/`), `JIKAN_TIMEOUT` (10), `ANILIST_URL` (default `https://graphql.anilist.co`), `ANILIST_TIMEOUT` (10), `AUTO_CATALOG` (default `true`).
+Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://api.jikan.moe/v4/`), `JIKAN_TIMEOUT` (10), `ANILIST_URL` (default `https://graphql.anilist.co`), `ANILIST_TIMEOUT` (10), `ANILIST_FALLBACK` (default `true`; `false` = hanya Jikan, AniList tidak dipanggil sama sekali), `AUTO_CATALOG` (default `true`).
 
 ### JikanService
 - `cari($kata)`: cache `jikan.cari.<md5(kata lowercase)>` 600 detik; `GET anime?q=...&limit=8&sfw=true`; `null` bila gagal, `[]` bila kosong, atau array ternormalisasi (maks 8 item).
@@ -311,6 +311,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - `halamanMusim(...)`: Jikan `seasons/{tahun}/{musim}` lalu AniList (belum dipanggil controller).
 - Alur otomatis: Home/Catalog -> `AnimeApiService` -> (cache meleset) Guzzle ke Jikan/AniList -> hasil dinormalisasi -> `simpanKatalog` upsert ke tabel `anime` master -> kartu ditampilkan dari model lokal. Tidak ada halaman/tombol impor manual.
 - Di test (`phpunit.xml`) `AUTO_CATALOG=false` sehingga test tidak pernah memanggil jaringan; test auto-sync mengaktifkan config dan mem-mock service.
+- `ANILIST_FALLBACK=false` mematikan seluruh panggilan AniList (`bolehFallbackAnilist()` di `AnimeApiService`); pesan gagal menjadi "Jikan sedang tidak bisa dihubungi. Coba lagi nanti." (sebelumnya menyebut Jikan dan AniList).
 
 ---
 

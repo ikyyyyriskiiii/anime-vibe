@@ -29,6 +29,10 @@ return [
         'timeout' => (int) env('ANILIST_TIMEOUT', 10),
     ],
 
+    // true = AniList dipakai sebagai cadangan otomatis saat Jikan gagal.
+    // false = hanya Jikan (berguna untuk melihat kondisi Jikan saja).
+    'anilist_fallback' => (bool) env('ANILIST_FALLBACK', true),
+
     'auto_catalog' => (bool) env('AUTO_CATALOG', true),
 
 ];

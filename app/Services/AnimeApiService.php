@@ -16,6 +16,12 @@ class AnimeApiService
     ) {
     }
 
+    /** Apakah AniList boleh dipakai sebagai cadangan saat Jikan gagal. */
+    private function bolehFallbackAnilist(): bool
+    {
+        return (bool) config('services.anilist_fallback', true);
+    }
+
     /**
      * Anime musim berjalan dengan cache 6 jam (dipakai beranda dan katalog).
      *
@@ -38,7 +44,7 @@ class AnimeApiService
         return Cache::remember('api.cari.' . md5(mb_strtolower($kata)), now()->addMinutes(10), function () use ($kata) {
             $hasil = $this->jikan->cari($kata);
 
-            return $hasil ?? $this->anilist->cari($kata);
+            return $hasil ?? ($this->bolehFallbackAnilist() ? $this->anilist->cari($kata) : null);
         });
     }
 
@@ -54,7 +60,7 @@ class AnimeApiService
             return $this->normalisasiJikan($media);
         }
 
-        return $this->anilist->halamanBerjalan($page, $limit);
+        return $this->bolehFallbackAnilist() ? $this->anilist->halamanBerjalan($page, $limit) : null;
     }
 
     /**
@@ -69,7 +75,7 @@ class AnimeApiService
             return $this->normalisasiJikan($media);
         }
 
-        return $this->anilist->halamanMusim($tahun, $musim, $page, $limit);
+        return $this->bolehFallbackAnilist() ? $this->anilist->halamanMusim($tahun, $musim, $page, $limit) : null;
     }
 
     /**
@@ -126,7 +132,7 @@ class AnimeApiService
                 }
             }
 
-            if ($characters === [] && $episodes === [] && $malId) {
+            if ($characters === [] && $episodes === [] && $malId && $this->bolehFallbackAnilist()) {
                 $al = $this->anilist->detail($malId);
                 if ($al !== null) {
                     $characters = $al['characters'];
