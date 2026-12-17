@@ -12,13 +12,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $adminPassword = (string) (env('ADMIN_PASSWORD') ?: 'AdmVib3K3lompok2026');
         $demoPassword = (string) (env('DEMO_PASSWORD') ?: 'password');
 
         $admin = User::updateOrCreate(
             ['email' => 'admin@animevibe.test'],
             [
                 'name' => 'Admin Anime Vibe',
-                'password' => Hash::make($demoPassword),
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
             ]
         );

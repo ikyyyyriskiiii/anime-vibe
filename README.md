@@ -81,14 +81,35 @@ Catatan:
 
 ---
 
-## 4. Akun Uji
+## 4. Akun Admin dan Akun Pengguna
 
-| Role | Email | Kata sandi |
-|------|-------|-----------|
-| admin | `admin@animevibe.test` | `DEMO_PASSWORD` (default `password` di lokal) |
-| user | `user@animevibe.test` | `DEMO_PASSWORD` (default `password` di lokal) |
+| Role | Email | Kata sandi | Untuk siapa |
+|------|-------|-----------|-------------|
+| admin | `admin@animevibe.test` | `AdmVib3K3lompok2026` (env `ADMIN_PASSWORD`; default lokal sama) | khusus anggota kelompok |
+| user | `user@animevibe.test` | `DEMO_PASSWORD` (default lokal `password`) | demo / tamu |
 
-Role `admin` dapat membuka halaman manajemen pengguna (`/admin/pengguna`); role `user` mendapat halaman 403 bila mencoba membuka halaman admin.
+- Akun admin hanya dibuat seeder dari env `ADMIN_PASSWORD`. Pendaftaran lewat `/daftar` selalu menghasilkan role `user`, jadi tidak ada cara mendaftar jadi admin dari halaman publik.
+- Repo ini **private**: kredensial admin di atas hanya bisa dibaca oleh kamu dan teman yang kamu undang sebagai kolaborator GitHub (lihat bagian 10). Jangan bagikan file `.env` lokal, kredensial database, atau token Railway.
+- Ganti kata sandi admin kapan pun lewat variable `ADMIN_PASSWORD` di Railway lalu redeploy — seeder memakai `updateOrCreate` sehingga akun admin ikut diperbarui.
+
+### Pembagian hak akses
+
+| Fitur | Pengguna biasa (`user`) | Admin (`admin`) |
+|-------|--------------------------|-----------------|
+| Lihat beranda, koleksi, detail anime, API publik | ✅ | ✅ |
+| Cari & impor anime dari Jikan/AniList | ✅ | ✅ |
+| Tambah anime baru (jadi miliknya) | ✅ | ✅ |
+| Edit/hapus anime miliknya sendiri | ✅ | ✅ |
+| Edit/hapus anime katalog umum (`user_id NULL`) | ❌ 403 | ✅ |
+| Edit/hapus anime milik orang lain | ❌ 403 | ✅ |
+| Kelola rak pribadi | ✅ (miliknya saja) | ✅ (semua rak) |
+| Tulis/edit/hapus ulasan + foto | ✅ (miliknya saja) | ✅ (semua ulasan) |
+| Tandai favorit & isi progres episode | ✅ (termasuk katalog) | ✅ |
+| Halaman manajemen pengguna `/admin/pengguna` + hapus pengguna | ❌ 403 | ✅ |
+| Menu **Pengguna** di navbar (`/admin/pengguna`) | Tersembunyi | Tampil |
+| Tombol Edit/Hapus anime katalog (`@can('kelola-anime')`) | Tersembunyi | Tampil |
+
+Aturan teknisnya: middleware `role:admin` untuk rute `/admin/*`, dan Gate `kelola-anime` / `kelola-rak` / `kelola-progres` / `kelola-ulasan` di `app/Providers/AppServiceProvider.php`. Semua rute selain halaman publik (`/`, `/anime`, `/anime/{anime}`, `/api/*`, `/masuk`, `/daftar`) wajib login (`auth`).
 
 ---
 
@@ -148,7 +169,7 @@ Aplikasi sudah berjalan di Railway: **https://web-production-0fb21c05.up.railway
 Repo berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL, healthcheck `/up`). Setiap `git push` ke branch `main` otomatis memicu build dan deploy lewat deployment trigger GitHub repo ini. Saat container start, `entrypoint.sh` menjalankan migrasi (dengan retry), seeder opsional (`SEED_DEMO=true`), impor katalog anime, `config/route/view:cache`, lalu menjalankan Apache di port `PORT`.
 
 1. Buka https://railway.com → login dengan GitHub → **New Project → Deploy from GitHub repo** → pilih repo ini.
-2. Di service web: **Variables** → `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal; bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset), `SEED_DEMO=true` dan `DEMO_PASSWORD=<sandi kuat>` bila ingin akun uji `admin@animevibe.test` / `user@animevibe.test`. Jangan pakai `password` di production.
+2. Di service web: **Variables** → `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal; bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset), `SEED_DEMO=true`, `ADMIN_PASSWORD=<sandi admin>` dan `DEMO_PASSWORD=<sandi user demo>` bila ingin akun uji `admin@animevibe.test` / `user@animevibe.test`. Jangan pakai `password` untuk admin di production.
 3. **+ New → Database → MySQL**. Service web otomatis membaca variabel `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` dari service MySQL.
 4. **Settings → Networking → Generate Domain** → buka URL publiknya.
 5. Tambahkan volume di service web dengan mount path `/var/www/html/storage/app/public` agar upload poster dan foto ulasan tidak hilang saat redeploy (di production sudah terpasang volume `web-volume`, 500 MB).
@@ -156,3 +177,54 @@ Repo berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Ap
 Deploy manual bila perlu: `railway redeploy --from-source -s web -y` (atau cukup push ke `main`).
 
 Catatan: `Dockerfile` dan `docker/entrypoint.sh` menormalkan Apache ke `mpm_prefork` (menonaktifkan `mpm_event`/`mpm_worker`) agar container tetap bisa start saat volume terpasang. Tanpa volume, file upload (`storage/app/public`) disimpan di disk container dan hilang setiap redeploy.
+
+---
+
+## 10. Cara Berbagi Proyek ke Teman Kelompok
+
+Repo GitHub sudah **private**, jadi hanya pemilik (`ikyyyyriskiiii`) dan orang yang diundang yang bisa melihat kode, README (termasuk sandi admin), dan ikut mengerjakan.
+
+### 1) Undang teman sebagai kolaborator GitHub
+
+1. Buka `https://github.com/ikyyyyriskiiii/anime-vibe/settings/access` → **Add people**.
+2. Masukkan username GitHub temanmu, pilih izin **Write** (bisa push ke repo) → kirim undangan.
+3. Temanmu menekan **Accept invitation** di email / notifikasi GitHub.
+
+### 2) Teman meng-clone dan menjalankan secara lokal
+
+```bash
+git clone https://github.com/ikyyyyriskiiii/anime-vibe.git
+cd anime-vibe
+composer install
+cp .env.example .env
+php artisan key:generate
+# sesuaikan DB_* di .env, lalu:
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Untuk login admin di lokal, isi `ADMIN_PASSWORD=` di `.env` dengan sandi admin dari README, atau pakai default lokal `AdmVib3K3lompok2026` (hanya berlaku untuk database lokal, bukan production).
+
+### 3) Kalau ada yang ingin ikut push ke GitHub
+
+- **Push ke `main` otomatis men-deploy ke Railway.** Supaya aman, biasakan temanmu push ke branch sendiri lalu buat Pull Request, dan hanya kamu yang merge ke `main`:
+  ```bash
+  git checkout -b fitur-nama-teman
+  # edit kode
+  git add .
+  git commit -m "fitur: ..."
+  git push origin fitur-nama-teman
+  ```
+- Penolakan akses (403/404) saat clone artinya undangan belum diterima atau akun GitHub belum terdaftar sebagai collaborator.
+
+### 4) Kalau teman perlu akses Railway (dashboard / deploy manual)
+
+1. Buka `https://railway.com` → masuk dengan akun pemilik project → pilih workspace/project `anime-vibe`.
+2. **Settings → Members** (atau **Invite** di workspace) → undang email Railway temanmu, pilih role **Member**.
+3. Beri tahu bahwa **jangan bagikan token Railway, `APP_KEY`, kredensial MySQL, atau `.env`** — cukup pakai fitur invite ini.
+
+### 5) Hal yang jangan ikut dibagikan
+
+- File `.env` lokal, isi **Variables** Railway, password MySQL, dan `APP_KEY`.
+- Kalau sandi admin bocor, ganti `ADMIN_PASSWORD` di Railway → redeploy (seeder otomatis memperbarui akun `admin@animevibe.test`).

@@ -163,7 +163,7 @@ php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
 php artisan serve</pre>
-<p><strong>Akun uji:</strong> admin — <code>admin@animevibe.test</code>; user — <code>user@animevibe.test</code>; kata sandi diambil dari env <code>DEMO_PASSWORD</code> (default lokal <code>password</code>, jangan dipakai di production).</p>
+<p><strong>Akun uji:</strong> admin — <code>admin@animevibe.test</code> (kata sandi dari env <code>ADMIN_PASSWORD</code>, khusus anggota kelompok); user — <code>user@animevibe.test</code> (kata sandi dari env <code>DEMO_PASSWORD</code>, default lokal <code>password</code>).</p>
 
 <h2>9. Perbaikan Bug</h2>
 <p>Audit menyeluruh menemukan lima bug berikut; semuanya sudah diperbaiki dan dikunci dengan test regresi di <code>tests/Feature/BugFixTest.php</code>.</p>
