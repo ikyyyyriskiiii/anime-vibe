@@ -1,172 +1,563 @@
 # Rencana Kerja Tim — AniVibe
 
-Dokumen ini berisi hasil audit kondisi web saat ini dan daftar pekerjaan yang masih perlu
-diselesaikan, sudah dibagi per orang untuk tim 5 orang (1 UI/UX + 4 developer).
+Dokumen ini dibuat supaya **agent milik tiap anggota tim bisa langsung memilih tugasnya sendiri**
+tanpa perlu bertanya dulu ke pemilik proyek.
 
-Kondisi terakhir dicek: 17 Desember 2026, commit `21442e2`
-(lihat `docs/ARSITEKTUR.md` untuk peta teknis lengkap).
+- Kondisi terakhir dicek: 17 Desember 2026, commit `8ddcf59`
+- Test: `php artisan test` -> **60 test, 302 assertion, semua lulus**
+- Peta teknis lengkap: `docs/ARSITEKTUR.md`
 
 ---
 
-## 1. Ringkasan Kondisi Sekarang
+## 0. Untuk Agent: Baca Ini Dulu
 
-Sudah jalan dan lulus test (`php artisan test`: 58 test, 288 assertion):
+1. Cari bagian **"2. Tugas per Orang"** sesuai pemilik agent kamu (A/B/C/D/E).
+2. Pilih satu task yang statusnya `[ ] TODO` (atau `[~]` kalau kamu melanjutkan tugas yang sudah setengah jalan). Cek kolom **Depends** dulu: kalau dependency belum selesai, pilih task lain.
+3. Baca file yang disebut di task + bagian terkait di `docs/ARSITEKTUR.md` sebelum mengubah kode.
+4. Kerjakan hanya file di kolom **File**. Jangan refactor file lain di luar scope task.
+5. Jalankan **Verifikasi** di task. Minimal: `php artisan test` harus lulus dan halaman terkait dicek di 1440px & 390px tanpa horizontal scroll.
+6. Setelah selesai: ubah status task di dokumen ini jadi `[x] SELESAI commit <sha>` (atau `[~] DIKERJAKAN <nama> <tanggal>` kalau belum selesai), lalu commit.
+7. Laporkan singkat: apa yang diubah, hasil test, commit hash.
 
-- Tampilan mengikuti desain Figma AniVibe: Home (hero slider, In Season, Top Anime, CTA),
-  Catalog (filter dropdown kustom, sort, search, paginasi), Detail (banner, Synopsis,
-  Characters, Episodes, Trailer, Ulasan, Related), My List, Modal Add to List, Sign In, Sign Up.
-- Backend: tabel `anime` (master), `user_anime`, `ulasan`, `users`; auth + role admin
-  (`role` middleware, Gate `kelola-anime`, `kelola-ulasan`); REST API `/api/anime`;
-  auto-sync Jikan (fallback AniList) + cache; halaman statis `/privasi`, `/ketentuan`,
-  `/lupa-sandi`.
-- Data lokal: 14.240 anime, 0 tanpa poster, 7 entri My List, 2 user.
+**Status yang dipakai:**
 
-Data hasil audit (angka nyata dari database lokal):
+| Tanda | Arti |
+|---|---|
+| `[ ] TODO` | Belum dikerjakan, boleh diambil siapa saja sesuai peran |
+| `[~] DIKERJAKAN oleh X, tanggal` | Sedang dikerjakan, jangan diambil orang lain tanpa koordinasi |
+| `[x] SELESAI commit abc1234` | Sudah merge ke `main` |
 
-| Pengecekan | Hasil | Artinya |
+**Larangan untuk agent:**
+
+- Jangan commit `.env`, kredensial, atau data pribadi user.
+- Jangan mengubah nilai status DB (`Belum ditonton`, `Sedang ditonton`, `Selesai`, `Ditunda`, `Dibatalkan`) karena dipakai test dan logika auto-status.
+- Jangan menambah Google OAuth (sudah dihapus atas keputusan pemilik produk).
+- Jangan menghapus atau melemahkan test yang sudah ada; kalau perilaku memang berubah, sesuaikan test dan jelaskan di commit.
+- Jangan mengubah tampilan/desain tanpa review A (UI/UX). Perubahan tampilan wajib lampirkan screenshot sebelum-sesudah.
+- Jangan menjalankan perintah destruktif ke database produksi (`migrate:fresh`, `db:wipe`, dll). Untuk eksperimen DB pakai database terpisah.
+- Jangan mengubah teks status/istilah desain yang sudah disepakati (Watching, Completed, Planning, On Hold, Dropped, label Sort, dll) kecuali task P1-04.
+
+**Link cepat antar bagian:**
+
+- [1. Ringkasan Kondisi](#1-ringkasan-kondisi)
+- [2. Tugas per Orang](#2-tugas-per-orang)
+- [3. Sudah Selesai (Jangan Dikerjakan Ulang)](#3-sudah-selesai-jangan-dikerjakan-ulang)
+- [4. Alur Git & Review](#4-alur-git--review)
+- [5. Definition of Done](#5-definition-of-done)
+- [6. Catatan Teknis / Jebakan](#6-catatan-teknis--jebakan)
+- [7. Cara Update Status](#7-cara-update-status)
+
+---
+
+## 1. Ringkasan Kondisi
+
+Aplikasi web katalog anime ala MyAnimeList (Laravel 13 + Blade + MySQL + CSS/JS manual di `public/`).
+Tampilan sudah mengikuti desain Figma AniVibe: Home, Catalog, Detail, My List, Modal Add to List, Sign In, Sign Up.
+
+Angka nyata di database lokal (17 Des 2026):
+
+| Pengecekan | Hasil | Catatan |
 |---|---|---|
-| Baris `anime` dengan `mal_id` | 76 dari 14.240 | 14.164 baris hasil dump tidak bisa ambil Characters/Episodes detail dari API |
-| Baris dengan `tipe` / `status_tayang` / `musim` / `studio` | 49 | badge format, filter Type/Status/Season di Catalog masih kosong untuk sebagian besar anime |
-| Baris dengan `trailer_youtube_id` | 5.403 | sisanya tidak punya tombol Watch Trailer (wajar) |
-| Baris tanpa poster | 0 | aman; fallback placeholder `.poster-fallback` tetap ada untuk data baru / gambar gagal muat |
-| Judul kembar | 11 judul (22 baris) | contoh: `Sousou no Frieren` id 16 (dump, `mal_id` NULL) vs id 16878 (hasil sync API); `NARUTO` id 3811 vs 16882 |
-| Index tabel `anime` | hanya `id`, `mal_id` | query filter/sort 14 ribu baris masih scan tabel |
-| View error | hanya `errors/403.blade.php` | 404/419/500 masih halaman bawaan Laravel |
-| Test browser E2E / CI | belum ada | verifikasi masih manual + feature test PHPUnit |
+| Total baris `anime` | 14.240 | semua punya poster (0 tanpa poster); 4 anime seeder sebelumnya kosong sudah diisi poster AniList |
+| Baris dengan `mal_id` | 76 | sisanya 14.164 tidak bisa ambil Characters/Episodes detail dari API |
+| Baris dengan `tipe` / `status_tayang` / `musim` / `studio` | 49 | badge format & filter Type/Status/Season di Catalog masih kosong untuk mayoritas anime |
+| Baris dengan `trailer_youtube_id` | 5.403 | sisanya tanpa tombol Watch Trailer |
+| Judul kembar | 11 judul (22 baris) | contoh `Sousou no Frieren` id 16 (`mal_id` NULL) vs id 16878 (`mal_id` 52991); `NARUTO` id 3811 vs 16882 |
+| Index tabel `anime` | hanya `id`, `mal_id` | filter/sort 14 ribu baris masih scan penuh |
+| users / user_anime / ulasan | 2 / 7 / 0 | data demo lokal |
+| Test | 60 lulus (302 assertion) | PHPUnit, SQLite in-memory |
+| CI / E2E test | belum ada | verifikasi masih manual + feature test |
+
+**Kondisi API saat ini:**
+
+- Jikan = utama, AniList = cadangan otomatis.
+- Ada switch `ANILIST_FALLBACK` di `.env` / `config/services.php`. Saat ini `.env` lokal diset `ANILIST_FALLBACK=false` (mode Jikan saja) karena pemilik proyek sedang mengecek kondisi Jikan. `phpunit.xml` dan `.env.example` tetap `true`.
+- Dari jaringan mesin lokal, Jikan tidak menjawab (timeout 10 dtk). Kalau `ANILIST_FALLBACK=false`, beranda & catalog tanpa cache menunggu ±10 dtk lalu pakai data lokal; search menampilkan banner error Jikan; detail menunggu ±4 dtk lalu episode generik tanpa Characters. Task `C-5` menangani UX ini.
+- Kalau mengubah `.env` lokal: jalankan `php artisan config:clear`.
 
 ---
 
-## 2. Pembagian Peran (5 Orang)
+## 2. Tugas per Orang
 
-| Kode | Peran | Fokus utama |
+Format tiap task:
+
+- **Status**, **Depends**, **File**, **Kerjakan**, **Verifikasi**, **Selesai jika**, **Estimasi**
+
+### A — UI/UX Designer (pemilik produk)
+
+A tidak menulis kode aplikasi; output A berupa desain Figma, spec/daftar temuan di dokumen ini atau di Figma, dan review PR tampilan.
+
+#### `A-1` Desain halaman Profil / Pengaturan akun (P1-02)
+- Status: `[ ] TODO`
+- Depends: -
+- File / output: frame Figma baru + catat link/spec di dokumen ini
+- Kerjakan: desain halaman profil (ubah nama, ganti kata sandi, info akun), tombol masuk di dropdown akun navbar, state error/sukses validasi.
+- Selesai jika: frame siap dipakai developer (desktop 1440 + mobile 390), semua state (default, error, sukses) ada.
+- Est: 3 jam
+- Setelah selesai: aktifkan `D-6` (implementasi halaman profil).
+
+#### `A-2` Desain field Notes di modal Add to List (P1-03)
+- Status: `[ ] TODO`
+- Depends: -
+- File / output: frame Figma modal Add to List versi dengan field "Notes" (atau keputusan resmi kalau catatan cukup tampil di detail)
+- Kerjakan: putuskan apakah catatan pribadi masuk modal (textarea) atau hanya tampil di halaman detail; desain state-nya.
+- Selesai jika: keputusan tertulis di dokumen ini + desain final untuk developer.
+- Est: 1 jam
+- Setelah selesai: aktifkan `D-7`.
+
+#### `A-3` Review desain toast & mini-interaction My List (P1-05)
+- Status: `[ ] TODO`
+- Depends: -
+- File / output: catatan review / Figma
+- Kerjakan: komponen toast sudah ada di kode (`layouts/_toast.blade.php`, `.toast` di `public/css/app.css`) untuk flash login/logout. Cek apakah style-nya sudah cocok dengan bahasa desain, lalu tentukan spec toast untuk aksi My List (stepper progres & favorit) termasuk state sukses/gagal.
+- Selesai jika: A menyatakan toast existing OK atau menuliskan perubahan yang diminta untuk `B-6`.
+- Est: 1 jam
+
+#### `A-4` Tetapkan daftar label bahasa UI final (P1-04)
+- Status: `[ ] TODO`
+- Depends: -
+- File / output: tabel label final ditulis di dokumen ini (bagian bawah) atau Figma
+- Kerjakan: desain memakai bahasa Inggris (Watching, Episodes, Synopsis), tapi masih ada teks Indonesia: "Ulasan", "Lanjut menonton", "Favorit", "Catatan", "Tidak ada anime ditemukan", flash "Berhasil masuk.", "Berhasil keluar.", "Disimpan ke My List.", dll. Tentukan label final untuk tiap teks (Inggris semua, atau Indonesia semua untuk halaman tertentu).
+- Selesai jika: daftar final ditulis; `B-7` dan `D-8` bisa langsung mengikuti tanpa bertanya.
+- Est: 2 jam
+
+#### `A-5` Audit aksesibilitas tampilan (P2-04)
+- Status: `[ ] TODO`
+- Depends: -
+- File / output: daftar temuan di dokumen ini
+- Kerjakan: cek kontras (catatan: `--text-disabled #4b5563` di atas `#0f0f0f` rendah untuk teks penting), urutan heading, label form, alt gambar, ukuran target sentuh, fokus terlihat. Sudah beres: `:focus-visible`, `prefers-reduced-motion`.
+- Selesai jika: daftar temuan konkret (halaman, elemen, nilai kontras) siap dikerjakan B.
+- Est: 3 jam
+
+#### `A-6` Desain loading state beranda (P2-06)
+- Status: `[ ] TODO`
+- Depends: -
+- File / output: frame Figma / spec
+- Kerjakan: desain skeleton loading untuk hero + kartu In Season saat data API belum siap (kondisi saat ini bisa menunggu 4-10 dtk).
+- Selesai jika: spec skeleton siap untuk `B-11`.
+- Est: 2 jam
+
+#### `A-7` Review PR tampilan (rutin)
+- Status: `[~] berjalan`
+- Depends: -
+- Kerjakan: setiap PR yang mengubah UI wajib di-approve A sebelum merge (lihat bagian 4).
+
+---
+
+### B — Frontend Developer (Blade / CSS / JS)
+
+#### `B-1` Restyle halaman admin & ulasan (P0-04)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `resources/views/anime/_form.blade.php`, `resources/views/anime/create.blade.php`, `resources/views/anime/edit.blade.php`, `resources/views/admin/pengguna.blade.php`, `resources/views/ulasan/_form.blade.php`, `resources/views/ulasan/edit.blade.php`, `public/css/app.css`
+- Kerjakan: form master admin, tabel pengguna admin, dan form/edit ulasan masih memakai class lama/style generik. Samakan dengan token & komponen yang sudah ada (`.panel`, `.field`, `.btn`, `.page-head`, `.breadcrumb`).
+- Verifikasi: `php artisan test`; buka `/anime/create` (pakai akun admin), `/admin/pengguna`, `/ulasan/{id}/edit` di 1440px & 390px; tidak ada horizontal scroll.
+- Selesai jika: tampilan konsisten dengan halaman lain dan seluruh test lulus.
+- Est: 5 jam
+
+#### `B-2` Halaman error 404 / 419 / 500 (P0-05)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `resources/views/errors/404.blade.php` (baru), `419.blade.php`, `500.blade.php`; acuan `resources/views/errors/403.blade.php`
+- Kerjakan: buat halaman error berdesain AniVibe (judul Bebas Neue, pesan, tombol kembali ke Home). Jangan menampilkan stack trace di produksi.
+- Verifikasi: akses URL acak `http://127.0.0.1:8125/xyz-tidak-ada` -> 404 berdesain; cek `php artisan test`.
+- Selesai jika: halaman 404 muncul dengan layout AniVibe dan tombol Home berfungsi.
+- Est: 2 jam
+
+#### `B-3` Focus trap modal Add to List + kembalikan fokus (P1-06)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `public/js/add-to-list.js`
+- Kerjakan: saat modal terbuka, Tab/Shift+Tab harus berputar di dalam modal (jangan keluar ke halaman); saat ditutup (Esc / Cancel / close / backdrop), fokus kembali ke tombol `[data-add-anime]` yang membukanya. Escape dan `aria-labelledby` sudah ada.
+- Verifikasi: uji keyboard manual: buka modal dengan Enter, Tab sampai ujung tidak keluar modal, Esc tutup dan fokus kembali ke tombol pemicu.
+- Selesai jika: perilaku keyboard di atas berjalan tanpa error konsol.
+- Est: 3 jam
+
+#### `B-4` Hero slider: pause saat hover & tab tidak aktif (P1-07, sisa)
+- Status: `[~] sebagian` (reduced-motion + stagger hero sudah selesai di commit `cab6e0f`)
+- Depends: -
+- File: `public/js/home.js`
+- Kerjakan: autoplay 7 detik sudah ada. Tambahkan: pause saat kursor di atas hero (mouseenter/mouseleave), pause saat `document.hidden` (visibilitychange), lanjutkan rotasi setelah hover selesai. Jangan aktifkan autoplay kalau `prefers-reduced-motion: reduce` (saat ini CSS mematikan animasi, tapi JS timer masih jalan; skip di JS juga).
+- Verifikasi: cek di browser: hover hero -> slide berhenti; pindah tab lalu kembali -> timer lanjut; reduced motion -> tidak ada rotasi otomatis.
+- Selesai jika: ketiga perilaku tersebut bekerja.
+- Est: 2 jam
+
+#### `B-5` Cache busting aset CSS/JS (P1-09)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `app/Providers/AppServiceProvider.php`, `resources/views/layouts/app.blade.php`, view lain yang memakai `asset('css/...')` / `asset('js/...')`
+- Kerjakan: `asset('css/app.css')` belum punya versi sehingga browser bisa memakai CSS/JS lama setelah deploy. Buat Blade directive/helper (mis. `@assetVersi('css/app.css')` yang menambahkan `?v=<filemtime>`) dan pakai di semua view yang memuat `public/css/app.css` dan `public/js/*.js` (cari dengan `grep -rn "asset('css\|asset('js" resources/views`).
+- Verifikasi: HTML yang dirender memuat `app.css?v=...`; `php artisan test`.
+- Selesai jika: semua aset lokal memakai query versi dan test lulus.
+- Est: 2 jam
+
+#### `B-6` Toast untuk aksi AJAX My List (P1-05, sisa)
+- Status: `[~] sebagian` (komponen toast & auto-dismiss sudah ada: `layouts/_toast.blade.php`, `public/css/app.css` `.toast`, `public/js/toast.js`)
+- Depends: `A-3` (review style) — boleh mulai setelah A-3 atau kalau A-3 belum, pakai style toast existing
+- File: `public/js/my-list.js`, mungkin `public/js/toast.js` (tambahkan fungsi global `window.tampilkanToast(pesan, tipe)`)
+- Kerjakan: stepper progres & tombol favorit saat ini gagal diam-diam (`catch(function () {})`). Tambah toast "Progress tersimpan" / "Ditambahkan ke favorit" dan pesan gagal "Gagal menyimpan, coba lagi" (pakai komponen toast yang sudah ada, jangan bikin style baru).
+- Verifikasi: klik stepper -> toast sukses muncul lalu hilang; matikan jaringan (DevTools offline) -> toast error muncul; `php artisan test`.
+- Selesai jika: feedback sukses & gagal terlihat dan tidak merusak layout.
+- Est: 2 jam
+
+#### `B-7` Terapkan label bahasa UI final (P1-04)
+- Status: `[ ] TODO`
+- Depends: `A-4`
+- File: semua `resources/views/` yang terdampak, `tests/Feature/` yang mengecek teks
+- Kerjakan: ikuti tabel label final dari A-4. Jangan ubah nilai DB / konstanta status di PHP; ini hanya teks tampilan.
+- Verifikasi: `php artisan test`; grep teks lama untuk memastikan tidak ada sisa yang terlewat.
+- Selesai jika: tidak ada campuran bahasa yang tidak disengaja, test disesuaikan.
+- Est: 2 jam
+
+#### `B-8` Bersihkan CSS mati (P2-01)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `public/css/app.css`
+- Kerjakan: cek selector yang sudah tidak dipakai di Blade/JS, misalnya `.pill-select`, `.thumb-empty`, `.card-poster-empty`, `.auth-or`, `.card-poster-empty`, lalu hapus. JANGAN hapus `.alert` / `.alert-error` karena masih dipakai halaman auth dan form validasi. Cek dulu dengan `grep -rn "<nama-class>" resources/views public/js` sebelum menghapus.
+- Verifikasi: `php artisan test`; cek visual halaman utama tetap normal.
+- Selesai jika: tidak ada selector yatim dan tidak ada class Blade yang kehilangan style.
+- Est: 2 jam
+
+#### `B-9` QA responsive menyeluruh (P2-03)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `public/css/app.css`, view terkait
+- Kerjakan: cek semua halaman di 360px, 390px, 768px, 1024px, 1440px: tidak boleh ada horizontal scroll, tombol nyaman disentuh, tabel admin tidak merusak layout. Simpan screenshot bukti di `docs/screenshots/` (buat folder jika belum ada).
+- Verifikasi: cek otomatis `document.documentElement.scrollWidth > window.innerWidth` di tiap halaman untuk 390px.
+- Selesai jika: semua halaman lolos di kelima ukuran.
+- Est: 3 jam
+
+#### `B-10` Meta SEO & OpenGraph (P2-05)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `resources/views/layouts/app.blade.php`, `resources/views/anime/show.blade.php`, view lain
+- Kerjakan: meta description per halaman, OpenGraph/Twitter card (di detail pakai poster + judul + skor), canonical URL, `sitemap.xml` & `robots.txt` (robots sudah ada, cek isinya).
+- Verifikasi: lihat source HTML halaman detail memuat og:title/og:image; `php artisan test`.
+- Selesai jika: tag muncul benar di beranda, catalog, detail.
+- Est: 3 jam
+
+#### `B-11` Skeleton / loading state beranda (P2-06)
+- Status: `[ ] TODO`
+- Depends: `A-6`
+- File: `resources/views/anime/home.blade.php`, `public/css/app.css`, `app/Http/Controllers/AnimeController.php` (jika perlu)
+- Kerjakan: ikuti desain A-6. Catatan: saat ini beranda menunggu panggilan API (bisa 4-10 dtk) sebelum merender. Opsi termudah: render halaman dulu, tampilkan skeleton di area kartu lalu isi via request/JS, atau tampilkan data lokal lebih dulu.
+- Verifikasi: dengan `ANILIST_FALLBACK=false` (Jikan timeout) beranda tetap menampilkan sesuatu < 1 dtk.
+- Selesai jika: tidak ada layar putih menunggu API.
+- Est: 4 jam
+
+---
+
+### C — Backend Data & API
+
+#### `C-1` Gabungkan judul kembar & cegah duplikat baru (P0-01)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `app/Console/Commands/` (command baru), `app/Http/Controllers/AnimeController.php` (`simpanKatalog`), `app/Models/Anime.php`, `tests/Feature/`
+- Kerjakan:
+  - Ada 11 judul kembar (22 baris) karena baris dump punya `mal_id` NULL sedangkan `simpanKatalog()` mencocokkan hanya lewat `mal_id`, sehingga sync API membuat baris baru. Contoh: id 16 (dump) vs id 16878 (`mal_id` 52991, Frieren); id 3811 vs 16882 (NARUTO).
+  - Buat command `php artisan anime:gabung-duplikat` (opsi `--dry-run` disarankan): untuk tiap judul kembar, pilih keeper = baris yang punya `mal_id` / data paling lengkap, pindahkan `user_anime` (jaga unique `user_id+anime_id`; kalau bentrok gabungkan/ambil salah satu) dan `ulasan`, hapus baris lain.
+  - Perbaiki `simpanKatalog()` supaya tidak bikin duplikat baru: sebelum `firstOrNew(['mal_id' => ...])`, cek juga baris dengan judul sama yang `mal_id` NULL, lalu isi `mal_id`-nya (jika `mal_id` belum dipakai baris lain).
+  - Tambah test feature untuk command + upsert.
+- Verifikasi: `php artisan anime:gabung-duplikat`; query `SELECT judul, COUNT(*) c FROM anime GROUP BY judul HAVING c > 1` = 0 baris; `user_anime` & `ulasan` tidak ada yang hilang; `php artisan test`.
+- Selesai jika: 0 judul kembar, tidak ada data pribadi hilang, test lulus.
+- Est: 4 jam
+
+#### `C-2` Command `anime:perkaya` (P0-02)
+- Status: `[ ] TODO`
+- Depends: `C-1` (disarankan selesai dulu supaya tidak menimpa baris keeper)
+- File: command baru `app/Console/Commands/PerkayaAnimeKatalog.php`, `app/Services/AniListService.php`, `tests/Feature/`
+- Kerjakan:
+  - 14.164 baris belum punya `mal_id` dan hanya 49 baris punya `tipe`/`status_tayang`/`musim`/`studio`.
+  - Buat command yang mengisi `mal_id`, `tipe`, `status_tayang`, `musim`, `studio`, `trailer_youtube_id` yang kosong lewat AniList (search judul, GraphQL `Page(perPage:1, media(search...))` atau `Media(search:...)`), dengan opsi `--limit`, `--sleep` (default 1-2 dtk agar tidak kena rate limit), bisa dijalankan ulang (resume, jangan timpa data yang sudah ada), laporkan progres.
+  - Jangan pakai Jikan untuk bulk (timeout dari jaringan lokal); AniList lebih stabil. Untuk test pakai `Http::fake()`.
+  - Tambah test dengan Http::fake untuk memastikan mapping kolom benar.
+- Verifikasi: jalankan `php artisan anime:perkaya --limit=50`; cek query `tipe IS NOT NULL` naik; minimal 1.000 anime teratas punya `tipe` & `studio` setelah dijalankan penuh; `php artisan test`.
+- Selesai jika: badge format di kartu & filter Type/Status/Season di Catalog berisi data; test lulus.
+- Est: 6 jam
+
+#### `C-3` Verifikasi detail Characters + judul episode setelah C-2 (P0-03)
+- Status: `[ ] TODO`
+- Depends: `C-2` (dan `C-1` agar tidak dobel)
+- File: `app/Services/AnimeApiService.php`, `tests/Feature/FigmaDesainTest.php`
+- Kerjakan: setelah `mal_id` terisi, cek `detailTambahan()` mengambil characters (dengan `foto`) & episode berjudul dari Jikan/AniList, cache key `api.detail.v2.{malId}.{total}`. Pastikan bila API gagal tetap generate episode `Episode N` dari total episode.
+- Verifikasi: buka 5 anime hasil C-2 -> seksi Characters (foto karakter) & daftar episode berjudul muncul; `php artisan test`.
+- Selesai jika: detail tidak error saat API mati dan data muncul saat ada `mal_id`.
+- Est: 2 jam
+
+#### `C-4` Index database (P1-08)
+- Status: `[ ] TODO`
+- Depends: -
+- File: migration baru di `database/migrations/`, `app/Http/Controllers/AnimeController.php` (jika perlu)
+- Kerjakan: tambah index untuk `anime(skor)`, `anime(tahun)`, `anime(tipe)`, `anime(status_tayang)`, `anime(musim)`, `user_anime(user_id, status)`, `ulasan(anime_id)`. Pertimbangkan index/ FULLTEXT `judul` untuk search Catalog (atau tetap LIKE `%q%` jika tidak mau ubah query).
+- Verifikasi: `php artisan migrate --force` di lokal; `EXPLAIN` query katalog memakai index; `/anime` dan `/anime?q=naruto` tetap < 1 dtk di data lokal; `php artisan test`.
+- Selesai jika: migration jalan, query ter-index, test lulus.
+- Est: 3 jam
+
+#### `C-5` Tangani Jikan lambat/mati dengan rapi (P1-13)
+- Status: `[ ] TODO`
+- Depends: `C-4` tidak wajib
+- File: `app/Services/AnimeApiService.php`, `app/Services/JikanService.php`, `.env.example`, `tests/Feature/`
+- Kerjakan: saat ini kalau Jikan timeout: beranda & catalog (tanpa `q`) menunggu ±10 dtk setiap request karena hasil `null` tidak di-cache; search menunggu 10 dtk lalu error. Perbaikan yang diminta:
+  - Turunkan timeout default panggilan list/search Jikan (mis. `JIKAN_TIMEOUT` default 5, atau timeout khusus di `JikanService`), tetap pakai timeout pendek 4 dtk untuk `halamanCepat`.
+  - Cache kegagalan singkat (mis. `Cache::put` hasil null selama 60 detik) untuk `berjalan()` dan `cari()` supaya request berikutnya tidak menunggu lagi.
+  - Pastikan `ANILIST_FALLBACK=true` (default) tetap otomatis fallback ke AniList; `false` = Jikan saja.
+  - Tambah/ sesuaikan test (mock Jikan null -> tidak memanggil jaringan berulang; cache null tersimpan).
+- Verifikasi: dengan Jikan diblokir/timeout, request kedua ke `/` < 1 dtk; `php artisan test`.
+- Selesai jika: tidak ada penantian 10 dtk berulang saat Jikan down, test lulus.
+- Est: 3 jam
+
+#### `C-6` Filter API `tipe`/`tahun` + dokumentasi REST API (P1-10)
+- Status: `[ ] TODO`
+- Depends: `C-2` (supaya datanya ada)
+- File: `app/Http/Controllers/Api/AnimeApiController.php`, `tests/Feature/ApiTest.php`, `README.md`
+- Kerjakan: `AnimeResource` sudah punya `tipe, status_tayang, musim, studio`. Tambahkan filter query `tipe` dan `tahun` (dan opsional `status_tayang`) di endpoint `/api/anime`, update test, tulis contoh response nyata di README.
+- Verifikasi: `GET /api/anime?tipe=TV&tahun=2023` mengembalikan data terfilter; `php artisan test`.
+- Selesai jika: test API lulus & contoh di README sesuai output nyata.
+- Est: 2 jam
+
+#### `C-7` Regenerasi dump katalog (P2-11)
+- Status: `[ ] TODO`
+- Depends: `C-1`, `C-2`
+- File: `database/data/anime_katalog.sql`, `app/Console/Commands/ImportAnimeKatalog.php`, `README.md`, `docs/ARSITEKTUR.md`
+- Kerjakan: setelah dedupe & perkaya, regenerasi dump (opsional sertakan kolom `tipe,status_tayang,musim,studio`), uji `migrate:fresh --seed` + `anime:import-katalog` di database bersih terpisah (jangan di DB kerja!), perbarui angka dokumentasi.
+- Verifikasi: DB bersih hasil import: 0 judul kembar, badge/filter berfungsi, test lulus.
+- Selesai jika: dump baru tidak membuat duplikat dan fresh install jalan.
+- Est: 3 jam
+
+---
+
+### D — Backend Auth, Admin & Ulasan
+
+#### `D-1` Tautkan tombol Edit ulasan (P0-06)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `resources/views/anime/show.blade.php`, `app/Http/Controllers/UlasanController.php`, `tests/Feature/AnimeCrudTest.php`
+- Kerjakan: route `ulasan.edit` (`GET /ulasan/{ulasan}/edit`) sudah ada tapi belum pernah ditautkan di daftar ulasan halaman detail. Tambahkan link/tombol Edit untuk pemilik ulasan / admin (`@can('kelola-ulasan', $u)`), lalu sesuaikan styling halaman edit (koordinasi dengan `B-1` kalau perlu). Tambah test update ulasan lewat halaman edit.
+- Verifikasi: `php artisan test`; coba edit ulasan di browser.
+- Selesai jika: user bisa buka edit, ubah rating/komentar, kembali ke detail dengan flash sukses.
+- Est: 2 jam
+
+#### `D-2` Test CRUD admin untuk kolom baru (P0-07)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `tests/Feature/AnimeCrudTest.php` (atau test baru)
+- Kerjakan: kolom `tipe`, `status_tayang`, `musim`, `studio` sudah diterima `AnimeController` & ada di `_form`. Tambahkan test feature simpan & edit keempat kolom tersebut dan pastikan tampil di halaman detail.
+- Verifikasi: `php artisan test`.
+- Selesai jika: test baru lulus dan mencakup store + update.
+- Est: 2 jam
+
+#### `D-3` Reset password fungsional (P1-01)
+- Status: `[ ] TODO`
+- Depends: `A-1` tidak wajib (desain form reset bisa mengikuti halaman auth existing)
+- File: `app/Http/Controllers/Auth/AuthController.php`, `routes/web.php`, `resources/views/auth/`, `config/mail.php`, `.env.example`, `tests/Feature/AuthTest.php`
+- Kerjakan: `/lupa-sandi` sekarang hanya halaman info. Implementasikan password broker Laravel: form email -> kirim link reset (mail driver `log`/Mailtrap; dokumentasikan di `.env.example`), halaman `/reset-sandi/{token}` (email, password, konfirmasi), update password. Atau kalau tim memutuskan tetap manual, tulis alasannya di `docs/ARSITEKTUR.md` dan tutup task.
+- Verifikasi: test dengan `Notification::fake()`; alur request -> ganti password -> login password baru.
+- Selesai jika: fitur jalan dan ada test.
+- Est: 6 jam
+
+#### `D-4` Register: throttle + validasi Terms (P1-11)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `routes/web.php`, `app/Http/Controllers/Auth/AuthController.php`, `resources/views/auth/register.blade.php`, `tests/Feature/AuthTest.php`
+- Kerjakan: `POST /daftar` belum di-throttle (login sudah `throttle:10,1`); checkbox Terms di register belum divalidasi server (sekarang hanya hiasan, default checked). Tambahkan throttle, validasi `accepted` untuk terms dengan pesan Indonesia, sesuaikan test.
+- Verifikasi: `php artisan test`; request daftar berulang kena 429; submit tanpa centang ditolak.
+- Selesai jika: test baru lulus & pesan error jelas.
+- Est: 2 jam
+
+#### `D-5` Aturan ulasan (1 ulasan per user per anime) (P1-12)
+- Status: `[ ] TODO`
+- Depends: `D-1` (biar edit ulasan sudah bisa ditautkan)
+- File: `app/Http/Controllers/UlasanController.php`, `app/Models/Ulasan.php`, `resources/views/anime/show.blade.php`, `tests/Feature/AnimeCrudTest.php`
+- Kerjakan: putuskan aturan (1 ulasan per user per anime atau boleh banyak), sanitasi teks, paginasi daftar ulasan kalau banyak, empty state jelas. Sesuaikan test lama yang menulis ulasan.
+- Verifikasi: `php artisan test`.
+- Selesai jika: aturan diterapkan konsisten dan test mencakupnya.
+- Est: 3 jam
+
+#### `D-6` Implementasi halaman Profil / Pengaturan akun (P1-02)
+- Status: `[ ] TODO`
+- Depends: `A-1`
+- File: `app/Http/Controllers/ProfilController.php` (baru), `routes/web.php`, `resources/views/profil/`, `layouts/_navbar.blade.php`, `tests/Feature/`
+- Kerjakan: halaman ubah nama, ganti password (validasi password lama + konfirmasi), link di dropdown akun navbar. Ikuti desain A-1.
+- Verifikasi: `php artisan test`; ganti nama & password lalu login ulang.
+- Selesai jika: halaman sesuai desain, validasi jalan, ada test.
+- Est: 4 jam
+
+#### `D-7` Implementasi catatan pribadi di modal/detail (P1-03)
+- Status: `[ ] TODO`
+- Depends: `A-2`
+- File: `resources/views/anime/_modal-tambah.blade.php`, `public/js/add-to-list.js`, `app/Http/Controllers/AnimeController.php`, `resources/views/anime/show.blade.php`, `tests/Feature/`
+- Kerjakan: kolom `catatan` masih ada di DB dan diterima `tambahKeDaftar`, tapi sudah hilang dari modal. Implementasikan keputusan A-2 (textarea Notes di modal yang terisi dari `data-catatan` / ditampilkan di detail). Pastikan atribut `data-*` pada tombol `[data-add-anime]` dilengkapi kalau perlu.
+- Verifikasi: `php artisan test`; isi catatan di modal -> tampil di halaman detail.
+- Selesai jika: catatan bisa diisi & dilihat user, ada test.
+- Est: 3 jam
+
+#### `D-8` Terapkan label bahasa di controller/flash (P1-04)
+- Status: `[ ] TODO`
+- Depends: `A-4`
+- File: `app/Http/Controllers/` (pesan flash & validasi), `tests/Feature/`
+- Kerjakan: sesuaikan pesan flash/pesan validasi yang terdampak keputusan label A-4. Status DB tetap Bahasa Indonesia; `UserAnime::STATUS_LABELS` tetap sumber label Inggris.
+- Verifikasi: `php artisan test`.
+- Selesai jika: pesan konsisten dan test lulus.
+- Est: 1 jam
+
+---
+
+### E — QA, DevOps & Dokumentasi
+
+#### `E-1` CI GitHub Actions (P2-08)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `.github/workflows/tests.yml` (baru), `README.md`
+- Kerjakan: workflow pada push & PR: PHP 8.2+/8.4 (sesuai `Dockerfile`), `composer install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan test` (SQLite in-memory, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` dari `phpunit.xml`), `vendor/bin/pint --test`. Tambah badge status di README.
+- Verifikasi: push ke branch -> workflow jalan hijau.
+- Selesai jika: status check muncul di PR.
+- Est: 3 jam
+
+#### `E-2` Rapikan format kode dengan Pint (P2-02)
+- Status: `[ ] TODO`
+- Depends: -
+- File: seluruh `app/`, `routes/`, `tests/`, `config/` (yang belum rapi)
+- Kerjakan: jalankan `vendor/bin/pint` (tersedia di `vendor/bin/pint`). Usahakan diff hanya format, jangan ubah logika. Kalau terlalu banyak file, pecah per folder dan pastikan test tetap lulus.
+- Verifikasi: `vendor/bin/pint --test` lulus; `php artisan test`.
+- Selesai jika: tidak ada diff format tersisa.
+- Est: 1 jam
+
+#### `E-3` E2E test alur kritis (P2-07)
+- Status: `[ ] TODO`
+- Depends: -
+- File: `tests/Browser/` (Laravel Dusk) atau `e2e/` (Playwright)
+- Kerjakan: skenario: register -> login -> buka Catalog -> buka modal Add to List -> simpan -> buka My List -> stepper progres -> toggle favorit -> hapus dari My List -> search & filter Catalog -> buka Detail. Jalankan terhadap `php artisan serve` lokal dengan DB test khusus (jangan pakai DB kerja).
+- Verifikasi: semua skenario lulus lokal.
+- Selesai jika: minimal 1 test per alur dan bisa dijalankan ulang.
+- Est: 6 jam
+
+#### `E-4` Verifikasi ulang deploy Docker/Railway (P2-09)
+- Status: `[ ] TODO`
+- Depends: `C-1`, `C-2` (kalau dump berubah)
+- File: `Dockerfile`, `docker/entrypoint.sh`, `railway.json`, `README.md`
+- Kerjakan: pastikan deploy bersih dari nol jalan: migrate, import dump, `storage:link`, env `AUTO_CATALOG=true`, `ANILIST_FALLBACK=true`, dan catatan bahwa upload poster di Railway butuh volume persisten / storage eksternal. Smoke test URL utama.
+- Verifikasi: deploy preview/preview lokal Docker; cek beranda, catalog, detail, login.
+- Selesai jika: semua halaman utama 200 dan catatan deploy di README akurat.
+- Est: 3 jam
+
+#### `E-5` Sinkronisasi dokumentasi & README (P2-10)
+- Status: `[~] sebagian` (`docs/ARSITEKTUR.md` sudah diupdate untuk fitur terbaru; README & bagian anggota belum)
+- Depends: -
+- File: `README.md`, `docs/DESIGN.md`, `docs/ARSITEKTUR.md`, `docs/screenshots/`
+- Kerjakan: update README (fitur terbaru: Figma UI, hero slider, dropdown kustom, toast, animasi, foto karakter, placeholder poster, switch `ANILIST_FALLBACK`), daftar anggota & pembagian tugas, screenshot halaman, cara menjalankan & test. Tambahkan catatan di `docs/DESIGN.md` bahwa Figma adalah sumber utama tampilan (file `1lT2usfw7uWkVzYSTkgLDo`).
+- Verifikasi: baca ulang dokumen vs kode, tidak ada info basi.
+- Selesai jika: README bisa dipakai orang baru untuk setup dari nol.
+- Est: 3 jam
+
+#### `E-6` Bantu QA responsive & aksesibilitas (P2-03 / P2-04)
+- Status: `[ ] TODO`
+- Depends: `B-9`, `A-5`
+- File: catatan temuan di dokumen ini
+- Kerjakan: verifikasi ulang temuan responsive & a11y setelah dikerjakan B; jalankan cek otomatis (scrollWidth) di semua route.
+- Selesai jika: laporan verifikasi ditambahkan.
+- Est: 2 jam
+
+#### `E-7` Review test & kontrak API (P1-10)
+- Status: `[ ] TODO`
+- Depends: `C-6`
+- File: `tests/Feature/ApiTest.php`, `README.md`
+- Kerjakan: cek kontrak JSON `AnimeResource` & `UlasanResource` sesuai dokumen, cek status code & error, pastikan contoh response di README nyata.
+- Selesai jika: test API lulus dan dokumentasi sesuai.
+- Est: 2 jam
+
+---
+
+## 3. Sudah Selesai (Jangan Dikerjakan Ulang)
+
+| Fitur | Commit | Keterangan |
 |---|---|---|
-| **A** | UI/UX Designer (kamu) | Desain state yang belum ada di Figma, review visual tiap PR, design QA, audit aksesibilitas tampilan |
-| **B** | Frontend Developer (Blade/CSS/JS) | Restyle halaman sisa (admin, ulasan, error), interaksi modal/dropdown/slider, responsive, cache busting asset |
-| **C** | Backend Data & API | Dedupe data, per-kaya metadata anime, index database, cache, REST API + Resource |
-| **D** | Backend Auth, Admin & Ulasan | Reset password, profil user, alur ulasan, validasi, pesan error, keamanan form |
-| **E** | QA, DevOps & Dokumentasi | E2E test, CI, deploy Docker/Railway, uji instalasi bersih, update README/ARSITEKTUR, Pint |
+| Rombak UI sesuai desain Figma AniVibe | `6164c54` | Home (hero slider, In Season, Top Anime, CTA), Catalog (filter dropdown kustom, sort, search), Detail (Characters, Episodes, Trailer, Related, Ulasan), My List, Modal Add to List, Sign In/Sign Up |
+| Hero & banner detail tajam tanpa blur | `9e9c0f9` | Pakai thumbnail trailer YouTube `maxresdefault` (fallback poster tajam di kanan) |
+| Dropdown katalog/sort/menu akun kustom gelap | `08dc402` | `<details class="dropdown">` + `public/js/dropdown.js` (klik luar/Escape menutup) |
+| Hapus Continue with Google di login/register | `b342735` | Keputusan pemilik produk |
+| Foto karakter di lingkaran avatar Characters | `21442e2` | `foto` dari Jikan/AniList; fallback inisial kalau kosong |
+| Placeholder poster untuk anime tanpa gambar | `21442e2` | `.poster-fallback` gradien + huruf awal (aksesor `initial`, `placeholder_hue`); poster 4 anime seeder sudah diisi |
+| Animasi halus sederhana | `cab6e0f` | Scroll reveal `[data-reveal]` + `public/js/motion.js`, stagger hero, hover lift kartu, modal/dropdown animation, `prefers-reduced-motion` dimatikan |
+| Flash message jadi toast auto-hilang | `cab6e0f` | `layouts/_toast.blade.php` + `public/js/toast.js`; sukses 4 dtk, error 5 dtk, tombol tutup, pause saat hover |
+| Switch `ANILIST_FALLBACK` (mode Jikan saja) | `8ddcf59` | `config/services.php`; `.env` lokal `false`, `.env.example` & `phpunit.xml` `true` |
+| Rencana kerja tim | `45d4bea` | Dokumen ini |
 
-Catatan: A tetap pegang desain; setiap PR yang mengubah tampilan wajib lewat review A dulu
-sebelum merge (lihat bagian 5).
+File/komponen penting yang sudah ada (jangan dibuat ulang):
 
----
-
-## 3. Daftar Pekerjaan (Backlog)
-
-Prioritas: **P0** = wajib sebelum demo / pengumpulan, **P1** = penting untuk nilai dan
-pengalaman user, **P2** = polish kalau waktu cukup. Estimasi dalam jam kerja (perkiraan).
-
-### P0 — Wajib
-
-| ID | Tugas | PIC | File / area terkait | Definisi selesai (acceptance) | Est. |
-|---|---|---|---|---|---|
-| P0-01 | Gabungkan 11 judul kembar (22 baris) dan cegah duplikat baru: `AnimeController@simpanKatalog()` sekarang mencocokkan hanya lewat `mal_id`, sehingga baris dump (`mal_id` NULL) tidak terpakai dan API bikin baris baru. Buat command `php artisan anime:gabung-duplikat` (pilih keeper yang punya `mal_id`, pindahkan `user_anime` + `ulasan`, hapus sisanya) lalu perbaiki logika upsert | C | `app/Http/Controllers/AnimeController.php`, command baru `app/Console/Commands/`, `app/Models/Anime.php` | Query cek `GROUP BY judul HAVING COUNT(*)>1` = 0 baris; `user_anime` & `ulasan` tidak hilang; ada test feature untuk command dan upsert | 4 |
-| P0-02 | Command `php artisan anime:perkaya` untuk mengisi `mal_id`, `tipe`, `status_tayang`, `musim`, `studio`, `trailer_youtube_id` yang kosong lewat AniList (cari judul, batasi rate: jeda 1-2 dtk, opsi `--limit`, `--sleep`, aman dijalankan ulang/resume). Jangan timpa data yang sudah ada | C | command baru, `app/Services/AniListService.php`, `app/Models/Anime.php` | Minimal 1.000 anime teratas punya `tipe` + `studio`; badge format muncul di kartu dan filter Type/Status/Season di Catalog berisi; ada test dengan Http::fake | 6 |
-| P0-03 | Pastikan halaman Detail ambil Characters + judul episode untuk anime yang tadinya tanpa `mal_id` (setelah P0-02). Verifikasi cache `api.detail.v2` dan fallback generate episode kalau API mati | C | `app/Services/AnimeApiService.php`, `AniListService.php` | Buka 5 anime hasil P0-02: muncul seksi Characters dengan foto + daftar episode berjudul; tidak error saat API gagal | 2 |
-| P0-04 | Restyle halaman yang belum ikut desain baru: form master admin (`anime/create`, `anime/edit`, `_form.blade.php`), tabel `admin/pengguna`, form ulasan (`ulasan/_form.blade.php`, `ulasan/edit.blade.php`). Pakai token & komponen yang sama (`.panel`, `.field`, `.btn`) | B | `resources/views/anime/_form.blade.php`, `admin/pengguna.blade.php`, `ulasan/_form.blade.php`, `ulasan/edit.blade.php`, `public/css/app.css` | Tampilan konsisten dengan halaman lain di 1440px dan 390px, tidak ada horizontal scroll, semua test lama tetap lulus | 5 |
-| P0-05 | Buat halaman error 404 (plus 419 & 500) bergaya AniVibe di `resources/views/errors/`; ambil contoh layout dari `errors/403.blade.php` | B | `resources/views/errors/` | Akses URL acak menampilkan halaman 404 berdesain, ada tombol kembali ke Home | 2 |
-| P0-06 | Tautkan tombol Edit di daftar ulasan halaman detail (route `ulasan.edit` sudah ada tapi belum pernah ditautkan). Tambah test update ulasan lewat halaman edit | D | `resources/views/anime/show.blade.php`, `app/Http/Controllers/UlasanController.php`, `tests/Feature/AnimeCrudTest.php` | User pemilik ulasan melihat tombol Edit, bisa ubah rating/komentar, kembali ke detail dengan flash; test lulus | 2 |
-| P0-07 | Verifikasi CRUD admin untuk kolom baru `tipe`, `status_tayang`, `musim`, `studio` (sudah diterima `AnimeController` dan tampil di `_form`): tambah test feature simpan + edit keempat kolom | D | `app/Http/Controllers/AnimeController.php`, `tests/Feature/AnimeCrudTest.php` | Test store/update dengan kolom baru lulus, nilai tampil di halaman detail | 2 |
-
-### P1 — Penting
-
-| ID | Tugas | PIC | File / area terkait | Definisi selesai (acceptance) | Est. |
-|---|---|---|---|---|---|
-| P1-01 | Reset password fungsional: aktifkan password broker Laravel, halaman `/lupa-sandi` isi email, kirim link reset (mail driver `log` / Mailtrap di `.env.example`), halaman `/reset-sandi/{token}`. Kalau tim memutuskan tetap manual, tulis alasannya di ARSITEKTUR | D | `AuthController`, `routes/web.php`, `resources/views/auth/`, `config/mail.php`, `.env.example` | Request reset membuat token, link reset bisa ganti password, login dengan password baru berhasil; test dengan `Notification::fake()` | 6 |
-| P1-02 | Halaman profil / pengaturan akun: ubah nama, ganti password, tombol masuk di dropdown akun. Desain dulu di Figma oleh A, baru dikoding | A → B/D | `resources/views/profil/`, `routes/web.php`, `_navbar.blade.php` | Halaman tampil sesuai desain A, validasi jalan, ada test | 6 |
-| P1-03 | Putuskan fitur `catatan` pribadi: sekarang kolomnya masih ada di DB dan diterima controller, tapi sudah tidak ada di modal Add to List. Opsi: tambah field "Notes" di modal (desain A) atau tampilkan di halaman detail saja | A → B/D | `anime/_modal-tambah.blade.php`, `public/js/add-to-list.js`, `AnimeController@tambahKeDaftar` | Tidak ada fitur setengah jadi: catatan bisa diisi/dilihat user dan ada test | 3 |
-| P1-04 | Konsistensi bahasa UI. Desain memakai bahasa Inggris (Watching, Episodes, Synopsis), tapi masih ada teks Indonesia: "Ulasan", "Lanjut menonton", "Favorit", "Catatan", flash "Berhasil masuk.", dll. A tentukan daftar final; B/D terapkan; sesuaikan test yang cek teks | A → B/D | semua `resources/views/`, `tests/Feature/` | Daftar label final ditulis di dokumen ini/di Figma; tidak ada campuran bahasa yang tidak disengaja | 4 |
-| P1-05 | Toast / feedback untuk aksi AJAX My List: stepper progres dan tombol favorit sekarang gagal diam-diam (`catch(function () {})` di `public/js/my-list.js`). Tambah toast "Tersimpan"/"Gagal, coba lagi" + state tombol. Desain toast oleh A | A → B | `public/js/my-list.js`, `public/css/app.css`, `layouts/app.blade.php` | Ada toast muncul setelah stepper/favorit; saat request gagal user diberi tahu; tidak mengganggu layout | 4 |
-| P1-06 | Aksesibilitas modal & dropdown: focus trap di modal Add to List, kembalikan fokus ke tombol pemicu saat tutup, `aria-labelledby` sudah ada, pastikan Tab tidak keluar modal; dropdown sudah tutup dengan Escape | B | `public/js/add-to-list.js`, `public/js/dropdown.js` | Navigasi keyboard penuh: buka modal dengan Enter, Tab berputar di dalam modal, Esc menutup dan fokus kembali | 3 |
-| P1-07 | Hero slider: hormati `prefers-reduced-motion` (matikan autoplay), pause saat kursor di atas hero atau tab tidak aktif (`document.hidden`), tombol indikator bisa dijangkau keyboard | B | `public/js/home.js`, `public/css/app.css` | Cek di DevTools emulasi reduced motion: slide tidak berputar otomatis; hover menghentikan rotasi | 3 |
-| P1-08 | Index database: migration index untuk `anime(skor)`, `anime(tahun)`, `anime(tipe)`, `anime(status_tayang)`, `anime(musim)`, `user_anime(user_id, status)`, `ulasan(anime_id)`. Pertimbangkan FULLTEXT `judul` untuk search Catalog | C | migration baru, `AnimeController@index` | `EXPLAIN` query katalog memakai index; halaman `/anime` dan `/anime?q=...` tetap < 1 dtk di data lokal | 3 |
-| P1-09 | Cache busting aset: `asset('css/app.css')` / `js/*.js` belum ada parameter versi, jadi setelah deploy user bisa dapat CSS/JS lama. Tambah helper (mis. `@assetVersi('css/app.css')` pakai `filemtime`) di `layouts/app.blade.php` dan view lain | B | `app/Providers/AppServiceProvider.php` (Blade directive) atau helper, `resources/views/layouts/app.blade.php` | URL aset jadi `app.css?v=...`; ubah file CSS lokal langsung mengubah URL | 2 |
-| P1-10 | Perbarui dokumentasi & test REST API: field `tipe/status_tayang/musim/studio` sudah ada di `AnimeResource`; tambah filter `tipe`/`tahun` di `AnimeApiController` (opsional) + test + contoh response di README | C/E | `app/Http/Controllers/Api/AnimeApiController.php`, `app/Http/Resources/AnimeResource.php`, `tests/Feature/ApiTest.php`, `README.md` | Test API lulus, contoh JSON di README sesuai output nyata | 2 |
-| P1-11 | Register: tambah `throttle` di `POST /daftar` (sekarang hanya login yang di-throttle), validasi checkbox Terms (sekarang hanya hiasan, tidak dicek server), samakan pesan error | D | `routes/web.php`, `AuthController@register`, `auth/register.blade.php`, `tests/Feature/AuthTest.php` | Request daftar berulang kena 429; submit tanpa centang Terms ditolak dengan pesan jelas; test | 2 |
-| P1-12 | Ulasan: batasi 1 ulasan per user per anime (atau izinkan edit), sanitasi teks, paginasi daftar ulasan kalau banyak, empty state yang jelas | D | `UlasanController`, `app/Models/Ulasan.php`, `anime/show.blade.php` | Tidak bisa spam ulasan di anime yang sama; test aturan baru | 3 |
-
-### P2 — Polish
-
-| ID | Tugas | PIC | File / area terkait | Definisi selesai (acceptance) | Est. |
-|---|---|---|---|---|---|
-| P2-01 | Bersihkan CSS mati: sisa `.pill-select`, `.thumb-empty`, `.card-poster-empty`, `.auth-or`, dan rule lain yang sudah tidak dipakai di Blade; cek juga class di JS | B | `public/css/app.css` | Audit grep tiap selector: tidak ada yang 0 pemakaian | 2 |
-| P2-02 | Rapikan format kode seluruh repo: `vendor/bin/pint` (dan `pint --test` di CI) | E | seluruh `app/`, `routes/`, `tests/` | `vendor/bin/pint --test` lulus tanpa diff | 1 |
-| P2-03 | QA responsive menyeluruh di 360px, 390px, 768px, 1024px, 1440px untuk semua halaman (termasuk form admin & halaman baru); perbaiki overflow dan target tap | B/E | `public/css/app.css`, semua view | Tidak ada horizontal scroll; screenshot bukti tersimpan di `docs/screenshots/` | 3 |
-| P2-04 | Audit aksesibilitas tampilan: kontras (`--text-disabled #4B5563` di atas `#0F0F0F` rendah untuk teks penting), `:focus-visible`, alt gambar, label form, heading berurutan. A bikin daftar temuan, B perbaiki | A → B | semua view, `public/css/app.css` | Kontras teks utama >= 4.5:1, semua input punya label, lolos cek keyboard | 4 |
-| P2-05 | Meta SEO & sosial: meta description per halaman, OpenGraph/Twitter card (di detail pakai poster + skor), canonical, `sitemap.xml` & `robots.txt` | B/E | `layouts/app.blade.php`, view detail, `public/` | URL detail tampil rapi saat dibagikan (cek dengan validator OG) | 3 |
-| P2-06 | Loading state: saat cache API kosong, beranda bisa menunggu 4-10 detik. Tambah skeleton / placeholder kartu atau tampilkan data lokal dulu | A → B | `anime/home.blade.php`, `AnimeController@home`, `app.css` | Beranda menampilkan sesuatu dalam < 1 dtk walau API lambat | 4 |
-| P2-07 | E2E test browser (Playwright atau Laravel Dusk) untuk alur kritis: register → login → tambah ke My List → stepper progres → favorit → hapus → search & filter Catalog → buka detail | E | folder `tests/Browser/` atau `e2e/` | Semua skenario jalan di CI lokal, minimal 1 test per alur | 6 |
-| P2-08 | CI GitHub Actions: jalankan `php artisan test` (SQLite in-memory, `AUTO_CATALOG=false`) + `pint --test` pada push dan PR; tambah badge di README | E | `.github/workflows/tests.yml`, `README.md` | Status check muncul di PR, merah kalau test gagal | 3 |
-| P2-09 | Verifikasi ulang deploy Docker/Railway setelah semua perubahan: migrate, import dump, `storage:link`, volume poster upload, env `AUTO_CATALOG`, smoke test URL utama | E | `Dockerfile`, `docker/entrypoint.sh`, `railway.json`, `README.md` | Deploy bersih dari nol berhasil, beranda/catalog/detail/login tampil normal | 3 |
-| P2-10 | Sinkronkan dokumentasi: update README (fitur terbaru, screenshot, pembagian anggota tim), tambah catatan di `docs/DESIGN.md` bahwa Figma adalah sumber utama tampilan, dan update `docs/ARSITEKTUR.md` di setiap PR yang mengubah route/skema/behavior | A/E | `README.md`, `docs/DESIGN.md`, `docs/ARSITEKTUR.md` | Dokumen tidak bertentangan dengan kode; bagian anggota & kontribusi terisi | 3 |
-| P2-11 | Setelah P0-01 & P0-02: regenerasi `database/data/anime_katalog.sql` (opsional tambahkan kolom tipe/status_tayang/musim/studio), uji `migrate:fresh --seed` + `anime:import-katalog` di DB bersih, perbarui angka di test/README | C/E | `database/data/anime_katalog.sql`, `app/Console/Commands/ImportAnimeKatalog.php` | DB bersih hasil import: 0 judul duplikat, badge & filter berfungsi | 3 |
+- Layout: `resources/views/layouts/app.blade.php`, `_navbar.blade.php`, `_toast.blade.php`
+- Partial kartu: `resources/views/anime/_card.blade.php`
+- Halaman: `anime/home`, `index`, `show`, `mylist`, `_modal-tambah`, `_form`, `create`, `edit`; `admin/pengguna`; `ulasan/_form`, `ulasan/edit`; `auth/login`, `auth/register`; `halaman/lupa-sandi`, `privasi`, `ketentuan`; `errors/403`
+- JS: `public/js/home.js`, `dropdown.js`, `motion.js`, `toast.js`, `add-to-list.js`, `my-list.js`, `detail.js`, `auth.js`, `anime-form.js`
+- CSS tunggal: `public/css/app.css` (token warna/font/radius + motion token `--ease-out`, `--dur-fast/med/reveal`)
+- Service: `AnimeApiService` (`cari`, `berjalan`, `halamanMusim`, `detailTambahan` cache `api.detail.v2`), `JikanService` (`halamanCepat` timeout 4 dtk), `AniListService` (`detail`, `queryMedia`)
+- Model: `Anime` (fillable + aksesoris `genre_list`, `initial`, `placeholder_hue`), `UserAnime` (`STATUSES`, `STATUS_LABELS`, `labelUntuk`), `Ulasan`
+- Halaman statis: `HalamanController` (`/privasi`, `/ketentuan`, `/lupa-sandi`)
 
 ---
 
-## 4. Beban Kerja per Orang
+## 4. Alur Git & Review
 
-| Orang | Tugas P0 | Tugas P1 | Tugas P2 | Total estimasi |
-|---|---|---|---|---|
-| A (UI/UX) | review semua P0, desain state (P1-02, P1-03, P1-05) | koordinasi P1-03, P1-04, P1-05, P2-04 | P2-06 (desain), P2-10 | ± 15 jam |
-| B (Frontend) | P0-04, P0-05 | P1-06, P1-07, P1-09, dukung P1-03/04/05 | P2-01, P2-03, P2-04, P2-05, P2-06 | ± 28 jam |
-| C (Data/API) | P0-01, P0-02, P0-03 | P1-08, P1-10 | P2-11 | ± 20 jam |
-| D (Auth/Ulasan) | P0-06, P0-07 | P1-01, P1-11, P1-12, dukung P1-02/03/04 | - | ± 20 jam |
-| E (QA/DevOps) | bantu test P0 | P1-10 | P2-02, P2-03, P2-07, P2-08, P2-09, P2-10, P2-11 | ± 20 jam |
-
-Urutan disarankan (2 minggu):
-
-- Minggu 1: C kerjakan P0-01 → P0-02 → P0-03 (paling lama, mulai duluan). B kerjakan P0-04 & P0-05. D kerjakan P0-06 & P0-07. A desain state untuk P1-02/P1-03/P1-05 dan review PR yang masuk. E siapkan CI (P2-08) paralel.
-- Minggu 2: selesaikan P1 (D: P1-01, P1-11, P1-12; B: P1-06, P1-07, P1-09 + implement desain A; C: P1-08, P1-10). Sisanya P2 sesuai waktu. E jalankan P2-07, P2-09, P2-11 dan rekap dokumentasi.
-- H-1 demo: semua orang cek ulang halaman yang jadi tanggung jawabnya di 1440px & 390px, `php artisan test` hijau, hard refresh.
+- Branch dari `main`: `feat/<ID>-slug` atau `fix/<ID>-slug`, contoh `feat/C-1-gabung-duplikat`, `fix/B-2-halaman-404`. Jangan commit langsung ke `main`.
+- Pesan commit gaya repo: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...` (boleh diawali ID task, mis. `feat(C-1): gabung judul kembar`).
+- PR wajib:
+  - minimal 1 reviewer; **semua perubahan tampilan wajib approve A (UI/UX)**;
+  - sertakan screenshot sebelum/sesudah untuk perubahan UI (1440px + 390px);
+  - `php artisan test` lulus; `php artisan view:clear` sudah dijalankan;
+  - `vendor/bin/pint` untuk file PHP yang diubah.
+- Update `docs/ARSITEKTUR.md` kalau PR mengubah route, skema DB, cache, service, env, atau perilaku halaman.
+- Update status task di dokumen ini dalam commit yang sama (atau commit docs terpisah).
 
 ---
 
-## 5. Alur Kerja Git & Review
-
-- Branch dari `main`: `feat/P0-02-perkaya-metadata` atau `fix/P1-05-toast-my-list`. Jangan commit langsung ke `main`.
-- Commit kecil dengan pesan jelas (gaya repo: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`).
-- Pull request wajib:
-  - minimal 1 reviewer; **semua perubahan tampilan wajib di-approve A (UI/UX)** sebelum merge;
-  - lampirkan screenshot sebelum/sesudah kalau mengubah UI (1440px desktop + 390px mobile);
-  - `php artisan test` lulus dan `php artisan view:clear` sudah dijalankan;
-  - jalankan `vendor/bin/pint` untuk file PHP yang diubah.
-- Update `docs/ARSITEKTUR.md` kalau PR mengubah route, skema DB, cache, service, atau perilaku halaman.
-- Jangan pakai kredensial pribadi di kode/commit; jangan commit `.env`.
-
-### Definition of Done (semua tugas)
+## 5. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
-2. `php artisan test` lulus (58 test awal + test baru untuk tugas tersebut).
-3. Bug lama di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
-4. Teks/format konsisten dengan keputusan bahasa (P1-04) dan desain Figma.
+2. `php artisan test` lulus (baseline 60 test; tambah test untuk tugas yang mengubah logika).
+3. Bug di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
+4. Teks/format konsisten dengan keputusan bahasa (A-4) dan desain Figma.
 5. Dokumentasi terkait diperbarui (`docs/ARSITEKTUR.md`, `README.md`, atau dokumen ini).
 
 ---
 
-## 6. Catatan Teknis / Jebakan yang Perlu Diketahui Tim
+## 6. Catatan Teknis / Jebakan
 
-- **Jikan sering timeout dari jaringan lokal** (sudah dicek, `curl` ke Jikan bisa 8-21 dtk tanpa jawaban). Semua panggilan pelengkap memakai `JikanService::halamanCepat()` (timeout 4 dtk) lalu fallback AniList. Jangan menambah panggilan Jikan tanpa timeout pendek.
-- **Test tidak pernah memanggil internet**: `phpunit.xml` memasang `AUTO_CATALOG=false` dan `CACHE_STORE=array`. Test yang butuh API harus mem-mock `AnimeApiService` / `JikanService` / `AniListService`.
-- **Gate `kelola-anime` butuh argumen model**: tulis `@can('kelola-anime', $anime)` atau `Gate::authorize('kelola-anime', $anime)`, bukan `@can('kelola-anime')` (akan error 500).
-- **Gate ulasan**: `kelola-ulasan` menerima model `Ulasan` (`@can('kelola-ulasan', $u)`).
-- **Status DB tetap Bahasa Indonesia** (`Belum ditonton`, `Sedang ditonton`, `Selesai`, `Ditunda`, `Dibatalkan`); label Inggris ada di `UserAnime::STATUS_LABELS`. Jangan ubah nilai DB karena sudah dipakai test dan logika auto-status.
-- **Cache detail**: key `api.detail.v2.{malId}.{totalEpisode}`, 6 jam kalau berhasil, 10 menit kalau gagal total. Kalau mengubah struktur data detail (mis. tambah field karakter), naikkan versi key (v3) supaya cache lama tidak dipakai.
-- **Dump katalog** (`database/data/anime_katalog.sql`) baris-barisnya kebanyakan `mal_id` NULL. Command `ImportAnimeKatalog` melewati impor kalau tabel `anime` sudah berisi baris `mal_id` NULL (pakai `--force` untuk impor ulang).
-- **Modal Add to List** bergantung pada atribut `data-*` pada tombol `[data-add-anime]` (`data-id`, `data-judul`, `data-tipe`, `data-tahun`, `data-episode-total`, `data-poster`, `data-status`, `data-episode`, `data-skor`, `data-favorit`). Kalau menambah tombol pemicu baru, lengkapi atribut ini.
-- **Label filter Catalog** mempertahankan parameter lain lewat query string (`$urlFilter` di `anime/index.blade.php`); sort default `skor` sengaja tidak ditulis di URL.
-- **Laragon lokal memakai PHP 8.1** sedangkan dependency butuh >= 8.2, jadi `http://anime-vibe.test` bisa 500. Jalankan `php artisan serve --host=127.0.0.1 --port=8125` atau ganti PHP Laragon ke 8.2+.
-- **Google OAuth sudah dihapus** dari Sign In/Sign Up atas keputusan pemilik produk. Jangan ditambahkan lagi kecuali diminta.
-- **Password minimal 8 karakter** (sudah diubah dari 6); test lama memakai `secret123`.
+- **Jalankan server lokal:** `php artisan serve --host=127.0.0.1 --port=8125` (Laragon lokal memakai PHP 8.1.10 sedangkan dependency butuh >= 8.2, jadi `http://anime-vibe.test` bisa 500; pakai `php` CLI yang versi 8.2+ atau `php artisan serve`).
+- **Jangan pakai `composer` dari PATH di Git Bash Windows** (rusak: "Could not open input file"); pakai `php "C:/ProgramData/ComposerSetup/bin/composer.phar" <args>` -> sesuaikan path di mesin masing-masing.
+- **Jikan sering timeout dari jaringan lokal** (`curl` ke `api.jikan.moe` bisa 8-21 dtk tanpa jawaban). Panggilan pelengkap detail memakai `JikanService::halamanCepat()` (timeout 4 dtk). Jangan menambah panggilan Jikan tanpa timeout pendek.
+- **Test tidak pernah memanggil internet:** `phpunit.xml` memasang `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true`, `CACHE_STORE=array`, `DB sqlite :memory:`. Test yang butuh API harus mem-mock `AnimeApiService` / `JikanService` / `AniListService`.
+- **Gate butuh argumen model:** `@can('kelola-anime', $anime)` atau `Gate::authorize('kelola-anime', $anime)`; `@can('kelola-anime')` tanpa argumen -> error 500. Gate `kelola-ulasan` menerima model `Ulasan` (`@can('kelola-ulasan', $u)`).
+- **Status DB tetap Bahasa Indonesia** (`Belum ditonton`, `Sedang ditonton`, `Selesai`, `Ditunda`, `Dibatalkan`); label Inggris di `UserAnime::STATUS_LABELS`. Jangan ubah nilai DB.
+- **Cache detail:** key `api.detail.v2.{malId}.{totalEpisode}`, 6 jam kalau berhasil, 10 menit kalau gagal total. Kalau mengubah struktur data detail (mis. tambah field karakter), naikkan versi key (v3) supaya cache lama tidak dipakai.
+- **Switch API:** `ANILIST_FALLBACK` di `.env` (default `true`). `false` = Jikan saja, AniList tidak dipanggil sama sekali; pesan error jadi "Jikan sedang tidak bisa dihubungi. Coba lagi nanti.". Setelah ubah `.env` jalankan `php artisan config:clear`.
+- **Dump katalog** (`database/data/anime_katalog.sql`) kebanyakan `mal_id` NULL; `ImportAnimeKatalog` melewati impor kalau ada baris `anime` dengan `mal_id` NULL (pakai `--force` untuk impor ulang).
+- **Modal Add to List** bergantung pada atribut `data-*` tombol `[data-add-anime]`: `data-id`, `data-judul`, `data-tipe`, `data-tahun`, `data-episode-total`, `data-poster`, `data-status`, `data-episode`, `data-skor`, `data-favorit` (tambah `data-catatan` kalau D-7 dikerjakan). Tombol pemicu baru wajib melengkapi atribut ini.
+- **Label filter Catalog** mempertahankan parameter lain lewat query string (`$urlFilter` di `anime/index.blade.php`); sort default `skor` tidak ditulis di URL. Dropdown katalog memakai `<details class="dropdown">` + link query string, bukan `<select>`.
+- **Aset belum ada cache busting** (task B-5): setelah deploy user bisa melihat CSS/JS lama -> minta hard refresh dulu saat testing.
+- **Toast** hanya dirender di layout normal (non-auth); halaman auth (login/register) tetap memakai alert inline untuk error.
+- **Password minimal 8 karakter**; test lama memakai `secret123`.
+- **Google OAuth dihapus** atas keputusan pemilik produk; jangan ditambahkan lagi.
+- **`prefers-reduced-motion`** sudah dihormati di CSS global dan `motion.js`; jangan menambah animasi yang mengabaikannya.
 
 ---
 
-## 7. Cara Melaporkan Progres
+## 7. Cara Update Status
 
-Update tabel di bagian 3 dengan status di kolom ID, misalnya:
+Saat mengambil / menyelesaikan task, edit bagian task di dokumen ini:
 
-- `[ ]` belum mulai
-- `[~]` sedang dikerjakan (tulis nama + tanggal di PR)
-- `[x]` selesai & sudah merge
+- Ambil task: `- Status: \`[~] DIKERJAKAN oleh <nama/agent>, <tanggal>\``
+- Selesai: `- Status: \`[x] SELESAI commit <sha>\``
+- Kalau batal / tidak jadi: kembalikan ke `[ ] TODO` dengan catatan singkat alasannya.
 
-Atau pakai GitHub Issues/Projects dengan judul `P0-01 Gabung judul kembar` dan label
-`P0/P1/P2` + `frontend/backend/data/qa/design`.
+Kalau tim memakai GitHub Issues: judul issue `[ID] Judul task` (mis. `[C-1] Gabung judul kembar`), label `P0`/`P1`/`P2` + `frontend`/`backend-data`/`backend-auth`/`qa`/`design`.
+
+### Tabel label bahasa final (diisi oleh A-4)
+
+| Lokasi | Teks sekarang | Keputusan final |
+|---|---|---|
+| Halaman detail, judul seksi ulasan | Ulasan | |
+| Beranda auth, judul panel | Lanjut menonton / Favorit | |
+| Detail, seksi catatan | Catatan | |
+| Flash login/logout | Berhasil masuk. / Berhasil keluar. | |
+| Flash My List | Disimpan ke My List. / Anime dihapus dari My List. | |
+| Empty state catalog | Tidak ada anime ditemukan | |
+| Halaman statis (`/privasi`, `/ketentuan`, `/lupa-sandi`) | campur Indonesia/Inggris | |
