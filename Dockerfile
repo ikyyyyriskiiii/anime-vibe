@@ -13,7 +13,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libonig-dev libcurl4-openssl-dev \
     && docker-php-ext-install pdo_mysql mbstring curl \
     && rm -rf /var/lib/apt/lists/* \
-    && a2enmod rewrite \
+    && (a2dismod -q mpm_event || true) \
+    && (a2dismod -q mpm_worker || true) \
+    && a2enmod mpm_prefork rewrite \
+    && apache2ctl configtest \
     && sed -ri -e "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-available/*.conf \
     && sed -ri -e "s!/var/www/!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
     && sed -ri -e "s/AllowOverride None/AllowOverride All/g" /etc/apache2/apache2.conf
