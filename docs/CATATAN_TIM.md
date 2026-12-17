@@ -152,8 +152,11 @@ git commit -m "fitur: ..."
 git push origin fitur-nama-teman
 ```
 
-- Penolakan akses (403/404) saat clone / Download ZIP artinya undangan belum diterima atau akun GitHub
+- Penolakan akses (403/404) saat clone / Download ZIP berarti undangan belum diterima atau akun GitHub
   belum terdaftar sebagai collaborator.
+- Karena repo sudah public, clone / Download ZIP tidak butuh undangan. Undangan **Write** hanya perlu bila
+  teman ingin ikut push ke repo (dan `main` otomatis deploy ke Railway, jadi pakai branch + PR). Untuk
+  sekadar baca kode cukup Download ZIP; tidak perlu git maupun push.
 - Akses dashboard Railway: buka `https://railway.com` -> login akun pemilik project -> pilih
   workspace/project `anime-vibe` -> **Settings -> Members** (atau **Invite** di workspace) -> undang email
   Railway teman, pilih role **Member**. Jangan bagikan token Railway, `APP_KEY`, kredensial MySQL, atau
