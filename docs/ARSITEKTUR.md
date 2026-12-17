@@ -520,6 +520,7 @@ Jaringan lokal saat verifikasi: Jikan timeout (10 detik) dari mesin ini, fallbac
 | Ingin mengubah | File yang perlu dibaca/diedit |
 |---|---|
 | Tampilan halaman | `resources/views/...` + `public/css/app.css` (+ token di `docs/DESIGN.md`) |
+| Rencana kerja & pembagian tugas tim | `docs/RENCANA_KERJA_TIM.md` (audit sisa pekerjaan, backlog P0/P1/P2, 5 peran) |
 | Data/relasi user-anime | `database/migrations/`, `app/Models/Anime.php`, `UserAnime.php`, `User.php`, `AnimeController` (`myList`, `tambahKeDaftar`, `hapusDariDaftar`, `toggleFavorit`, `updateProgres`) |
 | Auto-sync & cache API | `app/Services/AnimeApiService.php`, `JikanService.php`, `AniListService.php`, `AnimeController` (`index`, `home`, `katalogMusimBerjalan`, `simpanKatalog`), config `services.auto_catalog` |
 | Modal Add to List / JS | `resources/views/anime/_modal-tambah.blade.php`, `public/js/add-to-list.js`, `public/js/my-list.js` |
