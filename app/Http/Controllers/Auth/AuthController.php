@@ -16,18 +16,31 @@ class AuthController extends Controller
 {
     public function showRegister(): View
     {
-        return view('auth.register', ['poster' => $this->posterAuth()]);
+        return view('auth.register', $this->dataAuth());
     }
 
     public function showLogin(): View
     {
-        return view('auth.login', ['poster' => $this->posterAuth()]);
+        return view('auth.login', $this->dataAuth());
     }
 
-    /** Poster lokal untuk panel visual halaman auth (tanpa memanggil API). */
-    private function posterAuth(): ?string
+    /** Data panel visual halaman auth (tanpa memanggil API). */
+    private function dataAuth(): array
     {
-        return Anime::whereNotNull('poster_url')->orderByDesc('skor')->orderByDesc('id')->value('poster_url');
+        $genres = \Illuminate\Support\Facades\Cache::remember('anime.genres', 600, function () {
+            return Anime::whereNotNull('genre')->distinct()->pluck('genre')
+                ->flatMap(fn ($g) => array_map('trim', explode(',', $g)))
+                ->filter()
+                ->unique(fn ($g) => mb_strtolower($g))
+                ->values()
+                ->all();
+        });
+
+        return [
+            'posters' => Anime::whereNotNull('poster_url')->orderByDesc('skor')->orderByDesc('id')->take(6)->pluck('poster_url')->all(),
+            'totalAnime' => Anime::count(),
+            'totalGenre' => count($genres),
+        ];
     }
 
     public function register(Request $request): RedirectResponse
@@ -35,14 +48,14 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
             'password.required' => 'Kata sandi wajib diisi.',
-            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 

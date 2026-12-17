@@ -65,6 +65,22 @@ class JikanService
     }
 
     /**
+     * Ambil satu halaman endpoint Jikan dengan timeout pendek (untuk data pelengkap detail).
+     *
+     * @param  array<string, mixed>  $query
+     * @return array<int, array<string, mixed>>|null
+     */
+    public function halamanCepat(string $path, array $query = []): ?array
+    {
+        $json = $this->get($path, $query, 1, 4);
+        if ($json === null) {
+            return null;
+        }
+
+        return is_array($json['data'] ?? null) ? $json['data'] : [];
+    }
+
+    /**
      * Ubah satu item Jikan menjadi data siap simpan ke tabel anime.
      *
      * @param  array<string, mixed>  $m
@@ -106,11 +122,31 @@ class JikanService
             ?? $m['images']['webp']['large_image_url']
             ?? null;
 
+        $studio = null;
+        foreach ($m['studios'] ?? [] as $s) {
+            $namaStudio = trim((string) ($s['name'] ?? ''));
+            if ($namaStudio !== '') {
+                $studio = mb_substr($namaStudio, 0, 120, 'UTF-8');
+                break;
+            }
+        }
+
+        $statusTayang = match ((string) ($m['status'] ?? '')) {
+            'Currently Airing' => 'Airing',
+            'Finished Airing' => 'Finished',
+            'Not yet aired' => 'Upcoming',
+            default => null,
+        };
+
         return [
             'mal_id' => $malId,
             'judul' => mb_substr($judul, 0, 200, 'UTF-8'),
             'judul_alternatif' => $english !== '' ? mb_substr($english, 0, 200, 'UTF-8') : null,
             'tahun' => $tahun ? (int) $tahun : null,
+            'tipe' => isset($m['type']) ? mb_substr((string) $m['type'], 0, 20, 'UTF-8') : null,
+            'status_tayang' => $statusTayang,
+            'musim' => isset($m['season']) ? mb_strtolower((string) $m['season'], 'UTF-8') : null,
+            'studio' => $studio,
             'skor' => isset($m['score']) ? round((float) $m['score'], 2) : null,
             'episode' => isset($m['episodes']) ? (int) $m['episodes'] : null,
             'genre' => $genre !== [] ? mb_substr(implode(', ', $genre), 0, 200, 'UTF-8') : null,
@@ -124,11 +160,15 @@ class JikanService
      * @param  array<string, mixed>  $query
      * @return array<string, mixed>|null
      */
-    private function get(string $path, array $query = [], int $attempts = 3): ?array
+    private function get(string $path, array $query = [], int $attempts = 3, ?int $timeout = null): ?array
     {
         for ($attempt = 0; $attempt < $attempts; $attempt++) {
             try {
-                $res = $this->client->get($path, ['query' => $query, 'http_errors' => false]);
+                $opsi = ['query' => $query, 'http_errors' => false];
+                if ($timeout !== null) {
+                    $opsi['timeout'] = $timeout;
+                }
+                $res = $this->client->get($path, $opsi);
             } catch (GuzzleException $e) {
                 return null;
             }

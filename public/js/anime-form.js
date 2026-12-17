@@ -16,6 +16,14 @@
     document.getElementById('judul').value = item.judul || '';
     document.getElementById('judul_alternatif').value = item.judul_alternatif || '';
     document.getElementById('tahun').value = item.tahun != null ? item.tahun : '';
+    var elTipe = document.getElementById('tipe');
+    if (elTipe) elTipe.value = item.tipe || '';
+    var elStatus = document.getElementById('status_tayang');
+    if (elStatus) elStatus.value = item.status_tayang || '';
+    var elMusim = document.getElementById('musim');
+    if (elMusim) elMusim.value = item.musim || '';
+    var elStudio = document.getElementById('studio');
+    if (elStudio) elStudio.value = item.studio || '';
     document.getElementById('skor').value = item.skor != null ? item.skor : '';
     document.getElementById('episode').value = item.episode != null ? item.episode : '';
     document.getElementById('genre').value = item.genre || '';

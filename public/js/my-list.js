@@ -1,71 +1,107 @@
 (function () {
-  'use strict';
+  var rows = document.querySelectorAll('[data-ml-row]');
+  if (!rows.length) return;
 
-  var base = window.ANIME_BASE || '/anime';
-  var csrf = window.CSRF_TOKEN || '';
-  var badgeMap = {
-    'Sedang ditonton': 'info',
-    'Selesai': 'success',
-    'Ditunda': 'warning',
-    'Dibatalkan': 'danger'
-  };
+  var labels = window.MY_LIST_LABELS || {};
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  var csrf = csrfMeta ? csrfMeta.content : '';
+  var base = window.location.origin;
+  var timers = {};
 
-  function updateRow(card, status, episodeDitonton, episode) {
-    var pill = card.querySelector('[data-status-pill]');
-    if (pill && status) {
-      pill.className = 'status-pill status-' + (badgeMap[status] || 'muted');
-      var text = pill.querySelector('[data-status-text]');
-      if (text) text.textContent = status;
-    }
-    var total = Number(episode || 0);
-    var fill = card.querySelector('[data-progress]');
-    if (fill) {
-      var pct = total > 0 ? Math.min(100, Math.round((Number(episodeDitonton || 0) / total) * 100)) : 0;
-      fill.style.width = pct + '%';
-    }
+  function request(url, method, body) {
+    return fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-CSRF-TOKEN': csrf
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Request gagal');
+      return res.json();
+    });
   }
 
-  document.addEventListener('click', function (e) {
-    var favBtn = e.target.closest('[data-fav]');
-    if (favBtn) {
-      var card = favBtn.closest('.list-card');
-      if (!card) return;
-      favBtn.disabled = true;
-      fetch(base + '/' + encodeURIComponent(card.dataset.id) + '/favorit', {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf }
-      })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          favBtn.setAttribute('aria-pressed', data.favorit ? 'true' : 'false');
-          favBtn.textContent = data.favorit ? '★' : '☆';
-        })
-        .catch(function () {})
-        .finally(function () { favBtn.disabled = false; });
-      return;
+  function statusClass(status) {
+    return 'status-' + String(status).toLowerCase().replace(/\s+/g, '-');
+  }
+
+  rows.forEach(function (row) {
+    var id = row.getAttribute('data-id');
+    var totalEpisode = parseInt(row.getAttribute('data-episode-total') || '0', 10) || 0;
+    var now = parseInt(row.getAttribute('data-episode-now') || '0', 10) || 0;
+
+    var countEl = row.querySelector('[data-progress-text]');
+    var fillEl = row.querySelector('[data-progress-fill]');
+    var statusBtn = row.querySelector('[data-add-anime]');
+    var statusText = row.querySelector('[data-status-text]');
+    var scoreEl = row.querySelector('[data-score-text]');
+    var favBtn = row.querySelector('[data-fav]');
+
+    function renderProgress(val) {
+      now = val;
+      row.setAttribute('data-episode-now', String(val));
+      row.setAttribute('data-episode', String(val));
+      if (statusBtn) statusBtn.setAttribute('data-episode', String(val));
+      if (countEl) countEl.textContent = String(val);
+      if (fillEl) {
+        var persen = totalEpisode > 0 ? Math.min(100, Math.round(val / totalEpisode * 100)) : 0;
+        fillEl.style.width = persen + '%';
+      }
     }
 
-    var saveBtn = e.target.closest('[data-progress-save]');
-    if (saveBtn) {
-      var row = saveBtn.closest('.list-card');
-      if (!row) return;
-      var input = row.querySelector('[data-progress-input]');
-      var val = input ? input.value.trim() : '';
-      saveBtn.disabled = true;
-      fetch(base + '/' + encodeURIComponent(row.dataset.id) + '/progres', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
-        body: JSON.stringify({ episode_ditonton: val === '' ? null : Number(val) })
-      })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          if (input && data.episode_ditonton !== undefined) {
-            input.value = data.episode_ditonton !== null ? data.episode_ditonton : '';
-          }
-          updateRow(row, data.status, data.episode_ditonton, input ? input.max : 0);
-        })
-        .catch(function () {})
-        .finally(function () { saveBtn.disabled = false; });
+    function simpanProgres(val) {
+      clearTimeout(timers[id]);
+      timers[id] = setTimeout(function () {
+        request(base + '/anime/' + id + '/progres', 'PATCH', { episode_ditonton: val })
+          .then(function (data) {
+            if (data.episode_ditonton !== undefined && data.episode_ditonton !== null) {
+              renderProgress(parseInt(data.episode_ditonton, 10));
+            }
+            if (data.status && statusBtn && statusText) {
+              statusText.textContent = labels[data.status] || data.status;
+              statusBtn.setAttribute('data-status', data.status);
+              statusBtn.className = statusBtn.className.replace(/status-[a-z-]+/, statusClass(data.status));
+            }
+          })
+          .catch(function () {
+            if (countEl) countEl.textContent = String(now);
+          });
+      }, 250);
+    }
+
+    row.querySelectorAll('[data-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var step = parseInt(btn.getAttribute('data-step'), 10) || 0;
+        var baru = now + step;
+        if (baru < 0) baru = 0;
+        if (totalEpisode > 0 && baru > totalEpisode) baru = totalEpisode;
+        if (baru === now) return;
+        renderProgress(baru);
+        simpanProgres(baru);
+      });
+    });
+
+    if (favBtn) {
+      favBtn.addEventListener('click', function () {
+        request(base + '/anime/' + id + '/favorit', 'POST', {})
+          .then(function (data) {
+            var aktif = !!data.favorit;
+            favBtn.classList.toggle('is-fav', aktif);
+            favBtn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+            var icon = favBtn.querySelector('svg');
+            if (icon) icon.setAttribute('fill', aktif ? 'currentColor' : 'none');
+            row.setAttribute('data-favorit', aktif ? '1' : '');
+          })
+          .catch(function () {});
+      });
+    }
+
+    // Sinkronkan teks skor bila status diubah lewat modal lalu halaman di-reload ulang.
+    if (scoreEl) {
+      var skor = row.getAttribute('data-skor');
+      scoreEl.textContent = skor !== null && skor !== '' ? String(Math.round(parseFloat(skor))) : '-';
     }
   });
 })();

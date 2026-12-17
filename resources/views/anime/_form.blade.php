@@ -45,6 +45,42 @@
     </p>
 
     <p class="field">
+        <label for="tipe">Tipe</label>
+        <select id="tipe" name="tipe">
+            <option value="">-</option>
+            @foreach (['TV', 'Movie', 'OVA', 'ONA', 'Special', 'Music'] as $opsi)
+                <option value="{{ $opsi }}" @selected(old('tipe', $anime->tipe ?? '') === $opsi)>{{ $opsi }}</option>
+            @endforeach
+        </select>
+    </p>
+
+    <p class="field">
+        <label for="status_tayang">Status tayang</label>
+        <select id="status_tayang" name="status_tayang">
+            <option value="">-</option>
+            @foreach (['Airing' => 'Airing', 'Finished' => 'Finished', 'Upcoming' => 'Upcoming'] as $val => $label)
+                <option value="{{ $val }}" @selected(old('status_tayang', $anime->status_tayang ?? '') === $val)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </p>
+
+    <p class="field">
+        <label for="musim">Musim</label>
+        <select id="musim" name="musim">
+            <option value="">-</option>
+            @foreach (['winter' => 'Winter', 'spring' => 'Spring', 'summer' => 'Summer', 'fall' => 'Fall'] as $val => $label)
+                <option value="{{ $val }}" @selected(old('musim', $anime->musim ?? '') === $val)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </p>
+
+    <p class="field">
+        <label for="studio">Studio</label>
+        <input id="studio" type="text" name="studio" maxlength="120"
+               value="{{ old('studio', $anime->studio ?? '') }}">
+    </p>
+
+    <p class="field">
         <label for="genre">Genre (pisahkan dengan koma)</label>
         <input id="genre" type="text" name="genre" maxlength="200" placeholder="contoh: Adventure, Drama, Fantasy"
                value="{{ old('genre', $anime->genre ?? '') }}">

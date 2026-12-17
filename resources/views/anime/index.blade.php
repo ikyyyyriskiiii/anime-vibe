@@ -1,105 +1,145 @@
 @extends('layouts.app')
 
-@section('title', 'Catalog - AniVibe')
+@section('title', ($q !== '' ? 'Search: ' . $q : 'Most Popular') . ' — AniVibe')
 
 @section('content')
-    <div class="page-head">
-        <div>
-            <span class="eyebrow-badge">Catalog</span>
-            <h1>Catalog</h1>
-            <p class="muted">Cari anime langsung dari Jikan (cadangan AniList). Hasil disimpan otomatis ke katalog dan di-cache.</p>
-        </div>
-    </div>
+    <div class="container page-catalog">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ $q !== '' ? 'Search results' : 'Most Popular' }}</span>
+        </nav>
 
-    @if (!empty($apiError))
-        <div class="alert alert-error">{{ $apiError }}</div>
-    @endif
+        <header class="page-head">
+            <h1 class="page-title">{{ $q !== '' ? 'Search results' : 'Most Popular' }}</h1>
+            <p class="page-subtitle">
+                @if ($q !== '')
+                    Results for &ldquo;{{ $q }}&rdquo;
+                @else
+                    Most popular anime of all time
+                @endif
+            </p>
+        </header>
 
-    <form class="catalog-toolbar" id="search-form" role="search" method="GET" action="{{ route('anime.index') }}">
-        <label for="search-input">Cari anime</label>
-        <div class="search-row">
-            <input id="search-input" name="q" type="search" value="{{ $q }}" placeholder="Contoh: Frieren, One Piece..." autocomplete="off" spellcheck="false">
-            <button type="submit" class="btn btn-primary">Cari</button>
+        @if ($apiError)
+            <div class="alert alert-error" role="alert">{{ $apiError }}</div>
+        @endif
+
+        <form class="catalog-toolbar" method="GET" action="{{ route('anime.index') }}">
+            <div class="filter-pills">
+                <a class="filter-pill {{ ($genre === '' && $tipe === '' && $statusTayang === '' && $musim === '' && $tahun === '') ? 'is-active' : '' }}" href="{{ route('anime.index', array_filter(['q' => $q, 'sort' => $sort])) }}">All</a>
+
+                <label class="pill-select {{ $genre !== '' ? 'is-active' : '' }}">
+                    <select name="genre" aria-label="Filter genre" onchange="this.form.submit()">
+                        <option value="">Genre</option>
+                        @foreach ($genres as $g)
+                            <option value="{{ $g }}" @selected($genre === $g)>{{ $g }}</option>
+                        @endforeach
+                    </select>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+
+                <label class="pill-select {{ $tipe !== '' ? 'is-active' : '' }}">
+                    <select name="tipe" aria-label="Filter tipe" onchange="this.form.submit()">
+                        <option value="">Type</option>
+                        @foreach ($optsTipe as $t)
+                            <option value="{{ $t }}" @selected($tipe === $t)>{{ $t }}</option>
+                        @endforeach
+                    </select>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+
+                <label class="pill-select {{ $statusTayang !== '' ? 'is-active' : '' }}">
+                    <select name="status_tayang" aria-label="Filter status" onchange="this.form.submit()">
+                        <option value="">Status</option>
+                        @foreach (['Airing' => 'Airing', 'Finished' => 'Finished', 'Upcoming' => 'Upcoming'] as $val => $label)
+                            <option value="{{ $val }}" @selected($statusTayang === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+
+                <label class="pill-select {{ $musim !== '' ? 'is-active' : '' }}">
+                    <select name="musim" aria-label="Filter season" onchange="this.form.submit()">
+                        <option value="">Season</option>
+                        @foreach ($optsMusim as $val => $label)
+                            <option value="{{ $val }}" @selected($musim === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+
+                <label class="pill-select {{ $tahun !== '' ? 'is-active' : '' }}">
+                    <select name="tahun" aria-label="Filter tahun" onchange="this.form.submit()">
+                        <option value="">Year</option>
+                        @foreach ($optsTahun as $th)
+                            <option value="{{ $th }}" @selected((string) $tahun === (string) $th)>{{ $th }}</option>
+                        @endforeach
+                    </select>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+            </div>
+
+            <div class="filter-tools">
+                <label class="sort-select">
+                    <select name="sort" aria-label="Urutkan" onchange="this.form.submit()">
+                        <option value="skor" @selected($sort === 'skor')>Sort: Popularity</option>
+                        <option value="judul" @selected($sort === 'judul')>Sort: Title</option>
+                        <option value="tahun" @selected($sort === 'tahun')>Sort: Year</option>
+                        <option value="baru" @selected($sort === 'baru')>Sort: Newest</option>
+                    </select>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+                <div class="toolbar-search">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" name="q" value="{{ $q }}" placeholder="Search anime..." aria-label="Cari anime di katalog">
+                </div>
+            </div>
+        </form>
+
+        <div class="result-row">
+            <p>
+                Showing {{ $anime->firstItem() ?? 0 }}&ndash;{{ $anime->lastItem() ?? 0 }} of {{ number_format($anime->total()) }} anime
+            </p>
+            <span class="result-source">Updated from Jikan</span>
         </div>
-        <div class="filter-row">
-            <select name="genre" aria-label="Filter genre">
-                <option value="">Semua genre</option>
-                @foreach ($genres as $g)
-                    <option value="{{ $g }}" @selected($genre === $g)>{{ $g }}</option>
+
+        @if ($anime->isEmpty())
+            <div class="empty-panel">
+                <h2>Tidak ada anime ditemukan</h2>
+                <p>Coba kata kunci lain atau reset filter.</p>
+                <a class="btn btn-primary" href="{{ route('anime.index') }}">Lihat semua anime</a>
+            </div>
+        @else
+            <div class="catalog-grid">
+                @foreach ($anime as $item)
+                    <div class="catalog-card" data-anime-id="{{ $item->id }}">
+                        @include('anime._card', ['item' => $item])
+                        @auth
+                            <button type="button"
+                                class="catalog-add {{ in_array($item->id, $daftarIds, true) ? 'is-in-list' : '' }}"
+                                data-add-anime
+                                data-id="{{ $item->id }}"
+                                data-judul="{{ $item->judul }}"
+                                data-tipe="{{ $item->tipe }}"
+                                data-tahun="{{ $item->tahun }}"
+                                data-episode-total="{{ $item->episode }}"
+                                data-poster="{{ $item->poster_url }}"
+                                aria-label="Add {{ $item->judul }} to My List">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            </button>
+                        @endauth
+                    </div>
                 @endforeach
-            </select>
-            <select id="sort-by" name="sort" aria-label="Urutkan">
-                <option value="baru" @selected($sort === 'baru')>Terbaru</option>
-                <option value="judul" @selected($sort === 'judul')>Judul A-Z</option>
-                <option value="skor" @selected($sort === 'skor')>Skor tertinggi</option>
-                <option value="tahun" @selected($sort === 'tahun')>Tahun terbaru</option>
-            </select>
-            <button type="submit" class="btn">Terapkan</button>
-        </div>
-    </form>
+            </div>
 
-    <div class="results-head">
-        <h2 id="results-title">
-            @if ($q !== '')
-                Hasil untuk "{{ $q }}"
-            @else
-                Catalog anime
-            @endif
-        </h2>
-        <span class="muted small">{{ number_format($anime->total(), 0, ',', '.') }} judul</span>
-    </div>
-
-    <div class="results-status" id="results-status" role="status" aria-live="polite" @if ($anime->isNotEmpty()) hidden @endif>
-        Belum ada anime yang cocok di catalog.
-    </div>
-
-    <div class="results-grid" id="results-grid">
-        @foreach ($anime as $item)
-            <article class="catalog-card">
-                <a class="card" href="{{ route('anime.show', $item) }}">
-                    <span class="card-thumb">
-                        @if ($item->poster_url)
-                            <img class="card-poster" src="{{ $item->poster_url }}" alt="Poster {{ $item->judul }}" loading="lazy" referrerpolicy="no-referrer"
-                                 onerror="this.onerror=null;this.outerHTML='<div class=&quot;card-poster is-empty&quot;>Tanpa poster</div>'">
-                        @else
-                            <span class="card-poster is-empty">Tanpa poster</span>
-                        @endif
-                        @if ($item->skor !== null)
-                            <span class="score-badge"><span class="score-star">&#9733;</span> {{ rtrim(rtrim(number_format((float) $item->skor, 2, '.', ''), '0'), '.') }}</span>
-                        @endif
-                    </span>
-                    <span class="card-title">{{ $item->judul }}</span>
-                    <span class="card-meta">
-                        <span>{{ $item->tahun ?: 'Tahun -' }}</span>
-                    </span>
-                </a>
-                @auth
-                    <button type="button" class="catalog-add {{ in_array($item->id, $daftarIds) ? 'is-in-list' : '' }}"
-                            data-add-anime
-                            data-id="{{ $item->id }}"
-                            data-judul="{{ $item->judul }}"
-                            aria-label="Add {{ $item->judul }} to My List"
-                            title="{{ in_array($item->id, $daftarIds) ? 'Edit di My List' : 'Add to My List' }}">+</button>
-                @endauth
-            </article>
-        @endforeach
-    </div>
-
-    @if ($anime->hasPages())
-        <div class="pagination-wrap">
             {{ $anime->links() }}
-        </div>
-    @endif
-
-    @auth
-        @include('anime._modal-tambah')
-    @endauth
+        @endif
+    </div>
 @endsection
 
 @push('scripts')
-    <script>
-        window.ANIME_BASE = @json(url('/anime'));
-        window.CSRF_TOKEN = @json(csrf_token());
-    </script>
-    <script src="{{ asset('js/add-to-list.js') }}" defer></script>
+    @auth
+        <script src="{{ asset('js/add-to-list.js') }}" defer></script>
+    @endauth
 @endpush

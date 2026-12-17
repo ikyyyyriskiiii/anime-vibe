@@ -1,149 +1,264 @@
 @extends('layouts.app')
 
-@section('title', 'AniVibe')
+@section('title', 'AniVibe — Track, Discover & Organize Anime')
 
-@section('main-class', 'page page-home')
+@push('head')
+    <style>
+        .hero-slide { --hero-bg: none; }
+    </style>
+@endpush
 
 @section('content')
-    @if ($hero)
-        <section class="hero-featured" @if ($hero->poster_url) style="--hero-img: url('{{ $hero->poster_url }}')" @endif>
-            <div class="hero-featured-body">
-                <span class="eyebrow-badge">Sedang tayang</span>
-                <h1 class="display-hero">{{ $hero->judul }}</h1>
-                <div class="hero-meta">
-                    @if ($hero->skor !== null)
-                        <span class="hero-score"><span class="score-star">&#9733;</span> {{ rtrim(rtrim(number_format((float) $hero->skor, 2, '.', ''), '0'), '.') }}</span>
-                    @endif
-                    @if ($hero->tahun)
-                        <span>{{ $hero->tahun }}</span>
-                    @endif
-                    @if ($hero->episode)
-                        <span>{{ $hero->episode }} eps</span>
-                    @endif
-                    @if ($hero->genre_list)
-                        <span class="hero-genres">{{ implode(' / ', array_slice($hero->genre_list, 0, 3)) }}</span>
-                    @endif
+    {{-- HERO --}}
+    @if ($heroSlides->isNotEmpty())
+        <section class="hero" data-hero>
+            @foreach ($heroSlides as $i => $slide)
+                <div class="hero-slide {{ $i === 0 ? 'is-active' : '' }}" data-slide @if ($slide->poster_url) style="--hero-bg: url('{{ $slide->poster_url }}')" @endif>
+                    <div class="hero-backdrop" aria-hidden="true"></div>
+                    <div class="hero-grad-left" aria-hidden="true"></div>
+                    <div class="hero-grad-bottom" aria-hidden="true"></div>
+                    <div class="hero-content">
+                        <div class="hero-eyebrow">
+                            <span class="badge-soft">IN SEASON</span>
+                            @if ($slide->skor !== null)
+                                <span class="hero-score">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+                                    <strong>{{ number_format((float) $slide->skor, 2) }}</strong>
+                                    <span>/ 10</span>
+                                </span>
+                            @endif
+                        </div>
+                        <h1 class="hero-title">{{ $slide->judul }}</h1>
+                        @if ($slide->judul_alternatif)
+                            <p class="hero-alt">{{ $slide->judul_alternatif }}</p>
+                        @endif
+                        <div class="hero-meta">
+                            @php
+                                $metaHero = array_values(array_filter([
+                                    $slide->studio,
+                                    $slide->tahun,
+                                    $slide->episode ? $slide->episode . ' episodes' : null,
+                                    $slide->tipe,
+                                ]));
+                            @endphp
+                            @foreach ($metaHero as $idx => $m)
+                                @if ($idx > 0)<span class="dot-sep">·</span>@endif
+                                <span>{{ $m }}</span>
+                            @endforeach
+                        </div>
+                        @if ($slide->genre_list)
+                            <div class="genre-row">
+                                @foreach (array_slice($slide->genre_list, 0, 4) as $g)
+                                    <span class="chip">{{ $g }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+                        @if ($slide->sinopsis)
+                            <p class="hero-synopsis">{{ \Illuminate\Support\Str::limit($slide->sinopsis, 240) }}</p>
+                        @endif
+                        <div class="hero-actions">
+                            @auth
+                                <button type="button" class="btn btn-primary" data-add-anime
+                                    data-id="{{ $slide->id }}" data-judul="{{ $slide->judul }}"
+                                    data-tipe="{{ $slide->tipe }}" data-tahun="{{ $slide->tahun }}"
+                                    data-episode-total="{{ $slide->episode }}" data-poster="{{ $slide->poster_url }}">Add to My List</button>
+                            @else
+                                <a class="btn btn-primary" href="{{ route('login') }}">Add to My List</a>
+                            @endauth
+                            <a class="btn btn-secondary" href="{{ route('anime.show', $slide) }}">View Detail</a>
+                        </div>
+                    </div>
                 </div>
-                @if ($hero->sinopsis)
-                    <p class="hero-lead">{{ \Illuminate\Support\Str::limit($hero->sinopsis, 220) }}</p>
-                @endif
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="{{ route('anime.show', $hero) }}">Lihat detail</a>
-                    @auth
-                        <a class="btn" href="{{ route('my-list') }}">My List</a>
-                    @else
-                        <a class="btn" href="{{ route('login') }}">Sign in</a>
-                    @endauth
+            @endforeach
+            @if ($heroSlides->count() > 1)
+                <div class="hero-indicator" aria-hidden="true">
+                    @foreach ($heroSlides as $i => $s)
+                        <span class="hero-bar {{ $i === 0 ? 'is-active' : '' }}" data-bar></span>
+                    @endforeach
                 </div>
-            </div>
+            @endif
         </section>
     @else
-        <section class="hero">
-            <span class="eyebrow-badge">Katalog anime</span>
-            <h1 class="display-hero">Temukan anime<br>berikutnya.</h1>
-            <p class="hero-lead">Catalog mengambil data anime secara otomatis dari Jikan (cadangan AniList) lalu menyimpannya ke cache. Masuk untuk menyimpan daftarmu sendiri.</p>
-            <div class="hero-actions">
-                <a class="btn btn-primary" href="{{ route('anime.index') }}">Buka catalog</a>
-                @auth
-                    <a class="btn" href="{{ route('my-list') }}">My List</a>
-                @else
-                    <a class="btn" href="{{ route('login') }}">Sign in</a>
-                @endauth
+        <section class="hero hero-kosong">
+            <div class="hero-content">
+                <div class="hero-eyebrow"><span class="badge-soft">IN SEASON</span></div>
+                <h1 class="hero-title">AniVibe</h1>
+                <p class="hero-synopsis">Belum ada data anime musim berjalan. Coba buka Catalog atau muat ulang nanti.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="{{ route('anime.index') }}">Browse Catalog</a>
+                </div>
             </div>
         </section>
     @endif
 
+    {{-- IN SEASON --}}
     @if ($inSeason->isNotEmpty())
-        <section class="home-section">
-            <div class="section-head">
-                <div>
-                    <span class="eyebrow-badge">In Season</span>
-                    <h2 class="display-h2">Sedang tayang</h2>
-                </div>
-                <a href="{{ route('anime.index') }}" class="link-accent">View all &rarr;</a>
-            </div>
-            <div class="results-grid">
-                @foreach ($inSeason as $item)
-                    <a class="card" href="{{ route('anime.show', $item) }}">
-                        <span class="card-thumb">
-                            @if ($item->poster_url)
-                                <img class="card-poster" src="{{ $item->poster_url }}" alt="Poster {{ $item->judul }}" loading="lazy" referrerpolicy="no-referrer"
-                                     onerror="this.onerror=null;this.outerHTML='<div class=&quot;card-poster is-empty&quot;>Tanpa poster</div>'">
-                            @else
-                                <span class="card-poster is-empty">Tanpa poster</span>
-                            @endif
-                            @if ($item->skor !== null)
-                                <span class="score-badge"><span class="score-star">&#9733;</span> {{ rtrim(rtrim(number_format((float) $item->skor, 2, '.', ''), '0'), '.') }}</span>
-                            @endif
-                        </span>
-                        <h3 class="card-title">{{ $item->judul }}</h3>
-                        <div class="card-meta">
-                            <span>{{ $item->tahun ?: 'Tahun -' }}</span>
-                        </div>
+        <section class="section">
+            <div class="container">
+                <div class="section-head">
+                    <h2 class="section-title">In Season</h2>
+                    <a class="link-arrow" href="{{ route('anime.index', ['status_tayang' => 'Airing']) }}">
+                        View all
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                     </a>
+                </div>
+                <div class="cards-grid cards-grid-6">
+                    @foreach ($inSeason as $item)
+                        @include('anime._card', ['item' => $item])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- TOP ANIME --}}
+    @if ($topWeekly->isNotEmpty())
+        <section class="section section-top">
+            <div class="container">
+                <div class="section-head section-head-tabs">
+                    <h2 class="section-title">Top Anime</h2>
+                    <div class="tabs" role="tablist" data-top-tabs>
+                        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-top-tab="weekly">Weekly</button>
+                        <button type="button" class="tab" role="tab" aria-selected="false" data-top-tab="monthly">Monthly</button>
+                    </div>
+                </div>
+
+                @foreach (['weekly' => $topWeekly, 'monthly' => $topMonthly] as $kunci => $daftar)
+                    <div class="top-panel {{ $kunci === 'weekly' ? 'is-active' : '' }}" data-top-panel="{{ $kunci }}">
+                        <div class="top-columns">
+                            @foreach ($daftar->values()->chunk(4) as $kolom)
+                                <div class="top-column">
+                                    @foreach ($kolom as $idx => $item)
+                                        @php
+                                            $rank = ($kunci === 'monthly' ? 0 : 0) + $loop->parent->index * 4 + $idx + 1;
+                                            $metaTop = array_filter([
+                                                $item->tipe,
+                                                $item->tahun,
+                                                $item->episode ? $item->episode . ' eps' : null,
+                                            ]);
+                                        @endphp
+                                        <a class="top-row" href="{{ route('anime.show', $item) }}">
+                                            <span class="top-rank">{{ str_pad((string) $rank, 2, '0', STR_PAD_LEFT) }}</span>
+                                            <span class="top-poster">
+                                                @if ($item->poster_url)
+                                                    <img src="{{ $item->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                                @else
+                                                    <span class="thumb-empty"></span>
+                                                @endif
+                                            </span>
+                                            <span class="top-info">
+                                                <span class="top-title">{{ $item->judul }}</span>
+                                                <span class="top-meta">{{ $metaTop !== [] ? implode(' · ', $metaTop) : '-' }}</span>
+                                            </span>
+                                            @if ($item->skor !== null)
+                                                <span class="top-score">
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+                                                    {{ number_format((float) $item->skor, 2) }}
+                                                </span>
+                                            @endif
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
                 @endforeach
             </div>
         </section>
     @endif
 
+    {{-- PERSONAL (khusus user login) --}}
     @auth
-        <section class="stat-grid" aria-label="Ringkasan My List">
-            <div class="stat-card"><span class="stat-label">Total</span><strong class="stat-value">{{ $stats['total'] }}</strong></div>
-            <div class="stat-card"><span class="stat-label">Sedang ditonton</span><strong class="stat-value">{{ $stats['sedang'] }}</strong></div>
-            <div class="stat-card"><span class="stat-label">Selesai</span><strong class="stat-value">{{ $stats['selesai'] }}</strong></div>
-            <div class="stat-card"><span class="stat-label">Favorit</span><strong class="stat-value">{{ $stats['favorit'] }}</strong></div>
-            <div class="stat-card"><span class="stat-label">Episode ditonton</span><strong class="stat-value">{{ $stats['episode'] }}</strong></div>
-            <div class="stat-card"><span class="stat-label">Skor rata-rata</span><strong class="stat-value">{{ $stats['skor'] !== null ? number_format($stats['skor'], 2) : '-' }}</strong></div>
-        </section>
+        <section class="section section-personal">
+            <div class="container">
+                <div class="section-head">
+                    <h2 class="section-title">My List</h2>
+                    <a class="link-arrow" href="{{ route('my-list') }}">
+                        My List
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                    </a>
+                </div>
 
-        <div class="home-columns">
-            <section class="panel">
-                <h2>Lanjut menonton</h2>
-                @if ($lanjut->isEmpty())
-                    <p class="muted">Belum ada anime berstatus "Sedang ditonton".</p>
-                @else
-                    <ul class="list">
-                        @foreach ($lanjut as $item)
-                            @if ($item->anime)
-                                <li class="list-row">
-                                    <a href="{{ route('anime.show', $item->anime) }}">{{ $item->anime->judul }}</a>
-                                    <span class="meta">{{ $item->episode_ditonton ?? 0 }} / {{ $item->anime->episode ?? '?' }} episode</span>
-                                </li>
-                            @endif
-                        @endforeach
-                    </ul>
-                @endif
-            </section>
+                <div class="stat-strip">
+                    <div class="stat-cell"><strong>{{ $stats['total'] }}</strong><span>TOTAL</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['sedang'] }}</strong><span>WATCHING</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['selesai'] }}</strong><span>COMPLETED</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['favorit'] }}</strong><span>FAVORITES</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['episode'] }}</strong><span>EPISODES</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['skor'] !== null ? number_format((float) $stats['skor'], 2) : '-' }}</strong><span>MEAN SCORE</span></div>
+                </div>
 
-            <section class="panel">
-                <h2>Favorit</h2>
-                @if ($favoritList->isEmpty())
-                    <p class="muted">Belum ada anime favorit. Tandai lewat My List.</p>
-                @else
-                    <ul class="list">
-                        @foreach ($favoritList as $item)
-                            @if ($item->anime)
-                                <li class="list-row">
-                                    <a href="{{ route('anime.show', $item->anime) }}">{{ $item->anime->judul }}</a>
-                                    <span class="meta">{{ $item->skor !== null ? 'Skor ' . number_format((float) $item->skor, 2) : '-' }}</span>
-                                </li>
-                            @endif
-                        @endforeach
-                    </ul>
-                @endif
-            </section>
-        </div>
-    @else
-        <section class="cta-band panel">
-            <div>
-                <span class="eyebrow-badge">Gratis</span>
-                <h2 class="display-h2">Simpan daftarmu sendiri.</h2>
-                <p class="muted">Sign up untuk mencatat progres episode, memberi skor, dan menandai favorit.</p>
-            </div>
-            <div class="cta-actions">
-                <a class="btn btn-primary" href="{{ route('register') }}">Sign up</a>
-                <a class="btn" href="{{ route('login') }}">Sign in</a>
+                <div class="personal-grid">
+                    <div class="panel">
+                        <h3 class="panel-title">Lanjut menonton</h3>
+                        @if ($lanjut->isNotEmpty())
+                            <div class="mini-list">
+                                @foreach ($lanjut as $entri)
+                                    <a class="mini-row" href="{{ route('anime.show', $entri->anime) }}">
+                                        <span class="mini-poster">
+                                            @if ($entri->anime->poster_url)
+                                                <img src="{{ $entri->anime->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                            @endif
+                                        </span>
+                                        <span class="mini-info">
+                                            <span class="mini-title">{{ $entri->anime->judul }}</span>
+                                            <span class="mini-meta">{{ $entri->episode_ditonton ?? 0 }} / {{ $entri->anime->episode ?? '?' }} eps</span>
+                                        </span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="panel-empty">Belum ada yang sedang ditonton.</p>
+                        @endif
+                    </div>
+                    <div class="panel">
+                        <h3 class="panel-title">Favorit</h3>
+                        @if ($favoritList->isNotEmpty())
+                            <div class="mini-list">
+                                @foreach ($favoritList as $entri)
+                                    <a class="mini-row" href="{{ route('anime.show', $entri->anime) }}">
+                                        <span class="mini-poster">
+                                            @if ($entri->anime->poster_url)
+                                                <img src="{{ $entri->anime->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                            @endif
+                                        </span>
+                                        <span class="mini-info">
+                                            <span class="mini-title">{{ $entri->anime->judul }}</span>
+                                            <span class="mini-meta">{{ $entri->anime->tahun ?? '-' }}</span>
+                                        </span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="panel-empty">Belum ada favorit.</p>
+                        @endif
+                    </div>
+                </div>
             </div>
         </section>
     @endauth
+
+    {{-- CTA (tamu) --}}
+    @guest
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-card">
+                    <p class="cta-eyebrow">COMPLETELY FREE</p>
+                    <h2 class="cta-title">Track your progress,<br>organize your anime list</h2>
+                    <p class="cta-text">Keep track of everything you watch, your scores, and much more.</p>
+                    <div class="cta-actions">
+                        <a class="btn btn-primary" href="{{ route('register') }}">Create free account</a>
+                        <a class="btn btn-secondary" href="{{ route('login') }}">Sign in</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endguest
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/home.js') }}" defer></script>
+    @auth
+        <script src="{{ asset('js/add-to-list.js') }}" defer></script>
+    @endauth
+@endpush

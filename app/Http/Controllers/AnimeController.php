@@ -21,8 +21,11 @@ class AnimeController extends Controller
         $inSeason = $this->katalogMusimBerjalan($api);
 
         $data = [
-            'inSeason' => $inSeason,
+            'inSeason' => $inSeason->take(6)->values(),
+            'heroSlides' => $inSeason->take(3)->values(),
             'hero' => $inSeason->first(),
+            'topWeekly' => Anime::whereNotNull('skor')->orderByDesc('skor')->orderByDesc('id')->take(8)->get(),
+            'topMonthly' => Anime::orderByDesc('tahun')->orderByDesc('skor')->orderByDesc('id')->take(8)->get(),
         ];
 
         if (auth()->check()) {
@@ -81,12 +84,32 @@ class AnimeController extends Controller
             });
         }
 
-        $sort = (string) $request->query('sort', 'baru');
+        $tipe = (string) $request->query('tipe', '');
+        if ($tipe !== '') {
+            $query->where('tipe', $tipe);
+        }
+
+        $statusTayang = (string) $request->query('status_tayang', '');
+        if ($statusTayang !== '') {
+            $query->where('status_tayang', $statusTayang);
+        }
+
+        $musim = (string) $request->query('musim', '');
+        if ($musim !== '') {
+            $query->where('musim', $musim);
+        }
+
+        $tahun = (string) $request->query('tahun', '');
+        if ($tahun !== '' && ctype_digit($tahun)) {
+            $query->where('tahun', (int) $tahun);
+        }
+
+        $sort = (string) $request->query('sort', 'skor');
         match ($sort) {
             'judul' => $query->orderBy('judul'),
-            'skor' => $query->orderByDesc('skor')->orderByDesc('id'),
             'tahun' => $query->orderByDesc('tahun')->orderByDesc('id'),
-            default => $query->orderByDesc('created_at')->orderByDesc('id'),
+            'baru' => $query->orderByDesc('created_at')->orderByDesc('id'),
+            default => $query->orderByDesc('skor')->orderByDesc('id'),
         };
 
         $anime = $query->paginate(24)->withQueryString();
@@ -101,14 +124,22 @@ class AnimeController extends Controller
                 ->all();
         });
 
+        $optsTipe = Anime::whereNotNull('tipe')->distinct()->orderBy('tipe')->pluck('tipe')->all();
+        $optsStatus = Anime::whereNotNull('status_tayang')->distinct()->orderBy('status_tayang')->pluck('status_tayang')->all();
+        $optsTahun = Anime::whereNotNull('tahun')->distinct()->orderByDesc('tahun')->limit(24)->pluck('tahun')->all();
+        $optsMusim = ['winter' => 'Winter', 'spring' => 'Spring', 'summer' => 'Summer', 'fall' => 'Fall'];
+
         $daftarIds = auth()->check()
             ? UserAnime::where('user_id', auth()->id())->pluck('anime_id')->all()
             : [];
 
-        return view('anime.index', compact('anime', 'genres', 'q', 'genre', 'sort', 'daftarIds', 'apiError'));
+        return view('anime.index', compact(
+            'anime', 'genres', 'q', 'genre', 'sort', 'daftarIds', 'apiError',
+            'tipe', 'statusTayang', 'musim', 'tahun', 'optsTipe', 'optsStatus', 'optsTahun', 'optsMusim'
+        ));
     }
 
-    public function show(Anime $anime): View
+    public function show(Anime $anime, AnimeApiService $api): View
     {
         $anime->load(['ulasan.user']);
 
@@ -116,7 +147,31 @@ class AnimeController extends Controller
             ? UserAnime::where('user_id', auth()->id())->where('anime_id', $anime->id)->first()
             : null;
 
-        return view('anime.show', compact('anime', 'myEntry'));
+        $rank = $anime->skor !== null
+            ? Anime::where('skor', '>', $anime->skor)->count() + 1
+            : null;
+
+        if (config('services.auto_catalog')) {
+            $detail = $api->detailTambahan($anime->mal_id, $anime->episode);
+        } else {
+            $episodes = [];
+            for ($i = 1; $i <= min((int) $anime->episode, 60); $i++) {
+                $episodes[] = ['nomor' => $i, 'judul' => 'Episode ' . $i, 'tanggal' => null];
+            }
+            $detail = ['characters' => [], 'episodes' => $episodes];
+        }
+
+        $genrePertama = $anime->genre_list[0] ?? null;
+        $related = Anime::where('id', '!=', $anime->id)
+            ->when($genrePertama, fn ($w) => $w->where('genre', 'like', "%{$genrePertama}%"))
+            ->orderByDesc('skor')
+            ->take(4)
+            ->get();
+        if ($related->isEmpty()) {
+            $related = Anime::where('id', '!=', $anime->id)->orderByDesc('skor')->take(4)->get();
+        }
+
+        return view('anime.show', compact('anime', 'myEntry', 'rank', 'detail', 'related'));
     }
 
     public function myList(Request $request): View
@@ -136,12 +191,26 @@ class AnimeController extends Controller
         ];
 
         $status = (string) $request->query('status', '');
-        $query = $entri()->with('anime')->orderByDesc('updated_at')->orderByDesc('id');
-        if (in_array($status, UserAnime::STATUSES, true)) {
-            $query->where('status', $status);
-        } else {
+        if (! in_array($status, UserAnime::STATUSES, true)) {
             $status = '';
         }
+
+        $q = trim((string) $request->query('q', ''));
+        $sort = (string) $request->query('sort', 'skor');
+
+        $query = $entri()->with('anime');
+        if ($status !== '') {
+            $query->where('status', $status);
+        }
+        if ($q !== '') {
+            $query->whereHas('anime', fn ($w) => $w->where('judul', 'like', "%{$q}%"));
+        }
+        match ($sort) {
+            'judul' => $query->whereHas('anime', fn ($w) => $w->orderBy('judul'))->orderBy('id'),
+            'progres' => $query->orderByDesc('episode_ditonton'),
+            'baru' => $query->orderByDesc('updated_at')->orderByDesc('id'),
+            default => $query->orderByDesc('skor')->orderByDesc('updated_at'),
+        };
 
         $daftar = $query->paginate(18)->withQueryString();
 
@@ -149,7 +218,10 @@ class AnimeController extends Controller
             'daftar' => $daftar,
             'stats' => $stats,
             'status' => $status,
+            'q' => $q,
+            'sort' => $sort,
             'statuses' => UserAnime::STATUSES,
+            'statusLabels' => UserAnime::STATUS_LABELS,
         ]);
     }
 
@@ -373,6 +445,10 @@ class AnimeController extends Controller
                 'judul' => $judul,
                 'judul_alternatif' => $item['judul_alternatif'] ?? $anime->judul_alternatif,
                 'tahun' => $item['tahun'] ?? $anime->tahun,
+                'tipe' => $item['tipe'] ?? $anime->tipe,
+                'status_tayang' => $item['status_tayang'] ?? $anime->status_tayang,
+                'musim' => $item['musim'] ?? $anime->musim,
+                'studio' => $item['studio'] ?? $anime->studio,
                 'genre' => $item['genre'] ?? $anime->genre,
                 'skor' => $item['skor'] ?? $anime->skor,
                 'episode' => $item['episode'] ?? $anime->episode,
@@ -397,6 +473,10 @@ class AnimeController extends Controller
             'judul' => ['required', 'string', 'max:200'],
             'judul_alternatif' => ['nullable', 'string', 'max:200'],
             'tahun' => ['nullable', 'integer', 'min:1917', 'max:2100'],
+            'tipe' => ['nullable', 'string', 'max:20'],
+            'status_tayang' => ['nullable', 'string', 'max:20'],
+            'musim' => ['nullable', 'string', 'max:10'],
+            'studio' => ['nullable', 'string', 'max:120'],
             'genre' => ['nullable', 'string', 'max:200'],
             'skor' => ['nullable', 'numeric', 'min:0', 'max:10'],
             'episode' => ['nullable', 'integer', 'min:1', 'max:10000'],

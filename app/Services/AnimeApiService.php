@@ -73,6 +73,79 @@ class AnimeApiService
     }
 
     /**
+     * Data pelengkap halaman detail (karakter + daftar episode), di-cache 6 jam.
+     * Jikan dulu; bila gagal, cadangan AniList; bila jikan AniList juga gagal,
+     * episode dibangkitkan dari total episode di database.
+     *
+     * @return array{characters: array<int, array{nama: string, peran: string}>, episodes: array<int, array{nomor: int, judul: string, tanggal: string|null}>}
+     */
+    public function detailTambahan(?int $malId, ?int $totalEpisode): array
+    {
+        $key = 'api.detail.' . ($malId ?? 0) . '.' . ($totalEpisode ?? 0);
+
+        $tersimpan = Cache::get($key);
+        if (is_array($tersimpan)) {
+            return $tersimpan;
+        }
+
+        $characters = [];
+        $episodes = [];
+
+            if ($malId) {
+                $karakter = $this->jikan->halamanCepat("anime/{$malId}/characters");
+                if (is_array($karakter)) {
+                    foreach (array_slice($karakter, 0, 6) as $k) {
+                        $nama = trim((string) ($k['character']['name'] ?? ''));
+                        if ($nama === '') {
+                            continue;
+                        }
+                        $characters[] = [
+                            'nama' => $nama,
+                            'peran' => ($k['role'] ?? '') === 'Main' ? 'Main' : 'Supporting',
+                        ];
+                    }
+
+                    $daftarEp = $this->jikan->halamanCepat("anime/{$malId}/episodes", ['page' => 1]);
+                    if (is_array($daftarEp)) {
+                        foreach ($daftarEp as $ep) {
+                            $nomor = (int) ($ep['mal_id'] ?? 0);
+                            if ($nomor <= 0) {
+                                continue;
+                            }
+                            $tanggal = $ep['aired'] ?? null;
+                            $episodes[] = [
+                                'nomor' => $nomor,
+                                'judul' => trim((string) ($ep['title'] ?? '')) ?: 'Episode ' . $nomor,
+                                'tanggal' => $tanggal ? date('M j, Y', strtotime((string) $tanggal)) : null,
+                            ];
+                        }
+                    }
+                }
+            }
+
+            if ($characters === [] && $episodes === [] && $malId) {
+                $al = $this->anilist->detail($malId);
+                if ($al !== null) {
+                    $characters = $al['characters'];
+                    $episodes = $al['episodes'];
+                }
+            }
+
+            if ($episodes === [] && $totalEpisode) {
+                for ($i = 1; $i <= min($totalEpisode, 60); $i++) {
+                    $episodes[] = ['nomor' => $i, 'judul' => 'Episode ' . $i, 'tanggal' => null];
+                }
+            }
+
+        $hasil = ['characters' => $characters, 'episodes' => $episodes];
+        $gagalLengkap = $characters === [] && $episodes === [];
+
+        Cache::put($key, $hasil, $gagalLengkap ? now()->addMinutes(10) : now()->addHours(6));
+
+        return $hasil;
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $media
      * @return array<int, array<string, mixed>>
      */

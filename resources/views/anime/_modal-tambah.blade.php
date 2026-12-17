@@ -1,46 +1,81 @@
-@auth
-    <div class="modal-backdrop" id="add-modal" hidden>
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-            <div class="modal-head">
-                <div>
-                    <span class="eyebrow-badge">Add to List</span>
-                    <h2 class="display-h3" id="add-modal-title" data-modal-title>Add to My List</h2>
+@php
+    $opsiStatus = [
+        'Sedang ditonton' => 'Watching',
+        'Selesai' => 'Completed',
+        'Belum ditonton' => 'Planning',
+        'Ditunda' => 'On Hold',
+        'Dibatalkan' => 'Dropped',
+    ];
+@endphp
+
+<div class="modal-overlay" id="add-modal" data-base="{{ url('/anime') }}" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+        <div class="modal-head">
+            <h2 class="modal-title" id="add-modal-title" data-modal-title>Add to My List</h2>
+            <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <form method="POST" action="#" id="add-modal-form">
+            @csrf
+
+            <div class="modal-preview">
+                <span class="modal-poster" data-modal-poster-wrap hidden>
+                    <img src="" alt="" data-modal-poster>
+                </span>
+                <div class="modal-preview-info">
+                    <p class="modal-anime-title" data-modal-judul>&mdash;</p>
+                    <p class="modal-anime-meta" data-modal-meta></p>
                 </div>
-                <button type="button" class="modal-close" data-modal-close aria-label="Tutup">&times;</button>
             </div>
 
-            <form id="add-modal-form" method="POST" action="#">
-                @csrf
-                <p class="field">
-                    <label for="add-status">Status</label>
-                    <select id="add-status" name="status">
-                        @foreach (['Belum ditonton', 'Sedang ditonton', 'Selesai', 'Ditunda', 'Dibatalkan'] as $option)
-                            <option value="{{ $option }}">{{ $option }}</option>
-                        @endforeach
-                    </select>
-                </p>
-                <div class="form-grid">
-                    <p class="field">
-                        <label for="add-episode">Episode ditonton</label>
-                        <input id="add-episode" type="number" name="episode_ditonton" min="0" max="10000" placeholder="0">
-                    </p>
-                    <p class="field">
-                        <label for="add-skor">Skor (0 - 10)</label>
-                        <input id="add-skor" type="number" name="skor" min="0" max="10" step="0.01" placeholder="-">
-                    </p>
+            <div class="modal-divider" aria-hidden="true"></div>
+
+            <div class="modal-field">
+                <span class="modal-label">STATUS</span>
+                <div class="opt-pills" data-status-group>
+                    @foreach ($opsiStatus as $val => $label)
+                        <label class="opt-pill">
+                            <input type="radio" name="status" value="{{ $val }}">
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
                 </div>
-                <p class="field field-check">
-                    <label><input type="checkbox" id="add-favorit" name="favorit" value="1"> Tandai favorit</label>
-                </p>
-                <p class="field">
-                    <label for="add-catatan">Catatan pribadi</label>
-                    <textarea id="add-catatan" name="catatan" rows="3" placeholder="Kesan, rekomendasi, atau hal yang ingin diingat..."></textarea>
-                </p>
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Save to List</button>
-                    <button type="button" class="btn" data-modal-close>Cancel</button>
+            </div>
+
+            <div class="modal-field">
+                <span class="modal-label">YOUR SCORE</span>
+                <div class="score-grid" data-score-group>
+                    @for ($i = 1; $i <= 10; $i++)
+                        <button type="button" class="score-btn" data-score="{{ $i }}" aria-label="Skor {{ $i }}">{{ $i }}</button>
+                    @endfor
+                    <input type="hidden" name="skor" value="" data-skor-input>
                 </div>
-            </form>
-        </div>
+            </div>
+
+            <div class="modal-field">
+                <span class="modal-label">EPISODES WATCHED</span>
+                <div class="episode-stepper">
+                    <button type="button" class="step-btn step-lg" data-modal-step="-1" aria-label="Kurangi episode">-</button>
+                    <button type="button" class="step-btn step-lg" data-modal-step="1" aria-label="Tambah episode">+</button>
+                    <input type="number" name="episode_ditonton" class="episode-input" min="0" value="" placeholder="0" data-episode-input aria-label="Episode ditonton">
+                    <span class="episode-total">/ <span data-modal-total>0</span> episodes</span>
+                </div>
+            </div>
+
+            <label class="modal-toggle-row">
+                <span>
+                    <span class="modal-label">FAVORITE</span>
+                    <span class="modal-toggle-sub">Mark as favorite</span>
+                </span>
+                <input type="checkbox" name="favorit" value="1" class="switch" data-favorit-toggle>
+            </label>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+                <button type="submit" class="btn btn-primary">Save to List</button>
+            </div>
+        </form>
     </div>
-@endauth
+</div>

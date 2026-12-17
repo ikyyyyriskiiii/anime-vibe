@@ -10,6 +10,24 @@ class UserAnime extends Model
 
     public const STATUSES = ['Belum ditonton', 'Sedang ditonton', 'Selesai', 'Ditunda', 'Dibatalkan'];
 
+    public const STATUS_LABELS = [
+        'Belum ditonton' => 'Planning',
+        'Sedang ditonton' => 'Watching',
+        'Selesai' => 'Completed',
+        'Ditunda' => 'On Hold',
+        'Dibatalkan' => 'Dropped',
+    ];
+
+    public static function labelUntuk(string $status): string
+    {
+        return self::STATUS_LABELS[$status] ?? $status;
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::labelUntuk((string) $this->status);
+    }
+
     protected $fillable = [
         'user_id',
         'anime_id',

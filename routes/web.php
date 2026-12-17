@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnimeController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\HalamanController;
 use App\Http\Controllers\UlasanController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,10 @@ Route::post('/daftar', [AuthController::class, 'register'])->name('register.stor
 Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+
+Route::get('/lupa-sandi', [HalamanController::class, 'lupaSandi'])->name('lupa-sandi');
+Route::get('/privasi', [HalamanController::class, 'privasi'])->name('privasi');
+Route::get('/ketentuan', [HalamanController::class, 'ketentuan'])->name('ketentuan');
 
 Route::get('/anime', [AnimeController::class, 'index'])->name('anime.index');
 

@@ -1,160 +1,247 @@
 @extends('layouts.app')
 
-@section('title', $anime->judul . ' - AniVibe')
+@php
+    /** @var \App\Models\Anime $anime */
+    $metaDetail = array_values(array_filter([
+        $anime->studio,
+        $anime->tahun,
+        $anime->episode ? $anime->episode . ' episodes' : null,
+    ]));
+    $episodes = $detail['episodes'] ?? [];
+    $characters = $detail['characters'] ?? [];
+    $trailerTersedia = (bool) $anime->trailer_youtube_id;
+    $episodeLink = $trailerTersedia
+        ? 'https://www.youtube.com/watch?v=' . $anime->trailer_youtube_id
+        : 'https://www.youtube.com/results?search_query=' . urlencode($anime->judul . ' episode');
+@endphp
+
+@section('title', $anime->judul . ' — AniVibe')
 
 @section('content')
-    <div class="page-head">
-        <div>
-            <a href="{{ route('anime.index') }}" class="back-link">&larr; Catalog</a>
-            <h1>{{ $anime->judul }}</h1>
-            @if ($anime->judul_alternatif)
-                <p class="muted">{{ $anime->judul_alternatif }}</p>
-            @endif
-        </div>
-        <div class="head-actions">
-            @auth
-                @if ($myEntry)
-                    <button type="button" class="btn btn-primary"
-                            data-add-anime
+    <section class="detail-banner" @if ($anime->poster_url) style="--hero-bg: url('{{ $anime->poster_url }}')" @endif>
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-grad-left" aria-hidden="true"></div>
+        <div class="hero-grad-bottom" aria-hidden="true"></div>
+        <div class="container detail-banner-inner">
+            <div class="detail-poster">
+                @if ($anime->poster_url)
+                    <img src="{{ $anime->poster_url }}" alt="Poster {{ $anime->judul }}" referrerpolicy="no-referrer">
+                @endif
+            </div>
+            <div class="detail-info">
+                <div class="detail-badges">
+                    @if ($rank)
+                        <span class="badge-rank">#{{ number_format($rank) }} RANKING</span>
+                    @endif
+                    @if ($anime->tipe)
+                        <span class="badge-format">{{ strtoupper($anime->tipe) }}</span>
+                    @endif
+                    @if ($anime->status_tayang)
+                        <span class="badge-status status-{{ strtolower($anime->status_tayang) }}">{{ strtoupper($anime->status_tayang) }}</span>
+                    @endif
+                </div>
+
+                <h1 class="detail-title">{{ $anime->judul }}</h1>
+                @if ($anime->judul_alternatif)
+                    <p class="detail-alt">{{ $anime->judul_alternatif }}</p>
+                @endif
+
+                <div class="detail-meta">
+                    @if ($anime->skor !== null)
+                        <span class="detail-rating">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+                            <strong>{{ number_format((float) $anime->skor, 2) }}</strong>
+                            <span>/ 10</span>
+                        </span>
+                    @endif
+                    @foreach ($metaDetail as $m)
+                        <span class="dot-sep">·</span>
+                        <span class="meta-strong">{{ $m }}</span>
+                    @endforeach
+                </div>
+
+                @if ($anime->genre_list)
+                    <div class="genre-row">
+                        @foreach ($anime->genre_list as $g)
+                            <a class="chip" href="{{ route('anime.index', ['genre' => $g]) }}">{{ $g }}</a>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="detail-actions">
+                    @auth
+                        <button type="button" class="btn btn-primary" data-add-anime
                             data-id="{{ $anime->id }}"
                             data-judul="{{ $anime->judul }}"
-                            data-status="{{ $myEntry->status }}"
-                            data-episode="{{ $myEntry->episode_ditonton }}"
-                            data-skor="{{ $myEntry->skor }}"
-                            data-favorit="{{ $myEntry->favorit ? '1' : '' }}">Edit di My List</button>
-                @else
-                    <button type="button" class="btn btn-primary"
-                            data-add-anime
-                            data-id="{{ $anime->id }}"
-                            data-judul="{{ $anime->judul }}">Add to My List</button>
-                @endif
-            @else
-                <a class="btn btn-primary" href="{{ route('login') }}">Sign in untuk Add to My List</a>
-            @endauth
-
-            @can('kelola-anime', $anime)
-                <a class="btn" href="{{ route('anime.edit', $anime) }}">Edit</a>
-                <form class="inline" action="{{ route('anime.destroy', $anime) }}" method="POST" onsubmit="return confirm('Hapus anime ini?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger">Hapus</button>
-                </form>
-            @endcan
-        </div>
-    </div>
-
-    <article class="detail-card">
-        <div class="detail-poster">
-            @if ($anime->poster_url)
-                <img src="{{ $anime->poster_url }}" alt="Poster {{ $anime->judul }}" referrerpolicy="no-referrer"
-                     onerror="this.onerror=null;this.outerHTML='<div class=&quot;thumb-empty&quot;>Tanpa poster</div>'">
-            @else
-                <div class="thumb-empty">Tanpa poster</div>
-            @endif
-        </div>
-
-        <div class="detail-info">
-            <dl class="facts detail-facts">
-                <div><dt>Tahun</dt><dd>{{ $anime->tahun ?? '-' }}</dd></div>
-                <div><dt>Skor</dt><dd><span class="score-star">&#9733;</span> {{ $anime->skor !== null ? number_format((float) $anime->skor, 2) : '-' }}</dd></div>
-                <div><dt>Episode</dt><dd>{{ $anime->episode ? $anime->episode . ' episode' : 'Belum diketahui' }}</dd></div>
-                @if ($myEntry)
-                    <div><dt>Statusku</dt><dd><span class="badge badge-{{ $myEntry->status_badge }}">{{ $myEntry->status }}</span>@if ($myEntry->favorit) <span class="badge badge-fav">&#9733; Favorit</span>@endif</dd></div>
-                    <div class="fact-wide"><dt>Progres</dt><dd>{{ $myEntry->episode_ditonton ?? 0 }} / {{ $anime->episode ?? '?' }} episode @if ($myEntry->skor !== null) &middot; Skorku {{ number_format((float) $myEntry->skor, 2) }} @endif</dd></div>
-                @endif
-            </dl>
-
-            @if ($myEntry && $myEntry->catatan)
-                <div class="synopsis-wrap">
-                    <h3>Catatan pribadi</h3>
-                    <p class="synopsis">{{ $myEntry->catatan }}</p>
+                            data-tipe="{{ $anime->tipe }}"
+                            data-tahun="{{ $anime->tahun }}"
+                            data-episode-total="{{ $anime->episode }}"
+                            data-poster="{{ $anime->poster_url }}"
+                            @if ($myEntry)
+                                data-status="{{ $myEntry->status }}"
+                                data-episode="{{ $myEntry->episode_ditonton }}"
+                                data-skor="{{ $myEntry->skor }}"
+                                data-favorit="{{ $myEntry->favorit ? '1' : '' }}"
+                            @endif>
+                            {{ $myEntry ? 'Edit in My List' : 'Add to My List' }}
+                        </button>
+                    @else
+                        <a class="btn btn-primary" href="{{ route('login') }}">Add to My List</a>
+                    @endauth
+                    @if ($trailerTersedia)
+                        <a class="btn btn-secondary" href="#trailer">Watch Trailer</a>
+                    @endif
+                    @can('kelola-anime', $anime)
+                        <a class="btn btn-ghost" href="{{ route('anime.edit', $anime) }}">Edit</a>
+                        <form method="POST" action="{{ route('anime.destroy', $anime) }}" class="inline-form" onsubmit="return confirm('Hapus anime ini dari database?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                        </form>
+                    @endcan
                 </div>
-            @endif
-
-            <div class="genres">
-                @forelse ($anime->genre_list as $g)
-                    <span class="genre-chip">{{ $g }}</span>
-                @empty
-                    <span class="genre-chip">Tanpa genre</span>
-                @endforelse
             </div>
-
-            <div class="synopsis-wrap">
-                <h3>Sinopsis</h3>
-                <p class="synopsis">{{ $anime->sinopsis ?: 'Sinopsis belum diisi.' }}</p>
-            </div>
-
-            @if ($anime->trailer_youtube_id)
-                <h3 class="trailer-title">Trailer</h3>
-                <div class="trailer">
-                    <iframe src="https://www.youtube.com/embed/{{ $anime->trailer_youtube_id }}"
-                            title="Trailer {{ $anime->judul }}"
-                            allow="autoplay; encrypted-media; picture-in-picture"
-                            allowfullscreen loading="lazy"></iframe>
-                </div>
-            @endif
         </div>
-    </article>
-
-    <section class="panel ulasan-panel" id="ulasan">
-        <h2 class="display-h3">Ulasan ({{ $anime->ulasan->count() }})</h2>
-
-        @auth
-            <details class="ulasan-tambah">
-                <summary class="btn">+ Tulis ulasan</summary>
-                @include('ulasan._form', ['ulasan' => null, 'action' => route('ulasan.store', $anime), 'method' => 'POST', 'submitLabel' => 'Simpan ulasan'])
-            </details>
-        @else
-            <p class="muted small"><a class="link-accent" href="{{ route('login') }}">Sign in</a> untuk menulis ulasan.</p>
-        @endauth
-
-        @if ($anime->ulasan->isNotEmpty())
-            <div class="review-list">
-                @foreach ($anime->ulasan as $u)
-                    <article class="ulasan-item">
-                        <div class="ulasan-head">
-                            <span class="avatar" aria-hidden="true">{{ strtoupper(mb_substr($u->user->name ?? 'P', 0, 1)) }}</span>
-                            <strong>{{ $u->user->name ?? 'Pengguna' }}</strong>
-                            <span class="badge badge-fav">&#9733; {{ $u->rating }}/10</span>
-                            @if ($u->tanggal_tonton)
-                                <span class="muted small">{{ $u->tanggal_tonton->format('d M Y') }}</span>
-                            @endif
-                        </div>
-                        @if ($u->komentar)
-                            <p>{{ $u->komentar }}</p>
-                        @endif
-                        @if ($u->foto_hasil)
-                            <img class="ulasan-foto" src="{{ asset('storage/' . $u->foto_hasil) }}" alt="Foto ulasan {{ $u->user->name ?? '' }}">
-                        @endif
-                        @can('kelola-ulasan', $u)
-                            <div class="form-actions">
-                                <a href="{{ route('ulasan.edit', $u) }}" class="btn">Edit</a>
-                                <form class="inline" action="{{ route('ulasan.destroy', $u) }}" method="POST" onsubmit="return confirm('Hapus ulasan ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger">Hapus</button>
-                                </form>
-                            </div>
-                        @endcan
-                    </article>
-                @endforeach
-            </div>
-        @else
-            <p class="muted">Belum ada ulasan untuk anime ini.</p>
-        @endif
     </section>
 
-    @auth
-        @include('anime._modal-tambah')
-    @endauth
+    <div class="container detail-content">
+        <div class="detail-main">
+            @if ($anime->sinopsis)
+                <section class="detail-section">
+                    <h2 class="block-title">Synopsis</h2>
+                    <p class="synopsis-text">{{ $anime->sinopsis }}</p>
+                </section>
+            @endif
+
+            @if ($characters !== [])
+                <section class="detail-section">
+                    <h2 class="block-title">Characters</h2>
+                    <div class="char-grid">
+                        @foreach ($characters as $karakter)
+                            <div class="char-card">
+                                <span class="char-avatar">{{ mb_strtoupper(mb_substr($karakter['nama'], 0, 1)) }}</span>
+                                <span class="char-info">
+                                    <span class="char-name">{{ $karakter['nama'] }}</span>
+                                    <span class="char-role">{{ $karakter['peran'] }}</span>
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            @if ($characters !== [] || $episodes !== [])
+                <section class="detail-section" id="episodes">
+                    <div class="block-head">
+                        <h2 class="block-title">Episodes</h2>
+                        @if (count($episodes) > 6)
+                            <button type="button" class="link-arrow" data-episodes-toggle data-total="{{ count($episodes) }}">
+                                View all episodes ({{ count($episodes) }})
+                            </button>
+                        @endif
+                    </div>
+                    <div class="episode-list" data-episode-list>
+                        @foreach ($episodes as $ep)
+                            <a class="episode-row {{ $loop->index >= 6 ? 'is-extra' : '' }}" href="{{ $episodeLink }}" target="_blank" rel="noopener">
+                                <span class="episode-num">{{ str_pad((string) $ep['nomor'], 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="episode-info">
+                                    <span class="episode-title">{{ $ep['judul'] }}</span>
+                                    @if ($ep['tanggal'])
+                                        <span class="episode-date">{{ $ep['tanggal'] }}</span>
+                                    @endif
+                                </span>
+                                <span class="episode-play">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            @if ($trailerTersedia)
+                <section class="detail-section" id="trailer">
+                    <h2 class="block-title">Trailer</h2>
+                    <div class="trailer-frame">
+                        <iframe src="https://www.youtube.com/embed/{{ $anime->trailer_youtube_id }}" title="Trailer {{ $anime->judul }}" loading="lazy" allowfullscreen></iframe>
+                    </div>
+                </section>
+            @endif
+
+            @if ($myEntry && $myEntry->catatan)
+                <section class="detail-section">
+                    <h2 class="block-title">Catatan</h2>
+                    <div class="note-panel">{{ $myEntry->catatan }}</div>
+                </section>
+            @endif
+
+            <section class="detail-section" id="ulasan">
+                <div class="block-head">
+                    <h2 class="block-title">Ulasan ({{ $anime->ulasan->count() }})</h2>
+                    @auth
+                        <a class="link-arrow" href="{{ route('anime.show', $anime) }}#form-ulasan">Tulis ulasan</a>
+                    @endauth
+                </div>
+
+                @auth
+                    <form class="ulasan-form panel" id="form-ulasan" method="POST" action="{{ route('ulasan.store', $anime) }}">
+                        @csrf
+                        <label class="field">
+                            <span class="field-label">Rating</span>
+                            <select name="rating" class="input" required>
+                                @for ($i = 10; $i >= 1; $i--)
+                                    <option value="{{ $i }}" @selected((int) old('rating', 8) === $i)>{{ $i }}</option>
+                                @endfor
+                            </select>
+                        </label>
+                        <label class="field field-grow">
+                            <span class="field-label">Ulasan</span>
+                            <textarea name="komentar" rows="3" class="input" required placeholder="Tulis pendapatmu...">{{ old('komentar') }}</textarea>
+                        </label>
+                        <button type="submit" class="btn btn-primary">Kirim</button>
+                    </form>
+                @endauth
+
+                @forelse ($anime->ulasan as $u)
+                    <article class="ulasan-item panel">
+                        <header class="ulasan-head">
+                            <strong>{{ $u->user->name ?? 'Pengguna' }}</strong>
+                            <span class="ulasan-rating">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+                                {{ $u->rating }}/10
+                            </span>
+                            @can('kelola-ulasan', $u)
+                                <form method="POST" action="{{ route('ulasan.destroy', $u) }}" onsubmit="return confirm('Hapus ulasan ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-link-danger">Hapus</button>
+                                </form>
+                            @endcan
+                        </header>
+                        <p>{{ $u->komentar }}</p>
+                    </article>
+                @empty
+                    <p class="panel-empty">Belum ada ulasan.</p>
+                @endforelse
+            </section>
+        </div>
+
+        @if ($related->isNotEmpty())
+            <section class="detail-section detail-related">
+                <h2 class="block-title">Related Anime</h2>
+                <div class="cards-grid cards-grid-4">
+                    @foreach ($related as $item)
+                        @include('anime._card', ['item' => $item])
+                    @endforeach
+                </div>
+            </section>
+        @endif
+    </div>
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('js/detail.js') }}" defer></script>
     @auth
-        <script>
-            window.ANIME_BASE = @json(url('/anime'));
-            window.CSRF_TOKEN = @json(csrf_token());
-        </script>
         <script src="{{ asset('js/add-to-list.js') }}" defer></script>
     @endauth
 @endpush

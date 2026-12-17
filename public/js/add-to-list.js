@@ -1,51 +1,155 @@
 (function () {
-  'use strict';
-
   var modal = document.getElementById('add-modal');
+  if (!modal) return;
+
   var form = document.getElementById('add-modal-form');
-  if (!modal || !form) return;
+  var base = modal.getAttribute('data-base') || '';
+  var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  var titleEl = modal.querySelector('[data-modal-title]');
+  var judulEl = modal.querySelector('[data-modal-judul]');
+  var metaEl = modal.querySelector('[data-modal-meta]');
+  var posterWrap = modal.querySelector('[data-modal-poster-wrap]');
+  var posterImg = modal.querySelector('[data-modal-poster]');
+  var totalEl = modal.querySelector('[data-modal-total]');
+  var episodeInput = modal.querySelector('[data-episode-input]');
+  var skorInput = modal.querySelector('[data-skor-input]');
+  var favToggle = modal.querySelector('[data-favorit-toggle]');
+  var statusRadios = modal.querySelectorAll('input[name="status"]');
+  var scoreBtns = modal.querySelectorAll('[data-score]');
+  var stepBtns = modal.querySelectorAll('[data-modal-step]');
+  var totalEpisode = 0;
 
-  var base = window.ANIME_BASE || '/anime';
-  var title = modal.querySelector('[data-modal-title]');
-  var status = document.getElementById('add-status');
-  var episode = document.getElementById('add-episode');
-  var skor = document.getElementById('add-skor');
-  var favorit = document.getElementById('add-favorit');
-  var catatan = document.getElementById('add-catatan');
+  function setScore(val) {
+    var nilai = val !== null && val !== undefined && val !== '' ? String(val) : '';
+    skorInput.value = nilai;
+    scoreBtns.forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-score') === nilai);
+    });
+  }
 
-  function open(btn) {
+  function setStatus(val) {
+    statusRadios.forEach(function (r) {
+      r.checked = r.value === val;
+    });
+  }
+
+  function clampEpisode() {
+    var v = parseInt(episodeInput.value, 10);
+    if (isNaN(v) || v < 0) v = 0;
+    if (totalEpisode > 0 && v > totalEpisode) v = totalEpisode;
+    if (episodeInput.value !== '') episodeInput.value = v;
+    return v;
+  }
+
+  function openModal(btn) {
     var id = btn.getAttribute('data-id');
     if (!id) return;
 
-    form.action = base + '/' + encodeURIComponent(id) + '/tambah';
-    if (title) title.textContent = btn.getAttribute('data-judul') || 'Add to My List';
-    if (status) status.value = btn.getAttribute('data-status') || 'Belum ditonton';
-    if (episode) episode.value = btn.getAttribute('data-episode') || '';
-    if (skor) skor.value = btn.getAttribute('data-skor') || '';
-    if (favorit) favorit.checked = btn.getAttribute('data-favorit') === '1';
-    if (catatan) catatan.value = btn.getAttribute('data-catatan') || '';
+    form.action = base + '/' + id + '/tambah';
+    var isEdit = !!btn.getAttribute('data-status');
+    titleEl.textContent = isEdit ? 'Edit My List' : 'Add to My List';
+
+    judulEl.textContent = btn.getAttribute('data-judul') || '-';
+    var meta = [];
+    var tipe = btn.getAttribute('data-tipe');
+    var tahun = btn.getAttribute('data-tahun');
+    totalEpisode = parseInt(btn.getAttribute('data-episode-total') || '0', 10) || 0;
+    if (tipe) meta.push(tipe);
+    if (tahun) meta.push(tahun);
+    if (totalEpisode) meta.push(totalEpisode + ' eps');
+    metaEl.textContent = meta.join(' · ');
+
+    var poster = btn.getAttribute('data-poster');
+    if (poster) {
+      posterImg.src = poster;
+      posterImg.alt = 'Poster ' + (btn.getAttribute('data-judul') || '');
+      posterWrap.hidden = false;
+    } else {
+      posterImg.removeAttribute('src');
+      posterWrap.hidden = true;
+    }
+
+    totalEl.textContent = totalEpisode > 0 ? String(totalEpisode) : '?';
+    if (totalEpisode > 0) {
+      episodeInput.max = String(totalEpisode);
+    } else {
+      episodeInput.removeAttribute('max');
+    }
+
+    var statusAwal = btn.getAttribute('data-status') || 'Sedang ditonton';
+    setStatus(statusAwal);
+
+    var skor = btn.getAttribute('data-skor');
+    setScore(skor !== null && skor !== '' ? Math.round(parseFloat(skor)) : '');
+
+    episodeInput.value = btn.getAttribute('data-episode') || '';
+    favToggle.checked = btn.getAttribute('data-favorit') === '1';
 
     modal.hidden = false;
     document.body.classList.add('modal-open');
-    if (status) status.focus();
+    episodeInput.focus({ preventScroll: true });
   }
 
-  function close() {
+  function closeModal() {
     modal.hidden = true;
     document.body.classList.remove('modal-open');
   }
 
   document.addEventListener('click', function (e) {
-    var opener = e.target.closest('[data-add-anime]');
-    if (opener) {
+    var trigger = e.target.closest('[data-add-anime]');
+    if (trigger) {
       e.preventDefault();
-      open(opener);
+      openModal(trigger);
       return;
     }
-    if (e.target.closest('[data-modal-close]') || e.target === modal) close();
+    if (e.target.closest('[data-modal-close]')) {
+      closeModal();
+    } else if (e.target === modal) {
+      closeModal();
+    }
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !modal.hidden) close();
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  scoreBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var val = btn.getAttribute('data-score');
+      if (btn.classList.contains('is-active')) {
+        setScore('');
+      } else {
+        setScore(val);
+      }
+    });
+  });
+
+  stepBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var step = parseInt(btn.getAttribute('data-modal-step'), 10) || 0;
+      var cur = parseInt(episodeInput.value, 10);
+      if (isNaN(cur)) cur = 0;
+      cur += step;
+      if (cur < 0) cur = 0;
+      if (totalEpisode > 0 && cur > totalEpisode) cur = totalEpisode;
+      episodeInput.value = String(cur);
+    });
+  });
+
+  episodeInput.addEventListener('blur', clampEpisode);
+  episodeInput.addEventListener('change', clampEpisode);
+  episodeInput.addEventListener('input', function () {
+    if (totalEpisode > 0) {
+      var v = parseInt(episodeInput.value, 10);
+      if (!isNaN(v) && v > totalEpisode) episodeInput.value = String(totalEpisode);
+    }
+  });
+
+  form.addEventListener('submit', function () {
+    clampEpisode();
+    if (csrf) {
+      var token = form.querySelector('input[name="_token"]');
+      if (token) token.value = csrf;
+    }
   });
 })();

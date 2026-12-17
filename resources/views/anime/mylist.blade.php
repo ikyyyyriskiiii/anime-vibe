@@ -1,115 +1,161 @@
 @extends('layouts.app')
 
-@section('title', 'My List - AniVibe')
+@section('title', 'My List — AniVibe')
 
 @section('content')
-    <div class="page-head">
-        <div>
-            <span class="eyebrow-badge">Personal</span>
-            <h1>My List</h1>
-            <p class="muted">{{ $stats['total'] }} judul di daftarmu.</p>
-        </div>
-        <div class="head-actions">
-            <a class="btn btn-primary" href="{{ route('anime.index') }}">+ Add from Catalog</a>
-        </div>
-    </div>
+    <div class="container page-mylist">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}">Home</a>
+            <span aria-hidden="true">/</span>
+            <span>My List</span>
+        </nav>
 
-    <section class="stat-grid stat-grid-4" aria-label="Ringkasan My List">
-        <div class="stat-card"><span class="stat-label">Total</span><strong class="stat-value">{{ $stats['total'] }}</strong></div>
-        <div class="stat-card"><span class="stat-label">Sedang ditonton</span><strong class="stat-value">{{ $stats['sedang'] }}</strong></div>
-        <div class="stat-card"><span class="stat-label">Selesai</span><strong class="stat-value">{{ $stats['selesai'] }}</strong></div>
-        <div class="stat-card"><span class="stat-label">Belum ditonton</span><strong class="stat-value">{{ $stats['belum'] }}</strong></div>
-        <div class="stat-card"><span class="stat-label">Ditunda</span><strong class="stat-value">{{ $stats['ditunda'] }}</strong></div>
-        <div class="stat-card"><span class="stat-label">Dibatalkan</span><strong class="stat-value">{{ $stats['dibatalkan'] }}</strong></div>
-        <div class="stat-card"><span class="stat-label">Skor rata-rata</span><strong class="stat-value">{{ $stats['skor'] !== null ? number_format($stats['skor'], 2) : '-' }}</strong></div>
-        <div class="stat-card"><span class="stat-label">Episode ditonton</span><strong class="stat-value">{{ $stats['episode'] }}</strong></div>
-    </section>
+        <header class="page-head page-head-row">
+            <div>
+                <h1 class="page-title">My List</h1>
+                <p class="page-subtitle">Track everything you watch, your scores, and your progress.</p>
+            </div>
+            <a class="btn btn-primary" href="{{ route('anime.index') }}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Add Anime
+            </a>
+        </header>
 
-    <nav class="tab-row" aria-label="Filter status">
-        <a class="tab-pill {{ $status === '' ? 'is-active' : '' }}" href="{{ route('my-list') }}">Semua</a>
-        @foreach ($statuses as $s)
-            <a class="tab-pill {{ $status === $s ? 'is-active' : '' }}" href="{{ route('my-list', ['status' => $s]) }}">{{ $s }}</a>
-        @endforeach
-    </nav>
-
-    @if ($daftar->isEmpty())
-        <div class="panel">
-            <p class="muted">Belum ada anime di daftarmu. <a class="link-accent" href="{{ route('anime.index') }}">Cari di Catalog</a> lalu tekan tombol + untuk menambah.</p>
+        <div class="ml-stats">
+            <div class="ml-stat"><strong>{{ $stats['total'] }}</strong><span>TOTAL</span></div>
+            <div class="ml-stat"><strong>{{ $stats['sedang'] }}</strong><span>WATCHING</span></div>
+            <div class="ml-stat"><strong>{{ $stats['selesai'] }}</strong><span>COMPLETED</span></div>
+            <div class="ml-stat"><strong>{{ $stats['belum'] }}</strong><span>PLANNING</span></div>
+            <div class="ml-stat"><strong>{{ $stats['ditunda'] }}</strong><span>ON HOLD</span></div>
+            <div class="ml-stat"><strong>{{ $stats['dibatalkan'] }}</strong><span>DROPPED</span></div>
+            <div class="ml-stat"><strong>{{ $stats['skor'] !== null ? number_format((float) $stats['skor'], 2) : '-' }}</strong><span>MEAN SCORE</span></div>
+            <div class="ml-stat"><strong>{{ $stats['episode'] }}</strong><span>EPISODES</span></div>
         </div>
-    @else
-        <div class="mylist" id="my-list">
-            @foreach ($daftar as $item)
-                @php $anime = $item->anime; @endphp
-                @if ($anime)
-                    <article class="list-card" data-id="{{ $anime->id }}">
-                        <a class="list-poster" href="{{ route('anime.show', $anime) }}">
-                            @if ($anime->poster_url)
-                                <img src="{{ $anime->poster_url }}" alt="Poster {{ $anime->judul }}" loading="lazy" referrerpolicy="no-referrer"
-                                     onerror="this.onerror=null;this.outerHTML='<div class=&quot;thumb-empty&quot;>Tanpa poster</div>'">
+
+        <form class="ml-toolbar" method="GET" action="{{ route('my-list') }}">
+            <div class="ml-tabs">
+                <a class="ml-tab {{ $status === '' ? 'is-active' : '' }}" href="{{ route('my-list', array_filter(['q' => $q, 'sort' => $sort])) }}">All</a>
+                @foreach (['Sedang ditonton', 'Selesai', 'Belum ditonton', 'Ditunda', 'Dibatalkan'] as $s)
+                    <a class="ml-tab {{ $status === $s ? 'is-active' : '' }}" href="{{ route('my-list', array_filter(['status' => $s, 'q' => $q, 'sort' => $sort])) }}">{{ $statusLabels[$s] ?? $s }}</a>
+                @endforeach
+            </div>
+            <div class="ml-tools">
+                <div class="toolbar-search toolbar-search-sm">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="search" name="q" value="{{ $q }}" placeholder="Search my list..." aria-label="Cari di My List">
+                    @if ($status !== '')
+                        <input type="hidden" name="status" value="{{ $status }}">
+                    @endif
+                </div>
+                <label class="sort-select">
+                    <select name="sort" aria-label="Urutkan My List" onchange="this.form.submit()">
+                        <option value="skor" @selected($sort === 'skor')>Sort: Score</option>
+                        <option value="judul" @selected($sort === 'judul')>Sort: Title</option>
+                        <option value="progres" @selected($sort === 'progres')>Sort: Progress</option>
+                        <option value="baru" @selected($sort === 'baru')>Sort: Updated</option>
+                    </select>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </label>
+            </div>
+        </form>
+
+        @if ($daftar->isEmpty())
+            <div class="empty-panel">
+                <h2>My List masih kosong</h2>
+                <p>Tambahkan anime dari Catalog untuk mulai melacak progresmu.</p>
+                <a class="btn btn-primary" href="{{ route('anime.index') }}">Browse Anime</a>
+            </div>
+        @else
+            <div class="ml-rows">
+                @foreach ($daftar as $entri)
+                    @php
+                        $a = $entri->anime;
+                        $metaMl = array_filter([
+                            $a->tipe,
+                            $a->tahun,
+                            $a->episode ? $a->episode . ' eps' : null,
+                        ]);
+                        $totalEpisode = (int) ($a->episode ?? 0);
+                        $ditonton = (int) ($entri->episode_ditonton ?? 0);
+                        $persen = $totalEpisode > 0 ? min(100, round($ditonton / $totalEpisode * 100)) : 0;
+                    @endphp
+                    <article class="ml-row" data-ml-row data-id="{{ $a->id }}"
+                        data-judul="{{ $a->judul }}" data-tipe="{{ $a->tipe }}" data-tahun="{{ $a->tahun }}"
+                        data-episode-total="{{ $a->episode }}" data-poster="{{ $a->poster_url }}"
+                        data-status="{{ $entri->status }}" data-episode="{{ $ditonton }}"
+                        data-skor="{{ $entri->skor }}" data-favorit="{{ $entri->favorit ? '1' : '' }}"
+                        data-episode-now="{{ $ditonton }}">
+
+                        <a class="ml-poster" href="{{ route('anime.show', $a) }}">
+                            @if ($a->poster_url)
+                                <img src="{{ $a->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
                             @else
-                                <div class="thumb-empty">Tanpa poster</div>
+                                <span class="thumb-empty"></span>
                             @endif
                         </a>
 
-                        <div class="list-main">
-                            <a class="list-title" href="{{ route('anime.show', $anime) }}">{{ $anime->judul }}</a>
-                            <div class="list-meta">
-                                <span>{{ $anime->tahun ?: 'Tahun -' }}</span>
-                                <span>{{ $anime->episode ? $anime->episode . ' eps' : '? eps' }}</span>
-                                <span class="status-pill status-{{ $item->status_badge }}" data-status-pill>
-                                    <span class="status-dot"></span>
-                                    <span data-status-text>{{ $item->status }}</span>
-                                </span>
-                            </div>
+                        <div class="ml-info">
+                            <a class="ml-title" href="{{ route('anime.show', $a) }}">{{ $a->judul }}</a>
+                            <p class="ml-meta">{{ $metaMl !== [] ? implode(' · ', $metaMl) : '-' }}</p>
+                        </div>
 
-                            <div class="progress-row">
-                                <div class="progress-track"><span class="progress-fill" data-progress style="width: {{ $item->progres_persen }}%"></span></div>
-                                <input class="progress-input" type="number" min="0" max="{{ $anime->episode ?? 10000 }}"
-                                       value="{{ $item->episode_ditonton ?? 0 }}"
-                                       aria-label="Episode ditonton {{ $anime->judul }}" data-progress-input>
-                                <span class="progress-total">/ {{ $anime->episode ?? '?' }}</span>
-                                <button type="button" class="btn" data-progress-save>Save</button>
+                        <div class="ml-progress">
+                            <div class="ml-progress-top">
+                                <span class="ml-label">EPISODES</span>
+                                <span class="ml-count"><span data-progress-text>{{ $ditonton }}</span> / {{ $totalEpisode > 0 ? $totalEpisode : '?' }}</span>
+                            </div>
+                            <div class="ml-bar"><span class="ml-fill" data-progress-fill style="width: {{ $persen }}%"></span></div>
+                            <div class="ml-stepper">
+                                <button type="button" class="step-btn" data-step="-1" aria-label="Kurangi episode">-</button>
+                                <button type="button" class="step-btn" data-step="1" aria-label="Tambah episode">+</button>
+                                <span class="step-hint">Update progress</span>
                             </div>
                         </div>
 
-                        <div class="list-side">
-                            <span class="list-score"><span class="score-star">&#9733;</span> {{ $item->skor !== null ? rtrim(rtrim(number_format((float) $item->skor, 2, '.', ''), '0'), '.') : '-' }}</span>
-                            <button type="button" class="icon-btn" data-fav aria-pressed="{{ $item->favorit ? 'true' : 'false' }}" aria-label="Favorit {{ $anime->judul }}">{{ $item->favorit ? '★' : '☆' }}</button>
-                            <button type="button" class="btn"
-                                    data-add-anime
-                                    data-id="{{ $anime->id }}"
-                                    data-judul="{{ $anime->judul }}"
-                                    data-status="{{ $item->status }}"
-                                    data-episode="{{ $item->episode_ditonton }}"
-                                    data-skor="{{ $item->skor }}"
-                                    data-favorit="{{ $item->favorit ? '1' : '' }}"
-                                    data-catatan="{{ $item->catatan }}">Edit</button>
-                            <form class="inline" action="{{ route('anime.daftar.hapus', $anime) }}" method="POST" onsubmit="return confirm('Hapus anime ini dari My List?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger">Hapus</button>
-                            </form>
+                        <button type="button" class="ml-status status-{{ strtolower(str_replace(' ', '-', $entri->status)) }}" data-add-anime
+                            data-id="{{ $a->id }}" data-judul="{{ $a->judul }}" data-tipe="{{ $a->tipe }}" data-tahun="{{ $a->tahun }}"
+                            data-episode-total="{{ $a->episode }}" data-poster="{{ $a->poster_url }}"
+                            data-status="{{ $entri->status }}" data-episode="{{ $ditonton }}"
+                            data-skor="{{ $entri->skor }}" data-favorit="{{ $entri->favorit ? '1' : '' }}"
+                            aria-label="Ubah status {{ $a->judul }}">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span data-status-text>{{ $entri->status_label }}</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+
+                        <div class="ml-score">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+                            <span data-score-text>{{ $entri->skor !== null ? (int) round((float) $entri->skor) : '-' }}</span>
                         </div>
+
+                        <button type="button" class="ml-fav {{ $entri->favorit ? 'is-fav' : '' }}" data-fav aria-pressed="{{ $entri->favorit ? 'true' : 'false' }}" aria-label="Toggle favorit">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="{{ $entri->favorit ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </button>
+
+                        <form class="ml-remove" method="POST" action="{{ route('anime.daftar.hapus', $a) }}" onsubmit="return confirm('Remove {{ addslashes($a->judul) }} from My List?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="ml-del" aria-label="Remove from My List" title="Remove from My List">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                            </button>
+                        </form>
                     </article>
-                @endif
-            @endforeach
-        </div>
-
-        @if ($daftar->hasPages())
-            <div class="pagination-wrap">
-                {{ $daftar->links() }}
+                @endforeach
             </div>
-        @endif
 
-        @include('anime._modal-tambah')
-    @endif
+            {{ $daftar->links() }}
+
+            <p class="ml-footer-note">
+                Showing {{ $daftar->firstItem() ?? 0 }}&ndash;{{ $daftar->lastItem() ?? 0 }} of {{ $daftar->total() }} anime in your list
+            </p>
+        @endif
+    </div>
 @endsection
 
 @push('scripts')
     <script>
-        window.ANIME_BASE = @json(url('/anime'));
-        window.CSRF_TOKEN = @json(csrf_token());
+        window.MY_LIST_LABELS = @json($statusLabels);
     </script>
-    <script src="{{ asset('js/add-to-list.js') }}" defer></script>
     <script src="{{ asset('js/my-list.js') }}" defer></script>
+    <script src="{{ asset('js/add-to-list.js') }}" defer></script>
 @endpush
