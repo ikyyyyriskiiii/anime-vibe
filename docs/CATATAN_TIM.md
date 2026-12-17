@@ -161,11 +161,10 @@ git push origin fitur-nama-teman
 
 ## 7. Screenshot, Laporan & Dump Katalog
 
-- `docs/screenshots/` berisi screenshot lama (nama file seperti `02-koleksi.png`, `08-dashboard.png`,
-  `10-rak.png`, `11-impor-jikan.png`) dari tampilan sebelum rombak UI Figma dan sebelum fitur rak/impor
-  manual dihapus. **Perlu diperbarui** ke tampilan sekarang (minimal 6 halaman utama: Home, Catalog, Detail,
-  My List, Tambah/Edit anime admin, Ulasan/Ulasan edit, login/daftar, modal Add to List, 404) — lihat tugas
-  screenshot di `docs/RENCANA_KERJA_TIM.md`.
+- `docs/screenshots/` **kosong** — screenshot lama sudah dihapus karena dari tampilan sebelum rombak UI Figma
+  dan sebelum fitur rak/impor manual dihapus. Folder perlu diisi screenshot baru sesuai daftar di
+  `docs/screenshots/README.md` (minimal 6 halaman utama, 1440px; screenshot mobile 390px untuk halaman
+  utama bila perlu bukti responsive).
 - `docs/laporan.pdf` / `docs/laporan.html` juga dokumen laporan lama; sesuaikan bila dipakai untuk
   pengumpulan.
 - `docs/erd.png` / `docs/erd.svg`: cek ulang relasi terbaru sebelum dikumpulkan (tabel: `users`, `anime`,

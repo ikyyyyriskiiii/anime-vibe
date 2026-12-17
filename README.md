@@ -214,7 +214,7 @@ Contoh uji: `/api/anime` (200), `/api/anime?q=naruto` (200), `/api/anime/999999`
 ## 7. Dokumentasi Lain
 
 - ERD: `docs/erd.png` (sumber SVG `docs/erd.svg`)
-- Screenshot halaman: `docs/screenshots/` (lihat catatan pembaruan di `docs/CATATAN_TIM.md`)
+- Screenshot halaman: `docs/screenshots/` (screenshot lama sudah dihapus; daftar yang perlu diisi ulang ada di `docs/screenshots/README.md`)
 - Laporan: `docs/laporan.pdf` (sumber `docs/laporan.html`)
 - Arsitektur & peta kode: `docs/ARSITEKTUR.md`
 - Desain & token: `docs/DESIGN.md`, `docs/design-tokens.json`
