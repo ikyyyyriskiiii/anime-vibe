@@ -97,14 +97,16 @@
 
                 <div class="genres" id="detail-genres" aria-label="Genre"></div>
 
-                <div class="progres-box">
-                    <label for="detail-progres">Progres episode</label>
-                    <div class="progres-row">
-                        <input id="detail-progres" type="number" min="0" max="10000" placeholder="0">
-                        <span class="muted" id="detail-progres-total"></span>
-                        <button type="button" class="btn" id="detail-progres-save">Simpan</button>
+                @auth
+                    <div class="progres-box">
+                        <label for="detail-progres">Progres episode</label>
+                        <div class="progres-row">
+                            <input id="detail-progres" type="number" min="0" max="10000" placeholder="0">
+                            <span class="muted" id="detail-progres-total"></span>
+                            <button type="button" class="btn" id="detail-progres-save">Simpan</button>
+                        </div>
                     </div>
-                </div>
+                @endauth
 
                 <div class="synopsis-wrap">
                     <h3>Sinopsis</h3>
@@ -117,7 +119,9 @@
                 </div>
 
                 <div class="detail-actions">
-                    <button type="button" class="btn" id="detail-favorit">☆ Favorit</button>
+                    @auth
+                        <button type="button" class="btn" id="detail-favorit">☆ Favorit</button>
+                    @endauth
                     <a id="detail-link" class="detail-link" href="#">Lihat halaman</a>
                     <a id="detail-edit" class="btn" href="#">Edit</a>
                     <form id="detail-delete" class="inline" method="POST" onsubmit="return confirm('Hapus anime ini?')">

@@ -61,7 +61,7 @@ php artisan key:generate
 # 5. Jalankan migration + seeder (membuat tabel dan akun uji)
 php artisan migrate --seed
 
-# 5b. (Opsional) Impor katalog lengkap 16.837 anime + 20 genre dari dump di repo
+# 5b. (Opsional) Impor katalog lengkap 14.226 anime + 18 genre dari dump di repo
 mysql -u root anime_vibe < database/data/anime_katalog.sql
 
 # 6. Buat symbolic link storage publik (untuk upload poster & foto ulasan)
@@ -141,7 +141,7 @@ Contoh uji: `/api/anime` (200), `/api/anime/999999` (404 JSON).
 
 ## 9. Deploy Online (Railway)
 
-Repo sudah berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL). Saat container start: migrasi, seeder opsional, dan impor katalog 16.837 anime terjadi otomatis.
+Repo sudah berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL). Saat container start: migrasi, seeder opsional, dan impor katalog 14.226 anime terjadi otomatis.
 
 1. Buka https://railway.com → login dengan GitHub → **New Project → Deploy from GitHub repo** → pilih repo ini.
 2. Di service web: **Variables** → `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal; bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset) dan `SEED_DEMO=true` bila ingin akun uji `admin@animevibe.test` / `user@animevibe.test` (password `password`).

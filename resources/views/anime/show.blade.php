@@ -11,14 +11,16 @@
                 <p class="muted">{{ $anime->judul_alternatif }}</p>
             @endif
         </div>
-        <div class="head-actions">
-            <a class="btn" href="{{ route('anime.edit', $anime) }}">Edit</a>
-            <form class="inline" action="{{ route('anime.destroy', $anime) }}" method="POST" onsubmit="return confirm('Hapus anime ini?')">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-danger">Hapus</button>
-            </form>
-        </div>
+        @can('kelola-anime', $anime)
+            <div class="head-actions">
+                <a class="btn" href="{{ route('anime.edit', $anime) }}">Edit</a>
+                <form class="inline" action="{{ route('anime.destroy', $anime) }}" method="POST" onsubmit="return confirm('Hapus anime ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger">Hapus</button>
+                </form>
+            </div>
+        @endcan
     </div>
 
     <article class="panel detail-card">

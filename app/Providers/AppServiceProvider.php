@@ -32,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('kelola-anime', function (User $user, Anime $anime) {
+            return $user->isAdmin() || $user->id === $anime->user_id;
+        });
+
+        Gate::define('kelola-progres', function (User $user, Anime $anime) {
             return $user->isAdmin() || $anime->user_id === null || $user->id === $anime->user_id;
         });
 

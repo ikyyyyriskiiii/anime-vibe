@@ -91,9 +91,14 @@ class JikanService
 
         $genre = [];
         foreach ($m['genres'] ?? [] as $g) {
-            if (!empty($g['name'])) {
-                $genre[] = $g['name'];
+            $nama = trim((string) ($g['name'] ?? ''));
+            if ($nama === '') {
+                continue;
             }
+            if (in_array(strtolower($nama), ['hentai', 'ecchi'], true)) {
+                return null;
+            }
+            $genre[] = $nama;
         }
 
         $poster = $m['images']['jpg']['large_image_url']

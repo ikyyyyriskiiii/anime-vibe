@@ -49,6 +49,27 @@ class JikanTest extends TestCase
         $this->assertNull($svc->normalisasi(['mal_id' => 5]));
     }
 
+    public function test_normalisasi_menolak_genre_hentai_dan_ecchi(): void
+    {
+        $jikan = new JikanService();
+        foreach (['Hentai', 'Ecchi'] as $genre) {
+            $this->assertNull($jikan->normalisasi([
+                'mal_id' => 1,
+                'title' => 'Contoh',
+                'genres' => [['name' => $genre]],
+            ]));
+        }
+
+        $anilist = new AniListService();
+        foreach (['Hentai', 'Ecchi'] as $genre) {
+            $this->assertNull($anilist->normalisasi([
+                'idMal' => 1,
+                'title' => ['romaji' => 'Contoh'],
+                'genres' => [$genre],
+            ]));
+        }
+    }
+
     public function test_cari_jikan_mengembalikan_pesan_ramah_saat_api_gagal(): void
     {
         $this->mock(AnimeApiService::class, function ($mock) {

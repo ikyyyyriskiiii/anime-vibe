@@ -34,7 +34,7 @@ class AniListService
         $kata = trim($kata);
 
         return Cache::remember('anilist.cari.' . md5(mb_strtolower($kata)), 600, function () use ($kata) {
-            $query = 'query ($search: String) { Page(page: 1, perPage: 8) { media(search: $search, type: ANIME, sort: SEARCH_MATCH) { ' . self::FIELDS . ' } } }';
+            $query = 'query ($search: String) { Page(page: 1, perPage: 8) { media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) { ' . self::FIELDS . ' } } }';
             $media = $this->query($query, ['search' => $kata]);
             if ($media === null) {
                 return null;
@@ -51,7 +51,7 @@ class AniListService
      */
     public function halamanBerjalan(int $page, int $limit = 25): ?array
     {
-        $query = 'query ($page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, status: RELEASING, sort: POPULARITY_DESC) { ' . self::FIELDS . ' } } }';
+        $query = 'query ($page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, status: RELEASING, isAdult: false, sort: POPULARITY_DESC) { ' . self::FIELDS . ' } } }';
         $media = $this->query($query, ['page' => $page, 'perPage' => $limit]);
 
         return $media === null ? null : $this->normalisasiBanyak($media);
@@ -64,7 +64,7 @@ class AniListService
      */
     public function halamanMusim(int $tahun, string $musim, int $page, int $limit = 25): ?array
     {
-        $query = 'query ($page: Int, $perPage: Int, $season: MediaSeason, $seasonYear: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, season: $season, seasonYear: $seasonYear, sort: POPULARITY_DESC) { ' . self::FIELDS . ' } } }';
+        $query = 'query ($page: Int, $perPage: Int, $season: MediaSeason, $seasonYear: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, season: $season, seasonYear: $seasonYear, isAdult: false, sort: POPULARITY_DESC) { ' . self::FIELDS . ' } } }';
         $media = $this->query($query, [
             'page' => $page,
             'perPage' => $limit,
@@ -115,6 +115,16 @@ class AniListService
 
         $malId = isset($m['idMal']) ? (int) $m['idMal'] : 0;
 
+        $genres = array_values(array_filter(array_map(
+            fn ($g) => trim((string) $g),
+            is_array($m['genres'] ?? null) ? $m['genres'] : []
+        )));
+        foreach ($genres as $g) {
+            if (in_array(strtolower($g), ['hentai', 'ecchi'], true)) {
+                return null;
+            }
+        }
+
         return [
             'mal_id' => $malId > 0 ? $malId : null,
             'judul' => mb_substr($judul, 0, 200, 'UTF-8'),
@@ -122,7 +132,7 @@ class AniListService
             'tahun' => isset($m['seasonYear']) ? (int) $m['seasonYear'] : null,
             'skor' => isset($m['averageScore']) ? round(((float) $m['averageScore']) / 10, 2) : null,
             'episode' => isset($m['episodes']) ? (int) $m['episodes'] : null,
-            'genre' => !empty($m['genres']) ? mb_substr(implode(', ', $m['genres']), 0, 200, 'UTF-8') : null,
+            'genre' => $genres !== [] ? mb_substr(implode(', ', $genres), 0, 200, 'UTF-8') : null,
             'sinopsis' => $desc !== '' ? mb_substr($desc, 0, 65000, 'UTF-8') : null,
             'poster_url' => $m['coverImage']['extraLarge'] ?? $m['coverImage']['large'] ?? null,
             'trailer_youtube_id' => (($m['trailer']['site'] ?? '') === 'youtube') ? ($m['trailer']['id'] ?? null) : null,

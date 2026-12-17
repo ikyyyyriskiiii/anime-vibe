@@ -164,7 +164,7 @@ class AnimeController extends Controller
 
     public function toggleFavorit(Anime $anime): JsonResponse
     {
-        Gate::authorize('kelola-anime', $anime);
+        Gate::authorize('kelola-progres', $anime);
         $anime->favorit = !$anime->favorit;
         $anime->save();
 
@@ -173,7 +173,7 @@ class AnimeController extends Controller
 
     public function updateProgres(Request $request, Anime $anime): JsonResponse
     {
-        Gate::authorize('kelola-anime', $anime);
+        Gate::authorize('kelola-progres', $anime);
         $data = $request->validate([
             'episode_ditonton' => ['nullable', 'integer', 'min:0', 'max:10000'],
         ]);

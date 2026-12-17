@@ -151,15 +151,19 @@
 
     el.detailSynopsis.textContent = text(a.sinopsis, 'Sinopsis belum diisi.');
 
-    el.detailProgres.max = a.episode || '';
-    el.detailProgres.value = a.episode_ditonton != null ? a.episode_ditonton : '';
-    el.detailProgresTotal.textContent = '/ ' + (a.episode || '?') + ' episode';
+    if (el.detailProgres) {
+      el.detailProgres.max = a.episode || '';
+      el.detailProgres.value = a.episode_ditonton != null ? a.episode_ditonton : '';
+    }
+    if (el.detailProgresTotal) el.detailProgresTotal.textContent = '/ ' + (a.episode || '?') + ' episode';
 
     el.detailCatatan.textContent = a.catatan || '';
     el.detailCatatanWrap.hidden = !a.catatan;
 
-    el.detailFavorit.textContent = (a.favorit ? '★ Favorit' : '☆ Favorit');
-    el.detailFavorit.setAttribute('aria-pressed', a.favorit ? 'true' : 'false');
+    if (el.detailFavorit) {
+      el.detailFavorit.textContent = (a.favorit ? '★ Favorit' : '☆ Favorit');
+      el.detailFavorit.setAttribute('aria-pressed', a.favorit ? 'true' : 'false');
+    }
 
     el.detailLink.href = base + '/' + encodeURIComponent(a.id);
     el.detailLink.textContent = 'Lihat halaman';
@@ -212,7 +216,7 @@
     if (el.sortBy) el.sortBy.addEventListener('change', function () { el.form.submit(); });
     if (el.filterFavorit) el.filterFavorit.addEventListener('change', function () { el.form.submit(); });
 
-    el.detailFavorit.addEventListener('click', function () {
+    if (el.detailFavorit) el.detailFavorit.addEventListener('click', function () {
       var a = findById(currentId);
       if (!a) return;
       el.detailFavorit.disabled = true;
@@ -232,7 +236,7 @@
         .finally(function () { el.detailFavorit.disabled = false; });
     });
 
-    el.detailProgresSave.addEventListener('click', function () {
+    if (el.detailProgresSave) el.detailProgresSave.addEventListener('click', function () {
       var a = findById(currentId);
       if (!a) return;
       var val = el.detailProgres.value.trim();
@@ -246,7 +250,7 @@
         .then(function (data) {
           a.episode_ditonton = data.episode_ditonton;
           a.status = data.status;
-          el.detailProgres.value = data.episode_ditonton != null ? data.episode_ditonton : '';
+          if (el.detailProgres) el.detailProgres.value = data.episode_ditonton != null ? data.episode_ditonton : '';
           el.detailStatus.textContent = text(a.status, '-');
         })
         .catch(function () {})

@@ -12,7 +12,7 @@ Route::get('/', [AnimeController::class, 'home'])->name('home');
 Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
 Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/masuk', [AuthController::class, 'login'])->name('login.store');
+Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/anime', [AnimeController::class, 'index'])->name('anime.index');
