@@ -81,7 +81,7 @@ class AnimeApiService
      */
     public function detailTambahan(?int $malId, ?int $totalEpisode): array
     {
-        $key = 'api.detail.' . ($malId ?? 0) . '.' . ($totalEpisode ?? 0);
+        $key = 'api.detail.v2.' . ($malId ?? 0) . '.' . ($totalEpisode ?? 0);
 
         $tersimpan = Cache::get($key);
         if (is_array($tersimpan)) {
@@ -102,6 +102,9 @@ class AnimeApiService
                         $characters[] = [
                             'nama' => $nama,
                             'peran' => ($k['role'] ?? '') === 'Main' ? 'Main' : 'Supporting',
+                            'foto' => $k['character']['images']['jpg']['image_url']
+                                ?? $k['character']['images']['webp']['image_url']
+                                ?? null,
                         ];
                     }
 

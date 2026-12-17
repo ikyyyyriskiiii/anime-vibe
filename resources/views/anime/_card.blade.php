@@ -7,10 +7,9 @@
 @endphp
 <a class="card" href="{{ route('anime.show', $item) }}">
     <span class="card-poster-wrap">
+        <span class="poster-fallback" style="--fb-hue: {{ $item->placeholder_hue }}" aria-hidden="true">{{ $item->initial }}</span>
         @if ($item->poster_url)
-            <img class="card-poster" src="{{ $item->poster_url }}" alt="Poster {{ $item->judul }}" loading="lazy" referrerpolicy="no-referrer">
-        @else
-            <span class="card-poster card-poster-empty">No Poster</span>
+            <img class="card-poster" src="{{ $item->poster_url }}" alt="Poster {{ $item->judul }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
         @endif
         <span class="card-scrim" aria-hidden="true"></span>
         @if ($item->tipe)

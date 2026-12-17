@@ -787,11 +787,50 @@ a.chip:hover {
 }
 
 .card-poster {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.25s ease;
 }
+
+/* Placeholder poster (tanpa gambar / gambar gagal dimuat) */
+.poster-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.92);
+    background:
+        radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.16), transparent 46%),
+        radial-gradient(circle at 18% 90%, hsl(var(--fb-hue, 265) 70% 42% / 0.55), transparent 55%),
+        linear-gradient(160deg, hsl(var(--fb-hue, 265) 46% 26%), #101010 78%);
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    user-select: none;
+}
+
+.poster-fallback::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 14px 14px;
+    opacity: 0.5;
+}
+
+.top-poster .poster-fallback { font-size: 22px; letter-spacing: 1px; }
+.mini-poster .poster-fallback { font-size: 20px; letter-spacing: 1px; }
+.ml-poster .poster-fallback { font-size: 26px; letter-spacing: 1px; }
+.detail-poster .poster-fallback { font-size: 92px; }
+.modal-poster .poster-fallback { font-size: 26px; letter-spacing: 1px; }
 
 .card:hover .card-poster {
     transform: scale(1.04);
@@ -808,6 +847,7 @@ a.chip:hover {
 .card-scrim {
     position: absolute;
     inset: 0;
+    z-index: 2;
     background: linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.78) 100%);
     pointer-events: none;
 }
@@ -816,6 +856,7 @@ a.chip:hover {
     position: absolute;
     top: 8px;
     right: 8px;
+    z-index: 3;
     background: rgba(15, 15, 15, 0.78);
     color: var(--text);
     font-size: 10px;
@@ -830,6 +871,7 @@ a.chip:hover {
     position: absolute;
     left: 8px;
     bottom: 8px;
+    z-index: 3;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -929,6 +971,7 @@ a.chip:hover {
 }
 
 .top-poster {
+    position: relative;
     width: 44px;
     height: 60px;
     flex: none;
@@ -938,6 +981,8 @@ a.chip:hover {
 }
 
 .top-poster img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1049,6 +1094,7 @@ a.chip:hover {
 }
 
 .mini-poster {
+    position: relative;
     width: 40px;
     height: 56px;
     flex: none;
@@ -1058,6 +1104,8 @@ a.chip:hover {
 }
 
 .mini-poster img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1688,6 +1736,7 @@ a.chip:hover {
 }
 
 .detail-poster {
+    position: relative;
     width: 200px;
     aspect-ratio: 194 / 276;
     flex: none;
@@ -1698,6 +1747,8 @@ a.chip:hover {
 }
 
 .detail-poster img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -1858,10 +1909,12 @@ a.chip:hover {
 }
 
 .char-avatar {
+    position: relative;
     width: 38px;
     height: 38px;
     flex: none;
     border-radius: var(--radius-full);
+    overflow: hidden;
     background: var(--primary-soft);
     color: var(--primary-text);
     font-size: 14px;
@@ -1869,6 +1922,19 @@ a.chip:hover {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.char-avatar img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.char-avatar .char-initial {
+    line-height: 1;
 }
 
 .char-info {
@@ -2172,6 +2238,7 @@ a.chip:hover {
 }
 
 .ml-poster {
+    position: relative;
     width: 54px;
     height: 76px;
     flex: none;
@@ -2181,6 +2248,8 @@ a.chip:hover {
 }
 
 .ml-poster img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -2474,6 +2543,7 @@ a.chip:hover {
 }
 
 .modal-poster {
+    position: relative;
     width: 56px;
     height: 80px;
     flex: none;
@@ -2483,6 +2553,8 @@ a.chip:hover {
 }
 
 .modal-poster img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;

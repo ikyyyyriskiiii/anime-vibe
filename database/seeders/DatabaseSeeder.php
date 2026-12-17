@@ -52,6 +52,7 @@ class DatabaseSeeder extends Seeder
                 'skor' => 9.29,
                 'episode' => 28,
                 'sinopsis' => 'Penyihir elf Frieren mengenang perjalanan bersama para pahlawan dan mencari arti hubungan manusia.',
+                'poster_url' => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg',
             ],
             [
                 'mal_id' => 1,
@@ -66,6 +67,7 @@ class DatabaseSeeder extends Seeder
                 'skor' => 8.75,
                 'episode' => 26,
                 'sinopsis' => 'Kru pemburu bounty berkeliling tata surya dengan masa lalu masing-masing.',
+                'poster_url' => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1-GCsPm7waJ4kS.png',
             ],
             [
                 'mal_id' => 5114,
@@ -80,6 +82,7 @@ class DatabaseSeeder extends Seeder
                 'skor' => 9.1,
                 'episode' => 64,
                 'sinopsis' => 'Dua kakak beradik mencari Batu Philosopher untuk mengembalikan tubuh mereka.',
+                'poster_url' => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx5114-nSWCgQlmOMtj.jpg',
             ],
             [
                 'mal_id' => 33352,
@@ -94,6 +97,7 @@ class DatabaseSeeder extends Seeder
                 'skor' => 8.67,
                 'episode' => 13,
                 'sinopsis' => 'Mantan tentara cilik bekerja sebagai penulis surat otomatis dan belajar memahami perasaan.',
+                'poster_url' => 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21827-ubzq619ZA2E9.png',
             ],
         ];
 

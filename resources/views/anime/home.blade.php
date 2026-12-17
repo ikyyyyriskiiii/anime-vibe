@@ -145,10 +145,9 @@
                                         <a class="top-row" href="{{ route('anime.show', $item) }}">
                                             <span class="top-rank">{{ str_pad((string) $rank, 2, '0', STR_PAD_LEFT) }}</span>
                                             <span class="top-poster">
+                                                <span class="poster-fallback" style="--fb-hue: {{ $item->placeholder_hue }}" aria-hidden="true">{{ $item->initial }}</span>
                                                 @if ($item->poster_url)
-                                                    <img src="{{ $item->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-                                                @else
-                                                    <span class="thumb-empty"></span>
+                                                    <img src="{{ $item->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
                                                 @endif
                                             </span>
                                             <span class="top-info">
@@ -201,8 +200,9 @@
                                 @foreach ($lanjut as $entri)
                                     <a class="mini-row" href="{{ route('anime.show', $entri->anime) }}">
                                         <span class="mini-poster">
+                                            <span class="poster-fallback" style="--fb-hue: {{ $entri->anime->placeholder_hue }}" aria-hidden="true">{{ $entri->anime->initial }}</span>
                                             @if ($entri->anime->poster_url)
-                                                <img src="{{ $entri->anime->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                                <img src="{{ $entri->anime->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
                                             @endif
                                         </span>
                                         <span class="mini-info">
@@ -223,8 +223,9 @@
                                 @foreach ($favoritList as $entri)
                                     <a class="mini-row" href="{{ route('anime.show', $entri->anime) }}">
                                         <span class="mini-poster">
+                                            <span class="poster-fallback" style="--fb-hue: {{ $entri->anime->placeholder_hue }}" aria-hidden="true">{{ $entri->anime->initial }}</span>
                                             @if ($entri->anime->poster_url)
-                                                <img src="{{ $entri->anime->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                                <img src="{{ $entri->anime->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
                                             @endif
                                         </span>
                                         <span class="mini-info">

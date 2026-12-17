@@ -60,14 +60,27 @@
     metaEl.textContent = meta.join(' · ');
 
     var poster = btn.getAttribute('data-poster');
+    var judulAnime = btn.getAttribute('data-judul') || 'Anime';
+    var fallbackEl = modal.querySelector('[data-modal-fallback]');
     if (poster) {
       posterImg.src = poster;
-      posterImg.alt = 'Poster ' + (btn.getAttribute('data-judul') || '');
-      posterWrap.hidden = false;
+      posterImg.alt = 'Poster ' + judulAnime;
+      posterImg.hidden = false;
+      if (fallbackEl) fallbackEl.hidden = true;
     } else {
       posterImg.removeAttribute('src');
-      posterWrap.hidden = true;
+      posterImg.hidden = true;
+      if (fallbackEl) {
+        var teks = judulAnime.trim().charAt(0).toUpperCase() || 'A';
+        var teksEl = fallbackEl.querySelector('[data-modal-fallback-text]');
+        if (teksEl) teksEl.textContent = teks;
+        var hue = 0;
+        for (var i = 0; i < judulAnime.length; i++) hue = (hue * 31 + judulAnime.charCodeAt(i)) % 360;
+        fallbackEl.style.setProperty('--fb-hue', String(hue));
+        fallbackEl.hidden = false;
+      }
     }
+    posterWrap.hidden = false;
 
     totalEl.textContent = totalEpisode > 0 ? String(totalEpisode) : '?';
     if (totalEpisode > 0) {

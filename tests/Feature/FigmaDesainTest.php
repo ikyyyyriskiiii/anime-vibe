@@ -186,7 +186,13 @@ class FigmaDesainTest extends TestCase
         $jikan->shouldReceive('halamanCepat')
             ->with('anime/52991/characters')
             ->once()
-            ->andReturn([['character' => ['name' => 'Frieren'], 'role' => 'Main']]);
+            ->andReturn([[
+                'character' => [
+                    'name' => 'Frieren',
+                    'images' => ['jpg' => ['image_url' => 'https://example.test/frieren.jpg']],
+                ],
+                'role' => 'Main',
+            ]]);
         $jikan->shouldReceive('halamanCepat')
             ->with('anime/52991/episodes', ['page' => 1])
             ->once()
@@ -199,6 +205,7 @@ class FigmaDesainTest extends TestCase
 
         $this->assertSame('Frieren', $hasil['characters'][0]['nama']);
         $this->assertSame('Main', $hasil['characters'][0]['peran']);
+        $this->assertSame('https://example.test/frieren.jpg', $hasil['characters'][0]['foto']);
         $this->assertSame(1, $hasil['episodes'][0]['nomor']);
         $this->assertSame('The Journey Ends', $hasil['episodes'][0]['judul']);
         $this->assertSame('Sep 29, 2023', $hasil['episodes'][0]['tanggal']);
@@ -258,6 +265,21 @@ class FigmaDesainTest extends TestCase
         $this->assertSame('Airing', $anilist['status_tayang']);
         $this->assertSame('fall', $anilist['musim']);
         $this->assertSame('Madhouse', $anilist['studio']);
+    }
+
+    public function test_anime_tanpa_poster_menampilkan_placeholder(): void
+    {
+        $anime = $this->buatAnime(['judul' => 'Tanpa Gambar', 'poster_url' => null]);
+
+        $this->get('/anime')
+            ->assertOk()
+            ->assertSee('poster-fallback', false)
+            ->assertDontSee('No Poster');
+
+        $this->get("/anime/{$anime->id}")
+            ->assertOk()
+            ->assertSee('poster-fallback', false)
+            ->assertSee('--fb-hue:', false);
     }
 
     public function test_halaman_statis_auth_dan_resource_api_baru(): void

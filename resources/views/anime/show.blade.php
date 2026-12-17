@@ -24,8 +24,9 @@
         <div class="hero-grad-bottom" aria-hidden="true"></div>
         <div class="container detail-banner-inner">
             <div class="detail-poster">
+                <span class="poster-fallback" style="--fb-hue: {{ $anime->placeholder_hue }}" aria-hidden="true">{{ $anime->initial }}</span>
                 @if ($anime->poster_url)
-                    <img src="{{ $anime->poster_url }}" alt="Poster {{ $anime->judul }}" referrerpolicy="no-referrer">
+                    <img src="{{ $anime->poster_url }}" alt="Poster {{ $anime->judul }}" referrerpolicy="no-referrer" onerror="this.remove()">
                 @endif
             </div>
             <div class="detail-info">
@@ -119,7 +120,12 @@
                     <div class="char-grid">
                         @foreach ($characters as $karakter)
                             <div class="char-card">
-                                <span class="char-avatar">{{ mb_strtoupper(mb_substr($karakter['nama'], 0, 1)) }}</span>
+                                <span class="char-avatar">
+                                    @if (! empty($karakter['foto']))
+                                        <img src="{{ $karakter['foto'] }}" alt="{{ $karakter['nama'] }}" referrerpolicy="no-referrer" onerror="this.remove()">
+                                    @endif
+                                    <span class="char-initial">{{ mb_strtoupper(mb_substr($karakter['nama'], 0, 1)) }}</span>
+                                </span>
                                 <span class="char-info">
                                     <span class="char-name">{{ $karakter['nama'] }}</span>
                                     <span class="char-role">{{ $karakter['peran'] }}</span>

@@ -169,7 +169,7 @@ class AniListService
      */
     public function detail(int $idMal): ?array
     {
-        $query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { characters(sort: [ROLE, RELEVANCE], perPage: 6) { edges { role node { name { full } } } } streamingEpisodes { title } episodes } }';
+        $query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { characters(sort: [ROLE, RELEVANCE], perPage: 6) { edges { role node { name { full } image { medium } } } } streamingEpisodes { title } episodes } }';
         $media = $this->queryMedia($query, ['idMal' => $idMal]);
         if ($media === null) {
             return null;
@@ -182,7 +182,11 @@ class AniListService
                 continue;
             }
             $peran = ($edge['role'] ?? '') === 'MAIN' ? 'Main' : 'Supporting';
-            $characters[] = ['nama' => $nama, 'peran' => $peran];
+            $characters[] = [
+                'nama' => $nama,
+                'peran' => $peran,
+                'foto' => $edge['node']['image']['medium'] ?? null,
+            ];
         }
 
         $episodes = [];

@@ -41,4 +41,18 @@ class Anime extends Model
     {
         return array_values(array_filter(array_map('trim', explode(',', (string) $this->genre))));
     }
+
+    /** Huruf awal judul untuk placeholder poster. */
+    public function getInitialAttribute(): string
+    {
+        $judul = trim((string) ($this->judul ?? 'A'));
+
+        return $judul !== '' ? mb_strtoupper(mb_substr($judul, 0, 1)) : 'A';
+    }
+
+    /** Warna gradien deterministik (0-359) untuk placeholder poster tanpa gambar. */
+    public function getPlaceholderHueAttribute(): int
+    {
+        return abs((int) crc32((string) ($this->judul ?? ''))) % 360;
+    }
 }

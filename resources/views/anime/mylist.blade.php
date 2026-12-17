@@ -106,10 +106,9 @@
                         data-episode-now="{{ $ditonton }}">
 
                         <a class="ml-poster" href="{{ route('anime.show', $a) }}">
+                            <span class="poster-fallback" style="--fb-hue: {{ $a->placeholder_hue }}" aria-hidden="true">{{ $a->initial }}</span>
                             @if ($a->poster_url)
-                                <img src="{{ $a->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-                            @else
-                                <span class="thumb-empty"></span>
+                                <img src="{{ $a->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
                             @endif
                         </a>
 

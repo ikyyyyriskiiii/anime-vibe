@@ -21,7 +21,8 @@
             @csrf
 
             <div class="modal-preview">
-                <span class="modal-poster" data-modal-poster-wrap hidden>
+                <span class="modal-poster" data-modal-poster-wrap>
+                    <span class="poster-fallback" data-modal-fallback data-fb-hue="" aria-hidden="true" hidden><span data-modal-fallback-text>A</span></span>
                     <img src="" alt="" data-modal-poster>
                 </span>
                 <div class="modal-preview-info">
