@@ -96,10 +96,6 @@
                     </label>
 
                     <button type="submit" class="btn btn-primary btn-block">Create account</button>
-
-                    <div class="auth-or" aria-hidden="true"><span>or</span></div>
-
-                    <button type="button" class="btn btn-secondary btn-block" disabled title="Google sign in belum tersedia">Continue with Google</button>
                 </form>
 
                 <p class="auth-foot">Already have an account? <a class="auth-link" href="{{ route('login') }}">Sign in</a></p>

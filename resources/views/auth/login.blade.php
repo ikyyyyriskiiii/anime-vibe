@@ -77,10 +77,6 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-block">Sign in</button>
-
-                    <div class="auth-or" aria-hidden="true"><span>or</span></div>
-
-                    <button type="button" class="btn btn-secondary btn-block" disabled title="Google sign in belum tersedia">Continue with Google</button>
                 </form>
 
                 <p class="auth-foot">Don't have an account? <a class="auth-link" href="{{ route('register') }}">Sign up</a></p>

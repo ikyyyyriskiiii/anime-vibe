@@ -270,7 +270,7 @@ class FigmaDesainTest extends TestCase
             ->assertOk()
             ->assertSee('Welcome back')
             ->assertSee('Forgot password?')
-            ->assertSee('Continue with Google');
+            ->assertDontSee('Continue with Google');
 
         $this->get('/daftar')
             ->assertOk()
