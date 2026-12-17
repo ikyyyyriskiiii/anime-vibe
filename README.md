@@ -219,8 +219,7 @@ Untuk login admin di lokal, isi `ADMIN_PASSWORD=` di `.env` dengan sandi pilihan
   git commit -m "fitur: ..."
   git push origin fitur-nama-teman
   ```
-- Penolakan akses (403/404) saat clone / Download ZIP artinya undangan belum diterima atau akun GitHub belum terdaftar sebagai collaborator.
-- Kalau teman hanya perlu **melihat/men-download kode**, cukup minta bikin akun GitHub lalu undang dengan izin **Read** — mereka tidak perlu git maupun push.
+- Karena repo sudah public, clone / Download ZIP tidak butuh undangan. Undangan **Write** hanya perlu bila teman ingin ikut push ke repo (dan `main` otomatis deploy ke Railway, jadi pakai branch + PR).
 
 ### 4) Kalau teman perlu akses Railway (dashboard / deploy manual)
 
