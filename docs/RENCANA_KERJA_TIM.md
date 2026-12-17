@@ -11,7 +11,7 @@ tanpa perlu bertanya dulu ke pemilik proyek.
 
 ## 0. Untuk Agent: Baca Ini Dulu
 
-1. Cari bagian **"2. Tugas per Orang"** sesuai pemilik agent kamu (A/B/C/D/E).
+1. Cari bagian **"3. Tugas per Orang"** sesuai pemilik agent kamu (A/B/C/D/E). Peran modul tiap orang dan posisinya ada di **bagian 2**.
 2. Pilih satu task yang statusnya `[ ] TODO` (atau `[~]` kalau kamu melanjutkan tugas yang sudah setengah jalan). Cek kolom **Depends** dulu: kalau dependency belum selesai, pilih task lain.
 3. Baca file yang disebut di task + bagian terkait di `docs/ARSITEKTUR.md` sebelum mengubah kode.
 4. Kerjakan hanya file di kolom **File**. Jangan refactor file lain di luar scope task.
@@ -40,12 +40,13 @@ tanpa perlu bertanya dulu ke pemilik proyek.
 **Link cepat antar bagian:**
 
 - [1. Ringkasan Kondisi](#1-ringkasan-kondisi)
-- [2. Tugas per Orang](#2-tugas-per-orang)
-- [3. Sudah Selesai (Jangan Dikerjakan Ulang)](#3-sudah-selesai-jangan-dikerjakan-ulang)
-- [4. Alur Git & Review](#4-alur-git--review)
-- [5. Definition of Done](#5-definition-of-done)
-- [6. Catatan Teknis / Jebakan](#6-catatan-teknis--jebakan)
-- [7. Cara Update Status](#7-cara-update-status)
+- [2. Peran Modul & Posisi Tiap Anggota](#2-peran-modul--posisi-tiap-anggota)
+- [3. Tugas per Orang](#3-tugas-per-orang)
+- [4. Sudah Selesai (Jangan Dikerjakan Ulang)](#4-sudah-selesai-jangan-dikerjakan-ulang)
+- [5. Alur Git & Review](#5-alur-git--review)
+- [6. Definition of Done](#6-definition-of-done)
+- [7. Catatan Teknis / Jebakan](#7-catatan-teknis--jebakan)
+- [8. Cara Update Status](#8-cara-update-status)
 
 ---
 
@@ -77,15 +78,71 @@ Angka nyata di database lokal (17 Des 2026):
 
 ---
 
-## 2. Tugas per Orang
+## 2. Peran Modul & Posisi Tiap Anggota
+
+Acuan: modul **"Panduan Proyek Akhir Pemrograman Web Lanjut" bagian 1 (Gambaran dan Aturan Main Peran)**.
+Modul membagi 6 peran: Ketua/integrator (P1-P3), Database (P4-P5), Integrasi API (P13 + Tutorial Guzzle),
+CRUD & validasi (P6-P7), Keamanan (P9-P10), File & API sendiri (P11-P12).
+
+Tim kita 5 orang: **Juli sebagai UI/UX Designer** (peran ini tidak ada di tabel peran modul, tapi dipakai
+karena tampilan web memakai desain Figma), plus 4 orang lain yang mengisi 6 peran modul. Sesuai aturan
+modul ("satu orang boleh memegang dua peran jika kelompok berisi 5 orang"), dua orang memegang dua peran:
+
+| Kode | Nama (isi di sini) | Peran modul | Materi acuan | Alasan berdasarkan kondisi web sekarang |
+|---|---|---|---|---|
+| **A** | **Juli** | UI/UX Designer (di luar tabel peran modul) | - (P1-P3 tampilan) | Desain web sudah dibuat di Figma dan dipakai seluruh halaman; Juli tetap review PR tampilan + dokumentasi visual |
+| **B** | (nama anggota B) | **Ketua / Integrator** | P1-P3 | Layout Blade (`layouts/app`, `_navbar`, `_toast`, partial `_card`) dan seluruh CSS/JS ada di tangan B; B juga yang menggabungkan branch anggota lain, cek PR tampilan bersama Juli, dan menyiapkan laptop demo |
+| **C** | (nama anggota C) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.240 anime, 11 judul kembar, 14.164 belum ber-`mal_id`, index minim. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
+| **D** | (nama anggota D) | **CRUD & Validasi + Keamanan** (2 peran) | P6-P7, P9-P10 | CRUD anime/ulasan/user_anime, validasi, flash, auth/register/login/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, 403 sudah jalan; sisanya melengkapi edit ulasan, reset password, throttle, aturan ulasan |
+| **E** | (nama anggota E) | **File & API Sendiri** | P11-P12 | Upload poster + foto ulasan, `storage:link`, endpoint `/api/anime` + `/api/anime/{anime}` + `AnimeResource` sudah ada; README, dokumentasi endpoint, test/deploy (bonus) = tanggung jawab E |
+
+### Yang harus dijelaskan tiap orang saat presentasi / tanya jawab
+
+Modul: "dosen dapat menunjuk anggota secara acak untuk menjelaskan bagian yang dipegangnya". Jadi tiap
+orang wajib membaca file berikut sebelum demo:
+
+| Kode | Bagian yang dijelaskan | File kode yang harus dikuasai |
+|---|---|---|
+| **A (Juli)** | Desain & tampilan: token warna/font, komponen (kartu, dropdown, modal, toast, animasi), mengapa tampilan seperti Figma, checklist tampilan & screenshot | `public/css/app.css`, `docs/DESIGN.md`, Figma AniVibe, `docs/screenshots/` |
+| **B** | Struktur proyek & layout: `layouts/app.blade.php`, partial navbar/footer/toast/modal, semua halaman Blade memakai `@extends`/`@include`, routing memakai `route()`/named route, aset CSS/JS, alur merge branch, laptop demo | `resources/views/layouts/*`, `resources/views/anime/*.blade.php`, `resources/views/auth/*`, `routes/web.php`, `public/js/*`, `public/css/app.css` |
+| **C** | Skema database & relasi (ERD: `users` 1-n `user_anime` n-1 `anime`, `users` 1-n `ulasan` n-1 `anime`), migration, model, seeder, eager loading `with()`; Service Guzzle (`JikanService`, `AniListService`, `AnimeApiService`), `.env`/`config/services.php`, timeout, try/catch `GuzzleException`, cache `Cache::remember`, alur API ke database (`simpanKatalog`, `katalogMusimBerjalan`, `detailTambahan`), switch `ANILIST_FALLBACK` | `database/migrations/*`, `database/seeders/DatabaseSeeder.php`, `app/Models/*`, `app/Services/*`, `config/services.php`, `app/Http/Controllers/AnimeController.php` (bagian `home`, `index`, `katalogMusimBerjalan`, `simpanKatalog`) |
+| **D** | CRUD + validasi: form create/edit/hapus anime, `old()`, pesan validasi Bahasa Indonesia, flash, konfirmasi hapus; Auth: register/login/logout, `role` middleware, Gate `kelola-anime` & `kelola-ulasan`, `@can`, halaman 403; CRUD My List (`user_anime` lewat modal, stepper progres, favorit) dan ulasan | `app/Http/Controllers/Auth/AuthController.php`, `app/Http/Controllers/UlasanController.php`, `app/Http/Controllers/AdminController.php`, `app/Http/Middleware/RoleMiddleware.php`, `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/AnimeController.php` (bagian CRUD & My List), `resources/views/anime/_form.blade.php`, `errors/403.blade.php` |
+| **E** | File & storage: upload poster (form master) + foto ulasan, validasi tipe/ukuran, hapus file lama; API sendiri: `routes/api.php`, `AnimeApiController`, `AnimeResource`, status 200/404 JSON; README (anggota + peran, API + tautan, langkah instalasi, akun uji, daftar endpoint), feature test, CI/deploy bonus | `app/Http/Controllers/AnimeController.php` (`store`/`update`/`destroy` bagian upload), `app/Http/Controllers/UlasanController.php` (upload foto), `app/Http/Controllers/Api/AnimeApiController.php`, `app/Http/Resources/AnimeResource.php`, `routes/api.php`, `README.md`, `tests/Feature/`, `.github/workflows/` |
+
+### Kesesuaian fitur wajib modul dengan kondisi web
+
+| No | Fitur wajib modul | Status sekarang | Penanggung jawab |
+|---|---|---|---|
+| 1 | MVC, routing, named route (tanpa closure) | Sudah: semua halaman lewat controller, semua link `route()` | B |
+| 2 | Blade layout & partial (`@yield`, navbar partial, `_form` dipakai ulang) | Sudah: `layouts/app`, `_navbar`, `_toast`, `anime/_card`, `anime/_form`, `anime/_modal-tambah` | B |
+| 3 | Migration & seeder: min 4 tabel, 3 FK, akun tiap role | Sudah: `users`, `anime`, `user_anime` (2 FK), `ulasan` (2 FK); seeder admin + user | C |
+| 4 | Model & relasi `hasMany`/`belongsTo`, `with()` tanpa N+1 | Sudah: `User/Anime/Ulasan/UserAnime`, eager loading di `myList`/`home`/`show`/`ApiController` | C |
+| 5 | CRUD minimal 3 entitas + validasi + `old()` + flash + konfirmasi hapus | Sudah: anime (admin), `user_anime` (tambah/edit/hapus via modal & My List), ulasan (tambah/edit/hapus); edit ulasan belum ditautkan (task `D-1`) | D |
+| 6 | Autentikasi register, login, logout; halaman olah data wajib login | Sudah: `AuthController`, middleware `auth`, throttle login | D |
+| 7 | Otorisasi 2 role, middleware role, minimal 1 Gate/`@can` | Sudah: role `admin`/`user`, `RoleMiddleware`, Gate `kelola-anime`, `kelola-ulasan`, halaman 403 | D |
+| 8 | Upload file + validasi tipe/ukuran, disk public, hapus file lama | Sudah: poster di form master, foto di ulasan, `storage:link` | E |
+| 9 | REST API sendiri min 2 GET + API Resource + 200/404 | Sudah: `GET /api/anime`, `GET /api/anime/{anime}`, `AnimeResource`/`UlasanResource`, 404 JSON | E |
+| 10 | Konsumsi API publik lewat Guzzle di Service, URL `.env` + `config/services.php`, timeout, try/catch, pesan ramah | Sudah: `JikanService` (utama) + `AniListService` (cadangan, switch `ANILIST_FALLBACK`), `config/services.php`, timeout, catch `GuzzleException`, pesan Indonesia saat gagal | C |
+| 11 | Alur "API ke database" lalu diolah (catatan, kategori, status, foto, dll.) | Sudah berjalan: search Jikan mengisi form master + auto-sync Catalog (`simpanKatalog`), olahan di `user_anime` (status, skor, progres, favorit) & ulasan (rating, komentar, foto). Catatan pribadi masih perlu diputuskan (`A-2`/`D-7`) | C + D |
+| Bonus | Cache `Cache::remember`, feature test, deploy online | Cache sudah (+3), 60 feature test lulus (+4), deploy online perlu verifikasi ulang (`E-4`, +3) | C / E |
+
+Catatan kepatuhan lain dari modul:
+
+- Laravel yang dipakai proyek: **Laravel 12.77.0**, PHP `^8.2` -> sesuai modul (Laravel 11/12, PHP 8.2+).
+- API utama yang didaftarkan di modul: **Jikan** (ada di daftar Bagian 2 modul). AniList hanya cadangan otomatis; kalau dosen bertanya, jelaskan bahwa Jikan tetap utama dan AniList cadangan saat Jikan gagal/timeout (bisa dimatikan lewat `ANILIST_FALLBACK=false`).
+- Modul meminta data contoh + akun uji siap di laptop demo agar tidak bergantung internet: pastikan sebelum demo DB lokal sudah terisi dan minimal 1 akun admin + 1 akun user dengan sandi yang diketahui tim (jangan taruh sandi di repo; catat di dokumen offline).
+
+---
+
+## 3. Tugas per Orang
 
 Format tiap task:
 
 - **Status**, **Depends**, **File**, **Kerjakan**, **Verifikasi**, **Selesai jika**, **Estimasi**
 
-### A — Juli (UI/UX Designer)
+### A — Juli (UI/UX Designer) — di luar 6 peran modul
 
-A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa desain Figma, spec/daftar temuan di dokumen ini atau di Figma, dan review PR tampilan. Agent yang mendampingi Juli boleh membantu menyiapkan spec/cek kontras, tapi keputusan akhir desain tetap di Juli.
+A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa desain Figma, spec/daftar temuan di dokumen ini atau di Figma, dan review PR tampilan. Agent yang mendampingi Juli boleh membantu menyiapkan spec/cek kontras, tapi keputusan akhir desain tetap di Juli. Untuk presentasi, Juli menjelaskan bagian tampilan/desain (lihat bagian 2).
 
 #### `A-1` Desain halaman Profil / Pengaturan akun (P1-02)
 - Status: `[ ] TODO`
@@ -140,11 +197,13 @@ A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa d
 #### `A-7` Review PR tampilan (rutin)
 - Status: `[~] berjalan`
 - Depends: -
-- Kerjakan: setiap PR yang mengubah UI wajib di-approve Juli (A) sebelum merge (lihat bagian 4).
+- Kerjakan: setiap PR yang mengubah UI wajib di-approve Juli (A) sebelum merge (lihat bagian 5).
 
 ---
 
-### B — Frontend Developer (Blade / CSS / JS)
+### B — Frontend Developer (Blade / CSS / JS) — peran modul: Ketua / Integrator (P1-P3)
+
+Tanggung jawab peran modul: proyek Laravel, layout Blade, menggabungkan kode semua anggota, menyiapkan laptop demo. Di kode: semua file tampilan/CSS/JS + koordinasi merge (lihat bagian 2).
 
 #### `B-1` Restyle halaman admin & ulasan (P0-04)
 - Status: `[ ] TODO`
@@ -247,7 +306,9 @@ A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa d
 
 ---
 
-### C — Backend Data & API
+### C — Backend Data & API — peran modul: Database (P4-P5) + Integrasi API (P13)
+
+Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & akun uji; Service class Guzzle, halaman pencarian data API, alur simpan API ke database (lihat bagian 2).
 
 #### `C-1` Gabungkan judul kembar & cegah duplikat baru (P0-01)
 - Status: `[ ] TODO`
@@ -326,7 +387,9 @@ A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa d
 
 ---
 
-### D — Backend Auth, Admin & Ulasan
+### D — Backend Auth, Admin & Ulasan — peran modul: CRUD & Validasi (P6-P7) + Keamanan (P9-P10)
+
+Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia, flash, konfirmasi hapus; login, register, logout, role, middleware, Gate/@can, halaman 403 (lihat bagian 2).
 
 #### `D-1` Tautkan tombol Edit ulasan (P0-06)
 - Status: `[ ] TODO`
@@ -402,7 +465,9 @@ A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa d
 
 ---
 
-### E — QA, DevOps & Dokumentasi
+### E — QA, DevOps & Dokumentasi — peran modul: File & API Sendiri (P11-P12)
+
+Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resource, README; ditambah QA/test/CI/deploy bonus (lihat bagian 2).
 
 #### `E-1` CI GitHub Actions (P2-08)
 - Status: `[ ] TODO`
@@ -467,7 +532,7 @@ A adalah Juli (pemilik produk). A tidak menulis kode aplikasi; output A berupa d
 
 ---
 
-## 3. Sudah Selesai (Jangan Dikerjakan Ulang)
+## 4. Sudah Selesai (Jangan Dikerjakan Ulang)
 
 | Fitur | Commit | Keterangan |
 |---|---|---|
@@ -495,7 +560,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 
 ---
 
-## 4. Alur Git & Review
+## 5. Alur Git & Review
 
 - Branch dari `main`: `feat/<ID>-slug` atau `fix/<ID>-slug`, contoh `feat/C-1-gabung-duplikat`, `fix/B-2-halaman-404`. Jangan commit langsung ke `main`.
 - Pesan commit gaya repo: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...` (boleh diawali ID task, mis. `feat(C-1): gabung judul kembar`).
@@ -509,7 +574,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 
 ---
 
-## 5. Definition of Done
+## 6. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
 2. `php artisan test` lulus (baseline 60 test; tambah test untuk tugas yang mengubah logika).
@@ -519,7 +584,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 
 ---
 
-## 6. Catatan Teknis / Jebakan
+## 7. Catatan Teknis / Jebakan
 
 - **Jalankan server lokal:** `php artisan serve --host=127.0.0.1 --port=8125` (Laragon lokal memakai PHP 8.1.10 sedangkan dependency butuh >= 8.2, jadi `http://anime-vibe.test` bisa 500; pakai `php` CLI yang versi 8.2+ atau `php artisan serve`).
 - **Jangan pakai `composer` dari PATH di Git Bash Windows** (rusak: "Could not open input file"); pakai `php "C:/ProgramData/ComposerSetup/bin/composer.phar" <args>` -> sesuaikan path di mesin masing-masing.
@@ -540,7 +605,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 
 ---
 
-## 7. Cara Update Status
+## 8. Cara Update Status
 
 Saat mengambil / menyelesaikan task, edit bagian task di dokumen ini:
 
