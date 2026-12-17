@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body data-jikan-search-url="{{ route('anime.cari-jikan') }}">
+@hasSection('auth-layout')
+    @yield('content')
+@else
     <div class="bg" aria-hidden="true">
         <div class="bg-poster">
             <img id="bg-poster-img" alt="" decoding="async" referrerpolicy="no-referrer">
@@ -78,6 +81,7 @@
             </div>
         </div>
     </footer>
+@endif
 
     @stack('scripts')
 </body>

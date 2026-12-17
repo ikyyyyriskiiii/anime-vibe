@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Anime;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,18 @@ class AuthController extends Controller
 {
     public function showRegister(): View
     {
-        return view('auth.register');
+        return view('auth.register', ['poster' => $this->posterAuth()]);
+    }
+
+    public function showLogin(): View
+    {
+        return view('auth.login', ['poster' => $this->posterAuth()]);
+    }
+
+    /** Poster lokal untuk panel visual halaman auth (tanpa memanggil API). */
+    private function posterAuth(): ?string
+    {
+        return Anime::whereNotNull('poster_url')->orderByDesc('skor')->orderByDesc('id')->value('poster_url');
     }
 
     public function register(Request $request): RedirectResponse
@@ -44,11 +56,6 @@ class AuthController extends Controller
         Auth::login($user);
 
         return redirect()->route('home')->with('success', 'Akun berhasil dibuat. Selamat datang!');
-    }
-
-    public function showLogin(): View
-    {
-        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse

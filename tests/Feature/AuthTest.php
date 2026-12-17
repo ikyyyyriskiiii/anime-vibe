@@ -74,4 +74,29 @@ class AuthTest extends TestCase
     {
         $this->get('/anime/create')->assertRedirect('/masuk');
     }
+
+    public function test_halaman_auth_menampilkan_error_validasi_dan_split_layout(): void
+    {
+        $this->get('/daftar')->assertOk()->assertSee('auth-screen', false)->assertSee('auth-visual', false);
+
+        $this->followingRedirects()->from('/daftar')->post('/daftar', [
+            'name' => '',
+            'email' => 'bukan-email',
+            'password' => '123',
+            'password_confirmation' => '456',
+        ])->assertSee('Nama wajib diisi.')->assertSee('Format email tidak valid.');
+    }
+
+    public function test_halaman_login_menampilkan_pesan_kredensial_salah(): void
+    {
+        User::factory()->create([
+            'email' => 'login@example.com',
+            'password' => bcrypt('secret123'),
+        ]);
+
+        $this->followingRedirects()->from('/masuk')->post('/masuk', [
+            'email' => 'login@example.com',
+            'password' => 'salah',
+        ])->assertSee('Email atau kata sandi salah.');
+    }
 }
