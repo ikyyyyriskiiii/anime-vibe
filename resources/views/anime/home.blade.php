@@ -98,7 +98,7 @@
 
     {{-- IN SEASON --}}
     @if ($inSeason->isNotEmpty())
-        <section class="section">
+        <section class="section" data-reveal>
             <div class="container">
                 <div class="section-head">
                     <h2 class="section-title">In Season</h2>
@@ -118,7 +118,7 @@
 
     {{-- TOP ANIME --}}
     @if ($topWeekly->isNotEmpty())
-        <section class="section section-top">
+        <section class="section section-top" data-reveal>
             <div class="container">
                 <div class="section-head section-head-tabs">
                     <h2 class="section-title">Top Anime</h2>
@@ -173,7 +173,7 @@
 
     {{-- PERSONAL (khusus user login) --}}
     @auth
-        <section class="section section-personal">
+        <section class="section section-personal" data-reveal>
             <div class="container">
                 <div class="section-head">
                     <h2 class="section-title">My List</h2>
@@ -246,7 +246,7 @@
 
     {{-- CTA (tamu) --}}
     @guest
-        <section class="cta-section">
+        <section class="cta-section" data-reveal>
             <div class="container">
                 <div class="cta-card">
                     <p class="cta-eyebrow">COMPLETELY FREE</p>

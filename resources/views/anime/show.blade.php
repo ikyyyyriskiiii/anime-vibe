@@ -108,14 +108,14 @@
     <div class="container detail-content">
         <div class="detail-main">
             @if ($anime->sinopsis)
-                <section class="detail-section">
+                <section class="detail-section" data-reveal>
                     <h2 class="block-title">Synopsis</h2>
                     <p class="synopsis-text">{{ $anime->sinopsis }}</p>
                 </section>
             @endif
 
             @if ($characters !== [])
-                <section class="detail-section">
+                <section class="detail-section" data-reveal>
                     <h2 class="block-title">Characters</h2>
                     <div class="char-grid">
                         @foreach ($characters as $karakter)
@@ -137,7 +137,7 @@
             @endif
 
             @if ($characters !== [] || $episodes !== [])
-                <section class="detail-section" id="episodes">
+                <section class="detail-section" data-reveal id="episodes">
                     <div class="block-head">
                         <h2 class="block-title">Episodes</h2>
                         @if (count($episodes) > 6)
@@ -166,7 +166,7 @@
             @endif
 
             @if ($trailerTersedia)
-                <section class="detail-section" id="trailer">
+                <section class="detail-section" data-reveal id="trailer">
                     <h2 class="block-title">Trailer</h2>
                     <div class="trailer-frame">
                         <iframe src="https://www.youtube.com/embed/{{ $anime->trailer_youtube_id }}" title="Trailer {{ $anime->judul }}" loading="lazy" allowfullscreen></iframe>
@@ -175,13 +175,13 @@
             @endif
 
             @if ($myEntry && $myEntry->catatan)
-                <section class="detail-section">
+                <section class="detail-section" data-reveal>
                     <h2 class="block-title">Catatan</h2>
                     <div class="note-panel">{{ $myEntry->catatan }}</div>
                 </section>
             @endif
 
-            <section class="detail-section" id="ulasan">
+            <section class="detail-section" data-reveal id="ulasan">
                 <div class="block-head">
                     <h2 class="block-title">Ulasan ({{ $anime->ulasan->count() }})</h2>
                     @auth
@@ -233,7 +233,7 @@
         </div>
 
         @if ($related->isNotEmpty())
-            <section class="detail-section detail-related">
+            <section class="detail-section detail-related" data-reveal>
                 <h2 class="block-title">Related Anime</h2>
                 <div class="cards-grid cards-grid-4">
                     @foreach ($related as $item)

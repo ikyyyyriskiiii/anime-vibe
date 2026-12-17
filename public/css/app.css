@@ -34,6 +34,12 @@
     --font-display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
     --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-brand: "Bitcount", var(--font-ui);
+
+    /* Motion tokens (ui-ux-pro-max: animasi halus & sederhana, 150-400ms) */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 150ms;
+    --dur-med: 250ms;
+    --dur-reveal: 400ms;
 }
 
 *,
@@ -92,6 +98,125 @@ h1, h2, h3, h4, p {
 :focus-visible {
     outline: 2px solid var(--primary-text);
     outline-offset: 2px;
+}
+
+/* ============================ MOTION (animasi halus) ============================ */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes menuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes modalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes posterIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Scroll reveal: hanya aktif kalau JS jalan (kelas .js di <html>),
+   jadi konten tetap terbaca tanpa JS. */
+.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity var(--dur-reveal) var(--ease-out),
+        transform var(--dur-reveal) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-slide.is-active .hero-content > * {
+        animation: fadeUp 0.42s var(--ease-out) both;
+    }
+
+    .hero-slide.is-active .hero-content > *:nth-child(1) { animation-delay: 40ms; }
+    .hero-slide.is-active .hero-content > *:nth-child(2) { animation-delay: 80ms; }
+    .hero-slide.is-active .hero-content > *:nth-child(3) { animation-delay: 120ms; }
+    .hero-slide.is-active .hero-content > *:nth-child(4) { animation-delay: 160ms; }
+    .hero-slide.is-active .hero-content > *:nth-child(5) { animation-delay: 200ms; }
+    .hero-slide.is-active .hero-content > *:nth-child(6) { animation-delay: 240ms; }
+
+    .detail-banner-inner {
+        animation: fadeUp 0.45s var(--ease-out) both;
+    }
+
+    .auth-form-wrap {
+        animation: fadeUp 0.45s var(--ease-out) both;
+    }
+
+    .auth-quote {
+        animation: fadeUp 0.5s var(--ease-out) 120ms both;
+    }
+
+    .auth-poster {
+        animation: posterIn 0.5s var(--ease-out) both;
+    }
+
+    .auth-poster:nth-of-type(2) { animation-delay: 60ms; }
+    .auth-poster:nth-of-type(3) { animation-delay: 120ms; }
+    .auth-poster:nth-of-type(4) { animation-delay: 180ms; }
+    .auth-poster:nth-of-type(5) { animation-delay: 240ms; }
+    .auth-poster:nth-of-type(6) { animation-delay: 300ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .js [data-reveal],
+    .js [data-reveal].is-visible {
+        opacity: 1 !important;
+        transform: none !important;
+    }
 }
 
 .inline-form {
@@ -217,7 +342,7 @@ select option {
     font-weight: 600;
 }
 
-.nav-link.is-active::after {
+.nav-link::after {
     content: "";
     position: absolute;
     left: 0;
@@ -226,6 +351,13 @@ select option {
     height: 2px;
     border-radius: 2px;
     background: var(--primary);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-med) var(--ease-out);
+}
+
+.nav-link.is-active::after {
+    transform: scaleX(1);
 }
 
 .nav-right {
@@ -347,6 +479,7 @@ select option {
     flex-direction: column;
     gap: 2px;
     z-index: 70;
+    animation: menuIn var(--dur-fast) var(--ease-out);
 }
 
 .user-dropdown a,
@@ -403,11 +536,15 @@ select option {
     line-height: 1;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s ease;
 }
 
 .btn:hover {
     background: var(--surface-hover);
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.98);
 }
 
 .btn-primary {
@@ -461,6 +598,118 @@ select option {
 .btn[disabled] {
     opacity: 0.55;
     cursor: not-allowed;
+}
+
+/* ============================ TOAST (notifikasi mengambang) ============================ */
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(18px);
+    }
+}
+
+.toast-stack {
+    position: fixed;
+    top: 88px;
+    right: 24px;
+    z-index: 130;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 12px 12px 14px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    animation: toastIn 0.28s var(--ease-out);
+}
+
+.toast.is-hiding {
+    animation: toastOut 0.22s ease-in forwards;
+}
+
+.toast-icon {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin-top: 1px;
+    border-radius: var(--radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toast-sukses .toast-icon {
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+}
+
+.toast-error .toast-icon {
+    background: rgba(248, 113, 113, 0.16);
+    color: var(--danger);
+}
+
+.toast-text {
+    flex: 1;
+    padding-top: 1px;
+}
+
+.toast-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.toast-close:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+@media (max-width: 600px) {
+    .toast-stack {
+        top: 76px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+    }
 }
 
 /* ============================ ALERTS ============================ */
@@ -775,6 +1024,11 @@ a.chip:hover {
     flex-direction: column;
     gap: 8px;
     min-width: 0;
+    transition: transform var(--dur-med) var(--ease-out);
+}
+
+.card:hover {
+    transform: translateY(-2px);
 }
 
 .card-poster-wrap {
@@ -920,6 +1174,7 @@ a.chip:hover {
     font-weight: 600;
     color: var(--text-secondary);
     cursor: pointer;
+    transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .tab.is-active {
@@ -1358,6 +1613,11 @@ a.chip:hover {
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform 0.12s ease;
+}
+
+.filter-pill:active {
+    transform: scale(0.97);
 }
 
 .filter-pill:first-child {
@@ -1436,6 +1696,7 @@ a.chip:hover {
     font-weight: 600;
     cursor: pointer;
     user-select: none;
+    transition: background var(--dur-fast) ease;
 }
 
 .sort-select:hover {
@@ -1496,6 +1757,7 @@ a.chip:hover {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    animation: menuIn var(--dur-fast) var(--ease-out);
 }
 
 .dropdown-menu-right {
@@ -1688,7 +1950,11 @@ a.chip:hover {
     justify-content: center;
     font-size: 13px;
     font-weight: 600;
-    transition: background 0.15s;
+    transition: background var(--dur-fast) ease, transform 0.12s ease;
+}
+
+.page-btn:active {
+    transform: scale(0.96);
 }
 
 .page-btn:hover {
@@ -2196,6 +2462,7 @@ a.chip:hover {
     font-size: 14px;
     font-weight: 600;
     color: var(--text-secondary);
+    transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
 .ml-tab:hover {
@@ -2325,7 +2592,7 @@ a.chip:hover {
     height: 100%;
     border-radius: var(--radius-full);
     background: var(--primary);
-    transition: width 0.2s;
+    transition: width var(--dur-med) var(--ease-out);
 }
 
 .ml-stepper {
@@ -2348,6 +2615,11 @@ a.chip:hover {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: background var(--dur-fast) ease, transform 0.12s ease;
+}
+
+.step-btn:active {
+    transform: scale(0.92);
 }
 
 .step-btn:hover {
@@ -2386,10 +2658,15 @@ a.chip:hover {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    transition: background var(--dur-fast) ease, transform 0.12s ease;
 }
 
 .ml-status:hover {
     background: var(--surface-hover);
+}
+
+.ml-status:active {
+    transform: scale(0.97);
 }
 
 .ml-status svg {
@@ -2480,6 +2757,7 @@ a.chip:hover {
     overflow-y: auto;
     background: rgba(0, 0, 0, 0.68);
     backdrop-filter: blur(4px);
+    animation: fadeIn var(--dur-fast) ease-out;
 }
 
 .modal-card {
@@ -2494,6 +2772,7 @@ a.chip:hover {
     display: flex;
     flex-direction: column;
     gap: 18px;
+    animation: modalIn 0.22s var(--ease-out);
 }
 
 .modal-head {
@@ -2662,6 +2941,11 @@ a.chip:hover {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform 0.12s ease;
+}
+
+.score-btn:active {
+    transform: scale(0.95);
 }
 
 .score-btn:hover {

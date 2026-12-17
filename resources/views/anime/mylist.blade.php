@@ -10,7 +10,7 @@
             <span>My List</span>
         </nav>
 
-        <header class="page-head page-head-row">
+        <header class="page-head page-head-row" data-reveal>
             <div>
                 <h1 class="page-title">My List</h1>
                 <p class="page-subtitle">Track everything you watch, your scores, and your progress.</p>
@@ -21,7 +21,7 @@
             </a>
         </header>
 
-        <div class="ml-stats">
+        <div class="ml-stats" data-reveal>
             <div class="ml-stat"><strong>{{ $stats['total'] }}</strong><span>TOTAL</span></div>
             <div class="ml-stat"><strong>{{ $stats['sedang'] }}</strong><span>WATCHING</span></div>
             <div class="ml-stat"><strong>{{ $stats['selesai'] }}</strong><span>COMPLETED</span></div>
@@ -46,7 +46,7 @@
             $labelSort = ['skor' => 'Sort: Score', 'judul' => 'Sort: Title', 'progres' => 'Sort: Progress', 'baru' => 'Sort: Updated'][$sort] ?? 'Sort: Score';
         @endphp
 
-        <div class="ml-toolbar">
+        <div class="ml-toolbar" data-reveal>
             <div class="ml-tabs">
                 <a class="ml-tab {{ $status === '' ? 'is-active' : '' }}" href="{{ route('my-list', array_filter(['q' => $q, 'sort' => $sort])) }}">All</a>
                 @foreach (['Sedang ditonton', 'Selesai', 'Belum ditonton', 'Ditunda', 'Dibatalkan'] as $s)
@@ -79,13 +79,13 @@
         </div>
 
         @if ($daftar->isEmpty())
-            <div class="empty-panel">
+            <div class="empty-panel" data-reveal>
                 <h2>My List masih kosong</h2>
                 <p>Tambahkan anime dari Catalog untuk mulai melacak progresmu.</p>
                 <a class="btn btn-primary" href="{{ route('anime.index') }}">Browse Anime</a>
             </div>
         @else
-            <div class="ml-rows">
+            <div class="ml-rows" data-reveal>
                 @foreach ($daftar as $entri)
                     @php
                         $a = $entri->anime;

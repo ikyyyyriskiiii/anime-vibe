@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'AniVibe')</title>
+    <script>document.documentElement.classList.add('js');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bitcount:wght@300&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,17 +21,6 @@
         </header>
 
         <main class="site-main">
-            @if (session('success') || session('sukses'))
-                <div class="container">
-                    <div class="alert alert-sukses" role="status">{{ session('success') ?? session('sukses') }}</div>
-                </div>
-            @endif
-            @if (session('error'))
-                <div class="container">
-                    <div class="alert alert-error" role="alert">{{ session('error') }}</div>
-                </div>
-            @endif
-
             @yield('content')
         </main>
 
@@ -92,9 +82,12 @@
         @if (auth()->check())
             @include('anime._modal-tambah')
         @endif
+        @include('layouts._toast')
     @endif
 
     <script src="{{ asset('js/dropdown.js') }}" defer></script>
+    <script src="{{ asset('js/motion.js') }}" defer></script>
+    <script src="{{ asset('js/toast.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

@@ -320,7 +320,9 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - `<html lang="id">`, meta csrf, Google Fonts (Bebas Neue, Bitcount 300, Plus Jakarta Sans), CSS `public/css/app.css`.
 - `<body class="@yield('body-class')" data-jikan-search-url="...">` (dipakai `anime-form.js`).
 - Halaman auth memakai `@section('auth-layout','1')` sehingga header/footer tidak dirender (`@hasSection('auth-layout')`).
-- Struktur normal: `header.site-header` (`@include('layouts._navbar')`) -> `main.site-main` (alert flash `success`/`sukses`/`error`) -> `@yield('content')` -> `footer.site-footer` (4 kolom: Browse, Genres, Season {{ tahun }}, Formats + baris legal Powered by Jikan API / Privacy Policy / Terms of Use) -> `@if(auth) @include('anime._modal-tambah')` -> `@stack('scripts')`.
+- Struktur normal: `header.site-header` (`@include('layouts._navbar')`) -> `main.site-main` -> `@yield('content')` -> `footer.site-footer` (4 kolom: Browse, Genres, Season {{ tahun }}, Formats + baris legal Powered by Jikan API / Privacy Policy / Terms of Use) -> `@if(auth) @include('anime._modal-tambah')` -> `@include('layouts._toast')` -> `@stack('scripts')`.
+- Flash message `success`/`sukses`/`error` dirender sebagai toast mengambang di kanan atas (`layouts/_toast.blade.php` + `public/js/toast.js`): tidak mendorong konten, otomatis hilang setelah 4 dtk (sukses) / 5 dtk (error), bisa ditutup manual, berhenti sementara saat hover, animasi masuk/keluar `toastIn`/`toastOut`. Halaman auth tetap memakai alert inline untuk error validasi.
+- Animasi (ui-ux-pro-max): token `--ease-out`, `--dur-fast/med/reveal`; scroll reveal `[data-reveal]` (opacity + translateY 12px, 400ms) lewat `public/js/motion.js` dengan `IntersectionObserver`, aktif hanya jika `<html class="js">` (inline script di head) sehingga konten tetap tampil tanpa JS; stagger hero content 40-240ms; animasi modal, dropdown, card hover lift, tombol `:active`; semua dimatikan otomatis saat `prefers-reduced-motion: reduce`.
 - `_navbar.blade.php`: brand Bitcount "AniVibe", link `Popular` (`/anime`), `Seasonal` (`/anime?musim=<musim berjalan>`), `Upcoming` (`/anime?status_tayang=Upcoming`), `Top Airing` (`/anime?status_tayang=Airing`), `My List` (auth, aktif di `my-list`); search input 220x40 ke `anime.index?q=`; auth: divider + `.user-chip` (avatar inisial + nama + chevron) dengan dropdown gelap (radius 12, item 13px hover surface-hover, separator sebelum Sign out berwarna danger); guest: `Sign in` + `Sign up` (primary kecil).
 
 ### Home (`/`, `anime/home.blade.php`)
@@ -376,7 +378,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - `errors/403.blade.php` dipakai untuk `abort(403)` dari `RoleMiddleware` maupun `Gate::authorize`.
 
 ### JS publik
-- `public/js/dropdown.js` (tutup dropdown katalog/user menu saat klik luar/Escape, satu menu terbuka), `public/js/home.js` (hero slider + tab Top Anime), `public/js/add-to-list.js` (modal), `public/js/my-list.js` (progres & favorit AJAX di My List), `public/js/detail.js` (toggle daftar episode), `public/js/auth.js` (toggle password), `public/js/anime-form.js` (pencarian Jikan di form master). `anime-index.js` dan `anime-import.js` lama sudah dihapus.
+- `public/js/dropdown.js` (tutup dropdown katalog/user menu saat klik luar/Escape, satu menu terbuka), `public/js/motion.js` (scroll reveal `[data-reveal]` + stagger grup `[data-reveal-group]`, hormati reduced motion), `public/js/toast.js` (auto-dismiss toast flash + tombol tutup + pause saat hover), `public/js/home.js` (hero slider + tab Top Anime), `public/js/add-to-list.js` (modal), `public/js/my-list.js` (progres & favorit AJAX di My List), `public/js/detail.js` (toggle daftar episode), `public/js/auth.js` (toggle password), `public/js/anime-form.js` (pencarian Jikan di form master). `anime-index.js` dan `anime-import.js` lama sudah dihapus.
 
 ---
 

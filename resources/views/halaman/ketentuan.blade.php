@@ -4,12 +4,12 @@
 
 @section('content')
     <div class="container page-narrow">
-        <header class="page-head">
+        <header class="page-head" data-reveal>
             <h1 class="page-title">Terms of Use</h1>
             <p class="page-subtitle">Ketentuan penggunaan AniVibe.</p>
         </header>
 
-        <div class="panel prose-panel">
+        <div class="panel prose-panel" data-reveal>
             <h2>Penggunaan layanan</h2>
             <p>AniVibe adalah aplikasi pelacak daftar anime pribadi. Kamu setuju menggunakan layanan ini untuk keperluan pribadi dan tidak menyalahgunakan fitur ulasan atau data katalog.</p>
 

@@ -267,6 +267,23 @@ class FigmaDesainTest extends TestCase
         $this->assertSame('Madhouse', $anilist['studio']);
     }
 
+    public function test_flash_message_tampil_sebagai_toast(): void
+    {
+        $this->withSession(['success' => 'Berhasil masuk.'])
+            ->get('/')
+            ->assertOk()
+            ->assertSee('toast-stack', false)
+            ->assertSee('toast toast-sukses', false)
+            ->assertSee('Berhasil masuk.')
+            ->assertDontSee('alert-sukses', false);
+
+        $this->withSession(['error' => 'Email atau kata sandi salah.'])
+            ->get('/')
+            ->assertOk()
+            ->assertSee('toast toast-error', false)
+            ->assertSee('Email atau kata sandi salah.');
+    }
+
     public function test_anime_tanpa_poster_menampilkan_placeholder(): void
     {
         $anime = $this->buatAnime(['judul' => 'Tanpa Gambar', 'poster_url' => null]);

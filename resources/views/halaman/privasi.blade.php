@@ -4,12 +4,12 @@
 
 @section('content')
     <div class="container page-narrow">
-        <header class="page-head">
+        <header class="page-head" data-reveal>
             <h1 class="page-title">Privacy Policy</h1>
             <p class="page-subtitle">Bagaimana AniVibe menangani datamu.</p>
         </header>
 
-        <div class="panel prose-panel">
+        <div class="panel prose-panel" data-reveal>
             <h2>Data yang disimpan</h2>
             <p>AniVibe menyimpan nama, alamat email, dan kata sandi terenkripsi untuk akunmu, serta data daftar pribadi (status, progres episode, skor, favorit) dan ulasan yang kamu tulis.</p>
 

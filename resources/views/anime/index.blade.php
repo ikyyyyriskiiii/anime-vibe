@@ -10,7 +10,7 @@
             <span>{{ $q !== '' ? 'Search results' : 'Most Popular' }}</span>
         </nav>
 
-        <header class="page-head">
+        <header class="page-head" data-reveal>
             <h1 class="page-title">{{ $q !== '' ? 'Search results' : 'Most Popular' }}</h1>
             <p class="page-subtitle">
                 @if ($q !== '')
@@ -49,7 +49,7 @@
             $filterAktif = $genre !== '' || $tipe !== '' || $statusTayang !== '' || $musim !== '' || $tahun !== '';
         @endphp
 
-        <div class="catalog-toolbar">
+        <div class="catalog-toolbar" data-reveal>
             <div class="filter-pills">
                 <a class="filter-pill {{ ! $filterAktif ? 'is-active' : '' }}" href="{{ route('anime.index', array_filter(['q' => $q, 'sort' => $sort === 'skor' ? '' : $sort])) }}">All</a>
 
@@ -152,13 +152,13 @@
         </div>
 
         @if ($anime->isEmpty())
-            <div class="empty-panel">
+            <div class="empty-panel" data-reveal>
                 <h2>Tidak ada anime ditemukan</h2>
                 <p>Coba kata kunci lain atau reset filter.</p>
                 <a class="btn btn-primary" href="{{ route('anime.index') }}">Lihat semua anime</a>
             </div>
         @else
-            <div class="catalog-grid">
+            <div class="catalog-grid" data-reveal>
                 @foreach ($anime as $item)
                     <div class="catalog-card" data-anime-id="{{ $item->id }}">
                         @include('anime._card', ['item' => $item])
