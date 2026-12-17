@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $demoPassword = (string) env('DEMO_PASSWORD', 'password');
+        $demoPassword = (string) (env('DEMO_PASSWORD') ?: 'password');
 
         $admin = User::updateOrCreate(
             ['email' => 'admin@animevibe.test'],
