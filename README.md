@@ -186,9 +186,12 @@ Repo GitHub sudah **private**, jadi hanya pemilik (`ikyyyyriskiiii`) dan orang y
 
 ### 1) Undang teman sebagai kolaborator GitHub
 
+Temanmu **wajib punya akun GitHub gratis** (cukup daftar di `https://github.com/signup` pakai email, tanpa perlu install git). Tanpa akun GitHub, repo private tidak bisa diundang.
+
 1. Buka `https://github.com/ikyyyyriskiiii/anime-vibe/settings/access` → **Add people**.
-2. Masukkan username GitHub temanmu, pilih izin **Write** (bisa push ke repo) → kirim undangan.
-3. Temanmu menekan **Accept invitation** di email / notifikasi GitHub.
+2. Masukkan **username GitHub** temanmu (bukan email), pilih izin **Write** (bisa push ke repo) → kirim undangan.
+3. Temanmu login ke GitHub lalu menekan **Accept invitation** di email / notifikasi GitHub.
+4. Setelah menerima, temanmu bisa langsung melihat kode lewat tombol **Code → Download ZIP** di halaman repo — tanpa git. Untuk ikut mengubah kode, ikuti langkah clone di bawah.
 
 ### 2) Teman meng-clone dan menjalankan secara lokal
 
@@ -216,7 +219,8 @@ Untuk login admin di lokal, isi `ADMIN_PASSWORD=` di `.env` dengan sandi admin d
   git commit -m "fitur: ..."
   git push origin fitur-nama-teman
   ```
-- Penolakan akses (403/404) saat clone artinya undangan belum diterima atau akun GitHub belum terdaftar sebagai collaborator.
+- Penolakan akses (403/404) saat clone / Download ZIP artinya undangan belum diterima atau akun GitHub belum terdaftar sebagai collaborator.
+- Kalau teman hanya perlu **melihat/men-download kode**, cukup minta bikin akun GitHub lalu undang dengan izin **Read** — mereka tidak perlu git maupun push.
 
 ### 4) Kalau teman perlu akses Railway (dashboard / deploy manual)
 
