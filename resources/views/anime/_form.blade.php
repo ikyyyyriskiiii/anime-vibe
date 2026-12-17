@@ -9,7 +9,7 @@
     </div>
 @endif
 
-<div class="anilist-search panel">
+<div class="anilist-search">
     <label for="anilist-q">Cari dari Jikan / MyAnimeList (cadangan AniList, isi otomatis)</label>
     <div class="anilist-row">
         <input id="anilist-q" type="search" placeholder="contoh: Frieren" autocomplete="off">

@@ -9,21 +9,23 @@
     </div>
 @endif
 
-<form class="panel form" action="{{ $action }}" method="POST" enctype="multipart/form-data">
+<form class="form" action="{{ $action }}" method="POST" enctype="multipart/form-data">
     @csrf
     @if ($method !== 'POST')
         @method($method)
     @endif
 
-    <p class="field">
-        <label for="rating">Rating (1 - 10)</label>
-        <input id="rating" type="number" name="rating" min="1" max="10" value="{{ old('rating', $ulasan->rating ?? 8) }}" required>
-    </p>
-    <p class="field">
-        <label for="tanggal_tonton">Tanggal tonton</label>
-        <input id="tanggal_tonton" type="date" name="tanggal_tonton"
-               value="{{ old('tanggal_tonton', isset($ulasan) && $ulasan->tanggal_tonton ? $ulasan->tanggal_tonton->toDateString() : '') }}">
-    </p>
+    <div class="form-grid">
+        <p class="field">
+            <label for="rating">Rating (1 - 10)</label>
+            <input id="rating" type="number" name="rating" min="1" max="10" value="{{ old('rating', $ulasan->rating ?? 8) }}" required>
+        </p>
+        <p class="field">
+            <label for="tanggal_tonton">Tanggal tonton</label>
+            <input id="tanggal_tonton" type="date" name="tanggal_tonton"
+                   value="{{ old('tanggal_tonton', isset($ulasan) && $ulasan->tanggal_tonton ? $ulasan->tanggal_tonton->toDateString() : '') }}">
+        </p>
+    </div>
     <p class="field">
         <label for="komentar">Komentar</label>
         <textarea id="komentar" name="komentar" rows="3" maxlength="1000">{{ old('komentar', $ulasan->komentar ?? '') }}</textarea>

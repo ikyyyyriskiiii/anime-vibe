@@ -1,13 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Impor dari Jikan')
+@section('title', 'Impor dari Jikan - AniVibe')
 
 @section('content')
     <div class="page-head">
         <div>
-            <a href="{{ route('anime.index') }}" class="back-link muted small">&larr; Kembali ke koleksi</a>
-            <h1>Impor dari Jikan (MyAnimeList)</h1>
-            <p class="muted">Sumber utama Jikan; jika Jikan tidak bisa dihubungi, pencarian otomatis memakai AniList.</p>
+            <a href="{{ route('anime.index') }}" class="back-link">&larr; Kembali ke koleksi</a>
+            <span class="eyebrow-badge">Impor massal</span>
+            <h1>Impor dari Jikan</h1>
+            <p class="muted">Sumber utama Jikan (MyAnimeList); jika Jikan tidak bisa dihubungi, pencarian otomatis memakai AniList.</p>
         </div>
     </div>
 

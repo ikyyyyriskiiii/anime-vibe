@@ -1,16 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Anime')
+@section('title', 'Edit Anime - AniVibe')
 
 @section('content')
     <div class="page-head">
         <div>
-            <a href="{{ route('anime.index') }}" class="back-link muted small">&larr; Kembali ke koleksi</a>
-            <h1>Edit Anime</h1>
+            <a href="{{ route('anime.index') }}" class="back-link">&larr; Kembali ke koleksi</a>
+            <span class="eyebrow-badge">Form anime</span>
+            <h1>Edit anime</h1>
         </div>
     </div>
 
-    <form class="panel form" action="{{ route('anime.update', $anime) }}" method="POST" enctype="multipart/form-data">
+    <form class="form" action="{{ route('anime.update', $anime) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         @include('anime._form', ['submitLabel' => 'Perbarui'])

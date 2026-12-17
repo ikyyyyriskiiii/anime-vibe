@@ -1,16 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Pengguna')
+@section('title', 'Kelola Pengguna - AniVibe')
 
 @section('content')
     <div class="page-head">
         <div>
-            <h1>Kelola Pengguna</h1>
-            <p class="muted small">Halaman khusus admin.</p>
+            <span class="eyebrow-badge">Admin</span>
+            <h1>Kelola pengguna</h1>
+            <p class="muted">Halaman khusus admin.</p>
         </div>
     </div>
 
-    <div class="panel">
+    <div class="table-panel">
         <table class="table">
             <thead>
                 <tr>
@@ -27,7 +28,7 @@
                     <tr>
                         <td>{{ $u->name }}</td>
                         <td>{{ $u->email }}</td>
-                        <td><span class="badge">{{ $u->role }}</span></td>
+                        <td><span class="badge {{ $u->role === 'admin' ? 'badge-fav' : '' }}">{{ $u->role }}</span></td>
                         <td>{{ $u->rak_count }}</td>
                         <td>{{ $u->ulasan_count }}</td>
                         <td>

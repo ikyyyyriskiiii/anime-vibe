@@ -9,7 +9,7 @@
     </div>
 @endif
 
-<form class="panel form" action="{{ $rak ? route('rak.update', $rak) : route('rak.store') }}" method="POST">
+<form class="form" action="{{ $rak ? route('rak.update', $rak) : route('rak.store') }}" method="POST">
     @csrf
     @if ($rak)
         @method('PUT')

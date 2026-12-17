@@ -1,13 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Rak Baru')
+@section('title', 'Rak Baru - AniVibe')
 @section('main-class', 'page narrow')
 
 @section('content')
     <div class="page-head">
         <div>
-            <a href="{{ route('rak.index') }}" class="back-link muted small">&larr; Kembali ke rak</a>
-            <h1>Rak Baru</h1>
+            <a href="{{ route('rak.index') }}" class="back-link">&larr; Kembali ke rak</a>
+            <span class="eyebrow-badge">Rak pribadi</span>
+            <h1>Rak baru</h1>
         </div>
     </div>
 
