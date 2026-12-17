@@ -10,6 +10,7 @@ Sudah ada (desktop 1440x900): `01-beranda.png`, `02-catalog.png`, `03-detail-ani
 
 Belum ada (perlu login / setelah task selesai): `04-my-list.png`, `07-modal-tambah.png`,
 `08-admin-form.png`, `09-admin-pengguna.png`, `10-ulasan-edit.png`, `12-404.png` (menunggu task `B-2`).
+Isi folder saat ini: 7 PNG (6 desktop 1440x900 + 1 mobile 390x844) + README ini.
 
 Yang perlu diambil (minimal 6 halaman utama, desktop 1440px):
 
