@@ -105,7 +105,7 @@ Role `admin` dapat membuka halaman manajemen pengguna (`/admin/pengguna`); role 
 - [x] **Alur "API ke database"** — cari anime di Jikan lalu simpan ke tabel lokal (impor satuan mengisi form, impor massal dengan centang), lalu diolah (status, progres, favorit, rak, catatan, ulasan).
 - [x] **Bonus — Cache** (`Cache::remember` 10 menit pada hasil pencarian Jikan & daftar genre).
 - [x] **Bonus — Feature test** (39 test, 135 assertion — `php artisan test`).
-- [ ] **Bonus — Deploy online** (belum).
+- [x] **Bonus — Deploy online** (siap; lihat bagian 9).
 
 ---
 
@@ -127,6 +127,7 @@ Contoh uji: `/api/anime` (200), `/api/anime/999999` (404 JSON).
 | Perintah | Fungsi |
 |----------|--------|
 | `php artisan test` | Menjalankan feature test. |
+| `php artisan anime:import-katalog` | Impor katalog lengkap dari `database/data/anime_katalog.sql` (otomatis dilewati bila katalog sudah ada; tambah `--force` untuk impor ulang). |
 
 ---
 
@@ -135,3 +136,16 @@ Contoh uji: `/api/anime` (200), `/api/anime/999999` (404 JSON).
 - ERD: `docs/erd.png`
 - Screenshot halaman utama: `docs/screenshots/`
 - Laporan: `docs/laporan.pdf`
+
+---
+
+## 9. Deploy Online (Railway)
+
+Repo sudah berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL). Saat container start: migrasi, seeder opsional, dan impor katalog 16.837 anime terjadi otomatis.
+
+1. Buka https://railway.com → login dengan GitHub → **New Project → Deploy from GitHub repo** → pilih repo ini.
+2. Di service web: **Variables** → `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal; bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset) dan `SEED_DEMO=true` bila ingin akun uji `admin@animevibe.test` / `user@animevibe.test` (password `password`).
+3. **+ New → Database → MySQL**. Service web otomatis membaca variabel `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` dari service MySQL.
+4. **Settings → Networking → Generate Domain** → buka URL publiknya.
+
+Catatan keamanan: file upload (`storage/app/public`) disimpan di disk container, jadi hilang setiap redeploy; aktifkan volume atau object storage (S3/R2) bila perlu permanen.
