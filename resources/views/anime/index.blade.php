@@ -25,77 +25,124 @@
             <div class="alert alert-error" role="alert">{{ $apiError }}</div>
         @endif
 
-        <form class="catalog-toolbar" method="GET" action="{{ route('anime.index') }}">
+        @php
+            $paramKatalog = array_filter([
+                'q' => $q,
+                'genre' => $genre,
+                'tipe' => $tipe,
+                'status_tayang' => $statusTayang,
+                'musim' => $musim,
+                'tahun' => $tahun,
+                'sort' => $sort === 'skor' ? '' : $sort,
+            ], fn ($v) => $v !== '' && $v !== null);
+            $urlFilter = function (string $key, string $value) use ($paramKatalog) {
+                $params = $paramKatalog;
+                if ($value === '') {
+                    unset($params[$key]);
+                } else {
+                    $params[$key] = $value;
+                }
+                return route('anime.index', $params);
+            };
+            $labelSort = ['skor' => 'Sort: Popularity', 'judul' => 'Sort: Title', 'tahun' => 'Sort: Year', 'baru' => 'Sort: Newest'][$sort] ?? 'Sort: Popularity';
+            $labelMusim = $optsMusim[$musim] ?? null;
+            $filterAktif = $genre !== '' || $tipe !== '' || $statusTayang !== '' || $musim !== '' || $tahun !== '';
+        @endphp
+
+        <div class="catalog-toolbar">
             <div class="filter-pills">
-                <a class="filter-pill {{ ($genre === '' && $tipe === '' && $statusTayang === '' && $musim === '' && $tahun === '') ? 'is-active' : '' }}" href="{{ route('anime.index', array_filter(['q' => $q, 'sort' => $sort])) }}">All</a>
+                <a class="filter-pill {{ ! $filterAktif ? 'is-active' : '' }}" href="{{ route('anime.index', array_filter(['q' => $q, 'sort' => $sort === 'skor' ? '' : $sort])) }}">All</a>
 
-                <label class="pill-select {{ $genre !== '' ? 'is-active' : '' }}">
-                    <select name="genre" aria-label="Filter genre" onchange="this.form.submit()">
-                        <option value="">Genre</option>
+                <details class="dropdown pill-dropdown {{ $genre !== '' ? 'is-active' : '' }}">
+                    <summary class="filter-pill dropdown-trigger">
+                        <span>{{ $genre !== '' ? $genre : 'Genre' }}</span>
+                        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="dropdown-menu" role="menu">
+                        <a class="dropdown-item {{ $genre === '' ? 'is-selected' : '' }}" href="{{ $urlFilter('genre', '') }}">All genres</a>
                         @foreach ($genres as $g)
-                            <option value="{{ $g }}" @selected($genre === $g)>{{ $g }}</option>
+                            <a class="dropdown-item {{ $genre === $g ? 'is-selected' : '' }}" href="{{ $urlFilter('genre', $g) }}">{{ $g }}</a>
                         @endforeach
-                    </select>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </label>
+                    </div>
+                </details>
 
-                <label class="pill-select {{ $tipe !== '' ? 'is-active' : '' }}">
-                    <select name="tipe" aria-label="Filter tipe" onchange="this.form.submit()">
-                        <option value="">Type</option>
+                <details class="dropdown pill-dropdown {{ $tipe !== '' ? 'is-active' : '' }}">
+                    <summary class="filter-pill dropdown-trigger">
+                        <span>{{ $tipe !== '' ? $tipe : 'Type' }}</span>
+                        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="dropdown-menu" role="menu">
+                        <a class="dropdown-item {{ $tipe === '' ? 'is-selected' : '' }}" href="{{ $urlFilter('tipe', '') }}">All types</a>
                         @foreach ($optsTipe as $t)
-                            <option value="{{ $t }}" @selected($tipe === $t)>{{ $t }}</option>
+                            <a class="dropdown-item {{ $tipe === $t ? 'is-selected' : '' }}" href="{{ $urlFilter('tipe', $t) }}">{{ $t }}</a>
                         @endforeach
-                    </select>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </label>
+                    </div>
+                </details>
 
-                <label class="pill-select {{ $statusTayang !== '' ? 'is-active' : '' }}">
-                    <select name="status_tayang" aria-label="Filter status" onchange="this.form.submit()">
-                        <option value="">Status</option>
+                <details class="dropdown pill-dropdown {{ $statusTayang !== '' ? 'is-active' : '' }}">
+                    <summary class="filter-pill dropdown-trigger">
+                        <span>{{ $statusTayang !== '' ? $statusTayang : 'Status' }}</span>
+                        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="dropdown-menu" role="menu">
+                        <a class="dropdown-item {{ $statusTayang === '' ? 'is-selected' : '' }}" href="{{ $urlFilter('status_tayang', '') }}">All status</a>
                         @foreach (['Airing' => 'Airing', 'Finished' => 'Finished', 'Upcoming' => 'Upcoming'] as $val => $label)
-                            <option value="{{ $val }}" @selected($statusTayang === $val)>{{ $label }}</option>
+                            <a class="dropdown-item {{ $statusTayang === $val ? 'is-selected' : '' }}" href="{{ $urlFilter('status_tayang', $val) }}">{{ $label }}</a>
                         @endforeach
-                    </select>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </label>
+                    </div>
+                </details>
 
-                <label class="pill-select {{ $musim !== '' ? 'is-active' : '' }}">
-                    <select name="musim" aria-label="Filter season" onchange="this.form.submit()">
-                        <option value="">Season</option>
+                <details class="dropdown pill-dropdown {{ $musim !== '' ? 'is-active' : '' }}">
+                    <summary class="filter-pill dropdown-trigger">
+                        <span>{{ $labelMusim ?? 'Season' }}</span>
+                        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="dropdown-menu" role="menu">
+                        <a class="dropdown-item {{ $musim === '' ? 'is-selected' : '' }}" href="{{ $urlFilter('musim', '') }}">All seasons</a>
                         @foreach ($optsMusim as $val => $label)
-                            <option value="{{ $val }}" @selected($musim === $val)>{{ $label }}</option>
+                            <a class="dropdown-item {{ $musim === $val ? 'is-selected' : '' }}" href="{{ $urlFilter('musim', $val) }}">{{ $label }}</a>
                         @endforeach
-                    </select>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </label>
+                    </div>
+                </details>
 
-                <label class="pill-select {{ $tahun !== '' ? 'is-active' : '' }}">
-                    <select name="tahun" aria-label="Filter tahun" onchange="this.form.submit()">
-                        <option value="">Year</option>
+                <details class="dropdown pill-dropdown {{ $tahun !== '' ? 'is-active' : '' }}">
+                    <summary class="filter-pill dropdown-trigger">
+                        <span>{{ $tahun !== '' ? $tahun : 'Year' }}</span>
+                        <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="dropdown-menu" role="menu">
+                        <a class="dropdown-item {{ $tahun === '' ? 'is-selected' : '' }}" href="{{ $urlFilter('tahun', '') }}">All years</a>
                         @foreach ($optsTahun as $th)
-                            <option value="{{ $th }}" @selected((string) $tahun === (string) $th)>{{ $th }}</option>
+                            <a class="dropdown-item {{ (string) $tahun === (string) $th ? 'is-selected' : '' }}" href="{{ $urlFilter('tahun', (string) $th) }}">{{ $th }}</a>
                         @endforeach
-                    </select>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </label>
+                    </div>
+                </details>
             </div>
 
             <div class="filter-tools">
-                <label class="sort-select">
-                    <select name="sort" aria-label="Urutkan" onchange="this.form.submit()">
-                        <option value="skor" @selected($sort === 'skor')>Sort: Popularity</option>
-                        <option value="judul" @selected($sort === 'judul')>Sort: Title</option>
-                        <option value="tahun" @selected($sort === 'tahun')>Sort: Year</option>
-                        <option value="baru" @selected($sort === 'baru')>Sort: Newest</option>
-                    </select>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </label>
-                <div class="toolbar-search">
+                <details class="dropdown sort-dropdown">
+                    <summary class="sort-select dropdown-trigger">
+                        <span>{{ $labelSort }}</span>
+                        <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="dropdown-menu dropdown-menu-right" role="menu">
+                        @foreach (['skor' => 'Sort: Popularity', 'judul' => 'Sort: Title', 'tahun' => 'Sort: Year', 'baru' => 'Sort: Newest'] as $val => $label)
+                            <a class="dropdown-item {{ $sort === $val ? 'is-selected' : '' }}" href="{{ $urlFilter('sort', $val) }}">{{ $label }}</a>
+                        @endforeach
+                    </div>
+                </details>
+
+                <form class="toolbar-search" role="search" method="GET" action="{{ route('anime.index') }}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                     <input type="search" name="q" value="{{ $q }}" placeholder="Search anime..." aria-label="Cari anime di katalog">
-                </div>
+                    @foreach (['genre' => $genre, 'tipe' => $tipe, 'status_tayang' => $statusTayang, 'musim' => $musim, 'tahun' => $tahun, 'sort' => $sort === 'skor' ? '' : $sort] as $k => $v)
+                        @if ($v !== '' && $v !== null)
+                            <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                        @endif
+                    @endforeach
+                </form>
             </div>
-        </form>
+        </div>
 
         <div class="result-row">
             <p>

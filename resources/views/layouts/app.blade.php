@@ -94,6 +94,7 @@
         @endif
     @endif
 
+    <script src="{{ asset('js/dropdown.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

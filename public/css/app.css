@@ -301,6 +301,15 @@ select option {
     display: none;
 }
 
+.user-chip .chev {
+    color: var(--text-secondary);
+    transition: transform 0.15s ease;
+}
+
+.user-menu[open] .user-chip .chev {
+    transform: rotate(180deg);
+}
+
 .avatar {
     width: 36px;
     height: 36px;
@@ -328,20 +337,22 @@ select option {
     position: absolute;
     right: 0;
     top: calc(100% + 10px);
-    min-width: 180px;
+    min-width: 200px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 6px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
     display: flex;
     flex-direction: column;
+    gap: 2px;
     z-index: 70;
 }
 
 .user-dropdown a,
 .user-dropdown button {
-    display: block;
+    display: flex;
+    align-items: center;
     width: 100%;
     text-align: left;
     background: none;
@@ -349,14 +360,29 @@ select option {
     color: var(--text);
     font-size: 13px;
     font-weight: 500;
-    padding: 9px 12px;
-    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    border-radius: var(--radius);
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .user-dropdown a:hover,
 .user-dropdown button:hover {
     background: var(--surface-hover);
+}
+
+.user-dropdown-sep {
+    height: 1px;
+    margin: 4px 2px;
+    background: var(--border);
+}
+
+.user-dropdown button[type="submit"] {
+    color: var(--danger);
+}
+
+.user-dropdown button[type="submit"]:hover {
+    background: rgba(248, 113, 113, 0.12);
 }
 
 /* ============================ BUTTONS ============================ */
@@ -754,7 +780,7 @@ a.chip:hover {
 .card-poster-wrap {
     position: relative;
     display: block;
-    aspect-ratio: 193 / 276;
+    aspect-ratio: 193 / 270;
     border-radius: var(--radius-md);
     overflow: hidden;
     background: var(--surface-alt);
@@ -1268,22 +1294,26 @@ a.chip:hover {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
-.filter-pill,
-.pill-select {
+.filter-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 14px;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
     border-radius: var(--radius-full);
     background: var(--surface);
     color: var(--text-secondary);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
+}
+
+.filter-pill:first-child {
+    padding: 0 18px;
 }
 
 .filter-pill:hover,
@@ -1295,6 +1325,25 @@ a.chip:hover {
 .filter-pill.is-active {
     background: var(--primary);
     color: #fff;
+}
+
+.pill-dropdown.is-active > .filter-pill {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.pill-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .pill-select.is-active {
@@ -1327,32 +1376,125 @@ a.chip:hover {
     position: relative;
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    width: 220px;
     height: 42px;
-    padding: 0 12px;
+    padding: 0 12px 0 14px;
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
-}
-
-.sort-select select {
-    appearance: none;
-    -webkit-appearance: none;
-    width: auto;
-    background: transparent;
-    border: 0;
-    outline: 0;
-    padding: 0;
-    color: inherit;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    user-select: none;
 }
 
-.sort-select svg {
+.sort-select:hover {
+    background: var(--surface-hover);
+}
+
+.sort-select .chev {
     color: var(--text-secondary);
     flex: none;
-    pointer-events: none;
+}
+
+/* ============================ DROPDOWN KUSTOM ============================ */
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown > summary {
+    list-style: none;
+}
+
+.dropdown > summary::-webkit-details-marker {
+    display: none;
+}
+
+.dropdown .chev {
+    transition: transform 0.15s ease;
+}
+
+.dropdown[open] .chev {
+    transform: rotate(180deg);
+}
+
+.dropdown[open] > .filter-pill,
+.dropdown[open] > .sort-select {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.pill-dropdown.is-active[open] > .filter-pill {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.dropdown-menu {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 80;
+    min-width: 180px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown-menu-right {
+    left: auto;
+    right: 0;
+}
+
+.sort-dropdown .dropdown-menu {
+    min-width: 200px;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: background 0.12s, color 0.12s;
+}
+
+.dropdown-item:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+.dropdown-item.is-selected {
+    background: rgba(124, 58, 237, 0.14);
+    color: var(--primary-text);
+    font-weight: 600;
+}
+
+.dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb {
+    background: var(--surface-hover);
+    border-radius: var(--radius-full);
+}
+
+.dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 .toolbar-search {
@@ -2007,6 +2149,10 @@ a.chip:hover {
 }
 
 .ml-tools .sort-select {
+    width: 170px;
+}
+
+.sort-dropdown-sm .sort-select {
     width: 170px;
 }
 

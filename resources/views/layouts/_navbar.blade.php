@@ -36,6 +36,7 @@
                 <summary class="user-chip" aria-label="Menu akun">
                     <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
                     <span class="user-name">{{ auth()->user()->name }}</span>
+                    <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
                 <div class="user-dropdown">
                     <a href="{{ route('my-list') }}">My List</a>
@@ -43,6 +44,7 @@
                         <a href="{{ route('anime.create') }}">Add Anime</a>
                         <a href="{{ route('admin.pengguna') }}">Pengguna</a>
                     @endif
+                    <span class="user-dropdown-sep" aria-hidden="true"></span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit">Sign out</button>

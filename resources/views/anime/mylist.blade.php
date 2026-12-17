@@ -32,7 +32,21 @@
             <div class="ml-stat"><strong>{{ $stats['episode'] }}</strong><span>EPISODES</span></div>
         </div>
 
-        <form class="ml-toolbar" method="GET" action="{{ route('my-list') }}">
+        @php
+            $paramList = array_filter(['status' => $status, 'q' => $q, 'sort' => $sort]);
+            $urlList = function (string $key, string $value) use ($paramList) {
+                $params = $paramList;
+                if ($value === '') {
+                    unset($params[$key]);
+                } else {
+                    $params[$key] = $value;
+                }
+                return route('my-list', $params);
+            };
+            $labelSort = ['skor' => 'Sort: Score', 'judul' => 'Sort: Title', 'progres' => 'Sort: Progress', 'baru' => 'Sort: Updated'][$sort] ?? 'Sort: Score';
+        @endphp
+
+        <div class="ml-toolbar">
             <div class="ml-tabs">
                 <a class="ml-tab {{ $status === '' ? 'is-active' : '' }}" href="{{ route('my-list', array_filter(['q' => $q, 'sort' => $sort])) }}">All</a>
                 @foreach (['Sedang ditonton', 'Selesai', 'Belum ditonton', 'Ditunda', 'Dibatalkan'] as $s)
@@ -40,24 +54,29 @@
                 @endforeach
             </div>
             <div class="ml-tools">
-                <div class="toolbar-search toolbar-search-sm">
+                <form class="toolbar-search toolbar-search-sm" role="search" method="GET" action="{{ route('my-list') }}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                     <input type="search" name="q" value="{{ $q }}" placeholder="Search my list..." aria-label="Cari di My List">
                     @if ($status !== '')
                         <input type="hidden" name="status" value="{{ $status }}">
                     @endif
-                </div>
-                <label class="sort-select">
-                    <select name="sort" aria-label="Urutkan My List" onchange="this.form.submit()">
-                        <option value="skor" @selected($sort === 'skor')>Sort: Score</option>
-                        <option value="judul" @selected($sort === 'judul')>Sort: Title</option>
-                        <option value="progres" @selected($sort === 'progres')>Sort: Progress</option>
-                        <option value="baru" @selected($sort === 'baru')>Sort: Updated</option>
-                    </select>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </label>
+                    @if ($sort !== 'skor')
+                        <input type="hidden" name="sort" value="{{ $sort }}">
+                    @endif
+                </form>
+                <details class="dropdown sort-dropdown sort-dropdown-sm">
+                    <summary class="sort-select dropdown-trigger">
+                        <span>{{ $labelSort }}</span>
+                        <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="dropdown-menu dropdown-menu-right" role="menu">
+                        @foreach (['skor' => 'Sort: Score', 'judul' => 'Sort: Title', 'progres' => 'Sort: Progress', 'baru' => 'Sort: Updated'] as $val => $label)
+                            <a class="dropdown-item {{ $sort === $val ? 'is-selected' : '' }}" href="{{ $urlList('sort', $val) }}">{{ $label }}</a>
+                        @endforeach
+                    </div>
+                </details>
             </div>
-        </form>
+        </div>
 
         @if ($daftar->isEmpty())
             <div class="empty-panel">

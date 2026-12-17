@@ -321,7 +321,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - `<body class="@yield('body-class')" data-jikan-search-url="...">` (dipakai `anime-form.js`).
 - Halaman auth memakai `@section('auth-layout','1')` sehingga header/footer tidak dirender (`@hasSection('auth-layout')`).
 - Struktur normal: `header.site-header` (`@include('layouts._navbar')`) -> `main.site-main` (alert flash `success`/`sukses`/`error`) -> `@yield('content')` -> `footer.site-footer` (4 kolom: Browse, Genres, Season {{ tahun }}, Formats + baris legal Powered by Jikan API / Privacy Policy / Terms of Use) -> `@if(auth) @include('anime._modal-tambah')` -> `@stack('scripts')`.
-- `_navbar.blade.php`: brand Bitcount "AniVibe", link `Popular` (`/anime`), `Seasonal` (`/anime?musim=<musim berjalan>`), `Upcoming` (`/anime?status_tayang=Upcoming`), `Top Airing` (`/anime?status_tayang=Airing`), `My List` (auth, aktif di `my-list`); search input 220x40 ke `anime.index?q=`; auth: divider + `.user-chip` (avatar inisial + nama) dengan dropdown `My List`, `Add Anime`/`Pengguna` (admin), `Sign out`; guest: `Sign in` + `Sign up` (primary kecil).
+- `_navbar.blade.php`: brand Bitcount "AniVibe", link `Popular` (`/anime`), `Seasonal` (`/anime?musim=<musim berjalan>`), `Upcoming` (`/anime?status_tayang=Upcoming`), `Top Airing` (`/anime?status_tayang=Airing`), `My List` (auth, aktif di `my-list`); search input 220x40 ke `anime.index?q=`; auth: divider + `.user-chip` (avatar inisial + nama + chevron) dengan dropdown gelap (radius 12, item 13px hover surface-hover, separator sebelum Sign out berwarna danger); guest: `Sign in` + `Sign up` (primary kecil).
 
 ### Home (`/`, `anime/home.blade.php`)
 - **Hero slider** `[data-hero]`: maks 3 slide `[data-slide]` (dari `$heroSlides`), backdrop = thumbnail YouTube `maxresdefault` (bila `trailer_youtube_id` ada; fallback ke poster via `home.js`) atau poster tajam di sisi kanan (`.is-poster`, `background-size: auto 112%`, tanpa blur) + gradien kiri/bawah, eyebrow `IN SEASON` + skor, judul Bebas Neue, judul alternatif, meta studio · tahun · episodes · tipe, chip genre, sinopsis (clamp 3 baris), tombol `Add to My List` (auth buka modal, guest ke login) + `View Detail`. Indikator bar `[data-bar]` (aktif 28px accent) -> `public/js/home.js` rotasi 7 detik & klik bar. Bila tidak ada data: hero statis "AniVibe".
@@ -332,7 +332,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 
 ### Catalog (`/anime`, `anime/index.blade.php`)
 - Breadcrumb Home / Most Popular (atau Search results), judul `.page-title` ("Most Popular" atau "Search results" saat `q`), subjudul, alert `$apiError` bila API gagal.
-- Form GET `.catalog-toolbar`: pill `All` (reset, aktif bila tanpa filter) + 5 `<select>` bergaya pill (`genre`, `tipe`, `status_tayang`, `musim`, `tahun`; `onchange` submit) + kanan: `sort` (`Sort: Popularity`=`skor` default, Title, Year, Newest) + search box 240x42. Semua filter memakai query string sehingga bisa di-bookmark.
+- Form GET `.catalog-toolbar`: pill `All` (reset, aktif bila tanpa filter) + 5 dropdown kustom `<details class="dropdown pill-dropdown">` (`Genre`, `Type`, `Status`, `Season`, `Year`; trigger pill 38px sesuai Figma, menu gelap surface #1A1A1A border radius 10, item link mempertahankan filter lain lewat query string, item terpilih ditandai `.is-selected`, scroll maks 300px) + kanan: dropdown sort 220x42 (`Sort: Popularity`=`skor` default, Title, Year, Newest) + form search box 240x42 (hidden input mempertahankan filter aktif). Semua filter memakai query string sehingga bisa di-bookmark. `public/js/dropdown.js` menutup dropdown saat klik di luar / Escape dan hanya satu menu terbuka.
 - Baris hasil: "Showing X–Y of Z anime" + "Updated from Jikan". Grid 6 kolom `.catalog-card` berisi kartu `_card`; `@auth` tombol bulat `+` `.catalog-add[data-add-anime]` (`.is-in-list` bila sudah di My List). Empty state + paginasi `pagination.simple` (tombol 42x42, aktif accent).
 
 ### Detail anime (`/anime/{id}`, `anime/show.blade.php`)
@@ -346,7 +346,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 ### My List (`/my-list`, `anime/mylist.blade.php`)
 - Breadcrumb Home / My List; header judul + subjudul "Track everything you watch, your scores, and your progress." + tombol primary `Add Anime` (ke `/anime`).
 - 8 stat card `.ml-stat` (Bebas Neue 32): TOTAL, WATCHING, COMPLETED, PLANNING, ON HOLD, DROPPED, MEAN SCORE, EPISODES.
-- Toolbar `.ml-toolbar`: tab status berbahasa Inggris (All, Watching, Completed, Planning, On Hold, Dropped; link `?status=`, nilai DB tetap Bahasa Indonesia ditambah `?q` & `?sort`), kanan: search `?q=` (210x42) + sort `<select>` (`Sort: Score` default, Title, Progress, Updated).
+- Toolbar `.ml-toolbar`: tab status berbahasa Inggris (All, Watching, Completed, Planning, On Hold, Dropped; link `?status=`, nilai DB tetap Bahasa Indonesia ditambah `?q` & `?sort`), kanan: form search `?q=` (210x42) + dropdown sort kustom 170x42 (`Sort: Score` default, Title, Progress, Updated).
 - Baris `.ml-row` (1280x100 di 1440): poster 54x76; judul Bebas Neue 20 + meta `TIPE · TAHUN · EPS`; kolom progres 230px (label EPISODES, `x / total`, bar 4px, stepper `-`/`+` 24px + teks "Update progress"); tombol status pill 150x36 (dot warna + label Inggris + chevron; buka modal edit); skor pribadi (bintang + angka); tombol favorit `[data-fav]` + tombol hapus (form DELETE `anime.daftar.hapus` dengan confirm).
 - Stepper & favorit AJAX lewat `js/my-list.js` (PATCH `anime.progres` debounce 250ms, POST `anime.favorit`); label status disuntik dari `window.MY_LIST_LABELS`.
 - Catatan bawah: "Showing X–Y of Z anime in your list". Paginasi 18 per halaman. Modal Add to List + `js/add-to-list.js` + `js/my-list.js`.
@@ -376,7 +376,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - `errors/403.blade.php` dipakai untuk `abort(403)` dari `RoleMiddleware` maupun `Gate::authorize`.
 
 ### JS publik
-- `public/js/home.js` (hero slider + tab Top Anime), `public/js/add-to-list.js` (modal), `public/js/my-list.js` (progres & favorit AJAX di My List), `public/js/detail.js` (toggle daftar episode), `public/js/auth.js` (toggle password), `public/js/anime-form.js` (pencarian Jikan di form master). `anime-index.js` dan `anime-import.js` lama sudah dihapus.
+- `public/js/dropdown.js` (tutup dropdown katalog/user menu saat klik luar/Escape, satu menu terbuka), `public/js/home.js` (hero slider + tab Top Anime), `public/js/add-to-list.js` (modal), `public/js/my-list.js` (progres & favorit AJAX di My List), `public/js/detail.js` (toggle daftar episode), `public/js/auth.js` (toggle password), `public/js/anime-form.js` (pencarian Jikan di form master). `anime-index.js` dan `anime-import.js` lama sudah dihapus.
 
 ---
 
