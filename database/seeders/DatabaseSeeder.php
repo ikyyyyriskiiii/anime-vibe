@@ -12,7 +12,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminPassword = (string) (env('ADMIN_PASSWORD') ?: 'AdmVib3K3lompok2026');
+        $adminPassword = (string) env('ADMIN_PASSWORD');
+        if ($adminPassword === '') {
+            $adminPassword = \Illuminate\Support\Str::password(24);
+            $this->command?->warn('ADMIN_PASSWORD kosong; akun admin diberi sandi acak yang tidak diketahui.');
+        }
         $demoPassword = (string) (env('DEMO_PASSWORD') ?: 'password');
 
         $admin = User::updateOrCreate(

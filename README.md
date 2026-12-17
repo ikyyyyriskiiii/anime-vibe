@@ -85,11 +85,11 @@ Catatan:
 
 | Role | Email | Kata sandi | Untuk siapa |
 |------|-------|-----------|-------------|
-| admin | `admin@animevibe.test` | `AdmVib3K3lompok2026` (env `ADMIN_PASSWORD`; default lokal sama) | khusus anggota kelompok |
+| admin | `admin@animevibe.test` | env `ADMIN_PASSWORD` (tidak ditulis di repo; di production nilainya ada di Railway Variables) | khusus anggota kelompok |
 | user | `user@animevibe.test` | `DEMO_PASSWORD` (default lokal `password`) | demo / tamu |
 
-- Akun admin hanya dibuat seeder dari env `ADMIN_PASSWORD`. Pendaftaran lewat `/daftar` selalu menghasilkan role `user`, jadi tidak ada cara mendaftar jadi admin dari halaman publik.
-- Repo ini **private**: kredensial admin di atas hanya bisa dibaca oleh kamu dan teman yang kamu undang sebagai kolaborator GitHub (lihat bagian 10). Jangan bagikan file `.env` lokal, kredensial database, atau token Railway.
+- Akun admin hanya dibuat seeder dari env `ADMIN_PASSWORD`; kalau kosong, seeder memberi sandi acak yang tidak diketahui. Pendaftaran lewat `/daftar` selalu menghasilkan role `user`, jadi tidak ada cara mendaftar jadi admin dari halaman publik.
+- Repo ini **public**: jangan pernah mencommit sandi admin, file `.env` lokal, kredensial database, atau token Railway. Sandi admin production hanya disimpan di Railway Variables.
 - Ganti kata sandi admin kapan pun lewat variable `ADMIN_PASSWORD` di Railway lalu redeploy — seeder memakai `updateOrCreate` sehingga akun admin ikut diperbarui.
 
 ### Pembagian hak akses
@@ -182,16 +182,16 @@ Catatan: `Dockerfile` dan `docker/entrypoint.sh` menormalkan Apache ke `mpm_pref
 
 ## 10. Cara Berbagi Proyek ke Teman Kelompok
 
-Repo GitHub sudah **private**, jadi hanya pemilik (`ikyyyyriskiiii`) dan orang yang diundang yang bisa melihat kode, README (termasuk sandi admin), dan ikut mengerjakan.
+Repo GitHub ini **public** — siapa pun yang punya link bisa melihat kode tanpa akun GitHub (`https://github.com/ikyyyyriskiiii/anime-vibe` → **Code → Download ZIP**, atau `git clone https://github.com/ikyyyyriskiiii/anime-vibe.git`). Karena public, **jangan menaruh sandi admin atau rahasia apa pun di repo**.
 
-### 1) Undang teman sebagai kolaborator GitHub
+### 1) Kalau teman ingin ikut mengubah dan push kode
 
-Temanmu **wajib punya akun GitHub gratis** (cukup daftar di `https://github.com/signup` pakai email, tanpa perlu install git). Tanpa akun GitHub, repo private tidak bisa diundang.
+1. Minta teman membuat akun GitHub gratis (`https://github.com/signup`).
+2. Buka `https://github.com/ikyyyyriskiiii/anime-vibe/settings/access` → **Add people**.
+3. Masukkan **username GitHub** temanmu, pilih izin **Write** (bisa push ke repo) → kirim undangan.
+4. Temanmu login ke GitHub lalu menekan **Accept invitation** di email / notifikasi GitHub.
 
-1. Buka `https://github.com/ikyyyyriskiiii/anime-vibe/settings/access` → **Add people**.
-2. Masukkan **username GitHub** temanmu (bukan email), pilih izin **Write** (bisa push ke repo) → kirim undangan.
-3. Temanmu login ke GitHub lalu menekan **Accept invitation** di email / notifikasi GitHub.
-4. Setelah menerima, temanmu bisa langsung melihat kode lewat tombol **Code → Download ZIP** di halaman repo — tanpa git. Untuk ikut mengubah kode, ikuti langkah clone di bawah.
+Cukup melihat/men-download kode? Tidak perlu undangan — repo sudah public.
 
 ### 2) Teman meng-clone dan menjalankan secara lokal
 
@@ -207,7 +207,7 @@ php artisan storage:link
 php artisan serve
 ```
 
-Untuk login admin di lokal, isi `ADMIN_PASSWORD=` di `.env` dengan sandi admin dari README, atau pakai default lokal `AdmVib3K3lompok2026` (hanya berlaku untuk database lokal, bukan production).
+Untuk login admin di lokal, isi `ADMIN_PASSWORD=` di `.env` dengan sandi pilihanmu sendiri (atau sandi admin production yang dikirim terpisah oleh pemilik proyek) sebelum menjalankan `php artisan migrate --seed`. Jangan menulis sandi admin asli ke file yang di-commit.
 
 ### 3) Kalau ada yang ingin ikut push ke GitHub
 
