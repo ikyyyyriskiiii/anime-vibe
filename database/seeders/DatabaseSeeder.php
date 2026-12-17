@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Anime;
-use App\Models\Rak;
 use App\Models\User;
+use App\Models\UserAnime;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -37,77 +37,76 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $rakAdmin = Rak::firstOrCreate(
-            ['user_id' => $admin->id, 'nama_rak' => 'Rak Admin'],
-            ['deskripsi' => 'Koleksi pilihan admin.']
-        );
-
-        $rakUser = Rak::firstOrCreate(
-            ['user_id' => $user->id, 'nama_rak' => 'Tontonan Favorit'],
-            ['deskripsi' => 'Rak pribadi pengguna.']
-        );
-
-        $contoh = [
+        // Database anime master (global, seperti MyAnimeList).
+        $katalog = [
             [
-                'judul' => 'Frieren: Beyond Journey\'s End',
-                'judul_alternatif' => 'Sousou no Frieren',
+                'mal_id' => 52991,
+                'judul' => 'Sousou no Frieren',
+                'judul_alternatif' => "Frieren: Beyond Journey's End",
                 'tahun' => 2023,
-                'status' => 'Selesai',
                 'genre' => 'Adventure, Drama, Fantasy',
-                'favorit' => true,
-                'skor' => 9.2,
+                'skor' => 9.29,
                 'episode' => 28,
-                'episode_ditonton' => 28,
                 'sinopsis' => 'Penyihir elf Frieren mengenang perjalanan bersama para pahlawan dan mencari arti hubungan manusia.',
-                'user_id' => $admin->id,
-                'rak_id' => $rakAdmin->id,
             ],
             [
+                'mal_id' => 1,
                 'judul' => 'Cowboy Bebop',
                 'judul_alternatif' => 'Cowboy Bebop',
                 'tahun' => 1998,
-                'status' => 'Sedang ditonton',
                 'genre' => 'Action, Adventure, Sci-Fi',
-                'favorit' => true,
-                'skor' => 8.8,
+                'skor' => 8.75,
                 'episode' => 26,
-                'episode_ditonton' => 10,
                 'sinopsis' => 'Kru pemburu bounty berkeliling tata surya dengan masa lalu masing-masing.',
-                'user_id' => $user->id,
-                'rak_id' => $rakUser->id,
             ],
             [
+                'mal_id' => 5114,
                 'judul' => 'Fullmetal Alchemist: Brotherhood',
                 'judul_alternatif' => 'Hagane no Renkinjutsushi: Fullmetal Alchemist',
                 'tahun' => 2009,
-                'status' => 'Belum ditonton',
                 'genre' => 'Action, Adventure, Drama',
-                'favorit' => false,
                 'skor' => 9.1,
                 'episode' => 64,
-                'episode_ditonton' => 0,
                 'sinopsis' => 'Dua kakak beradik mencari Batu Philosopher untuk mengembalikan tubuh mereka.',
-                'user_id' => $admin->id,
-                'rak_id' => $rakAdmin->id,
             ],
             [
+                'mal_id' => 33352,
                 'judul' => 'Violet Evergarden',
                 'judul_alternatif' => 'Violet Evergarden',
                 'tahun' => 2018,
-                'status' => 'Belum ditonton',
                 'genre' => 'Drama, Fantasy',
-                'favorit' => false,
-                'skor' => 8.7,
+                'skor' => 8.67,
                 'episode' => 13,
-                'episode_ditonton' => 0,
                 'sinopsis' => 'Mantan tentara cilik bekerja sebagai penulis surat otomatis dan belajar memahami perasaan.',
-                'user_id' => $user->id,
-                'rak_id' => $rakUser->id,
             ],
         ];
 
-        foreach ($contoh as $data) {
-            Anime::firstOrCreate(['judul' => $data['judul']], $data);
+        $anime = [];
+        foreach ($katalog as $data) {
+            $anime[$data['mal_id']] = Anime::updateOrCreate(['mal_id' => $data['mal_id']], $data);
+        }
+
+        // Daftar pribadi contoh (user_anime).
+        $daftarAdmin = [
+            52991 => ['status' => 'Selesai', 'episode_ditonton' => 28, 'skor' => 9.2, 'favorit' => true],
+            5114 => ['status' => 'Belum ditonton', 'episode_ditonton' => 0, 'skor' => null, 'favorit' => false],
+        ];
+        foreach ($daftarAdmin as $malId => $entri) {
+            UserAnime::updateOrCreate(
+                ['user_id' => $admin->id, 'anime_id' => $anime[$malId]->id],
+                $entri
+            );
+        }
+
+        $daftarUser = [
+            1 => ['status' => 'Sedang ditonton', 'episode_ditonton' => 10, 'skor' => 8.8, 'favorit' => true],
+            33352 => ['status' => 'Belum ditonton', 'episode_ditonton' => 0, 'skor' => null, 'favorit' => false],
+        ];
+        foreach ($daftarUser as $malId => $entri) {
+            UserAnime::updateOrCreate(
+                ['user_id' => $user->id, 'anime_id' => $anime[$malId]->id],
+                $entri
+            );
         }
     }
 }

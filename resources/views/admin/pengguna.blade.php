@@ -18,7 +18,7 @@
                     <th>Nama</th>
                     <th>Email</th>
                     <th>Role</th>
-                    <th>Rak</th>
+                    <th>My List</th>
                     <th>Ulasan</th>
                     <th>Aksi</th>
                 </tr>
@@ -29,7 +29,7 @@
                         <td>{{ $u->name }}</td>
                         <td>{{ $u->email }}</td>
                         <td><span class="badge {{ $u->role === 'admin' ? 'badge-fav' : '' }}">{{ $u->role }}</span></td>
-                        <td>{{ $u->rak_count }}</td>
+                        <td>{{ $u->daftar_count }}</td>
                         <td>{{ $u->ulasan_count }}</td>
                         <td>
                             @if ($u->id !== auth()->id())

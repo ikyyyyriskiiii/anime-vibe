@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk - AniVibe')
+@section('title', 'Sign in - AniVibe')
 @section('main-class', 'auth-page')
 
 @section('content')
     <div class="auth-split">
         <div class="auth-form">
             <span class="eyebrow-badge">Selamat datang</span>
-            <h1 class="display-h2">Masuk</h1>
-            <p class="lead">Gunakan akun yang sudah terdaftar untuk melanjutkan koleksimu.</p>
+            <h1 class="display-h2">Sign in</h1>
+            <p class="lead">Gunakan akun yang sudah terdaftar untuk membuka My List-mu.</p>
 
             <form action="{{ route('login.store') }}" method="POST">
                 @csrf
@@ -24,8 +24,8 @@
                     <label><input type="checkbox" name="remember" value="1"> Ingat saya</label>
                 </p>
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Masuk</button>
-                    <a href="{{ route('register') }}" class="btn btn-ghost">Belum punya akun? Daftar</a>
+                    <button type="submit" class="btn btn-primary">Sign in</button>
+                    <a href="{{ route('register') }}" class="link-accent">Belum punya akun? Sign up</a>
                 </div>
             </form>
         </div>
@@ -33,8 +33,8 @@
         <aside class="auth-visual" aria-hidden="true">
             <div class="auth-visual-inner">
                 <span class="brand-wordmark">AniVibe</span>
-                <p class="visual-quote">Koleksi anime, rapi di satu tempat.</p>
-                <p>Catat progres, tandai favorit, dan biarkan latar halaman mengikuti anime yang sedang kamu pilih.</p>
+                <p class="visual-quote">Katalog anime, rapi di satu tempat.</p>
+                <p>Catat progres, beri skor, dan tandai favorit. Database anime diambil otomatis dari Jikan dan AniList.</p>
             </div>
         </aside>
     </div>

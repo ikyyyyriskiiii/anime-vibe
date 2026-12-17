@@ -3,7 +3,6 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnimeController;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\RakController;
 use App\Http\Controllers\UlasanController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,19 +17,20 @@ Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 Route::get('/anime', [AnimeController::class, 'index'])->name('anime.index');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/my-list', [AnimeController::class, 'myList'])->name('my-list');
+
     Route::get('/anime/create', [AnimeController::class, 'create'])->name('anime.create');
     Route::post('/anime', [AnimeController::class, 'store'])->name('anime.store');
-    Route::get('/anime/import', [AnimeController::class, 'importForm'])->name('anime.import');
     Route::get('/anime/cari-jikan', [AnimeController::class, 'cariJikan'])->name('anime.cari-jikan');
-    Route::post('/anime/import-jikan', [AnimeController::class, 'importJikan'])->name('anime.import-jikan');
 
     Route::get('/anime/{anime}/edit', [AnimeController::class, 'edit'])->name('anime.edit');
     Route::put('/anime/{anime}', [AnimeController::class, 'update'])->name('anime.update');
     Route::delete('/anime/{anime}', [AnimeController::class, 'destroy'])->name('anime.destroy');
+    Route::post('/anime/{anime}/tambah', [AnimeController::class, 'tambahKeDaftar'])->name('anime.tambah');
+    Route::delete('/anime/{anime}/daftar', [AnimeController::class, 'hapusDariDaftar'])->name('anime.daftar.hapus');
     Route::post('/anime/{anime}/favorit', [AnimeController::class, 'toggleFavorit'])->name('anime.favorit');
     Route::patch('/anime/{anime}/progres', [AnimeController::class, 'updateProgres'])->name('anime.progres');
 
-    Route::resource('rak', RakController::class)->except(['show']);
     Route::post('/anime/{anime}/ulasan', [UlasanController::class, 'store'])->name('ulasan.store');
     Route::get('/ulasan/{ulasan}/edit', [UlasanController::class, 'edit'])->name('ulasan.edit');
     Route::put('/ulasan/{ulasan}', [UlasanController::class, 'update'])->name('ulasan.update');

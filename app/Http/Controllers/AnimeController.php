@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Anime;
+use App\Models\UserAnime;
 use App\Services\AnimeApiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -14,30 +16,54 @@ use Illuminate\View\View;
 
 class AnimeController extends Controller
 {
-    public function home(): View
+    public function home(AnimeApiService $api): View
     {
-        $total = Anime::count();
-        $selesai = Anime::where('status', 'Selesai')->count();
-        $sedang = Anime::where('status', 'Sedang ditonton')->count();
-        $favorit = Anime::where('favorit', true)->count();
-        $episodeDitonton = (int) Anime::sum('episode_ditonton');
-        $skorRata = Anime::whereNotNull('skor')->avg('skor');
+        $inSeason = $this->katalogMusimBerjalan($api);
 
-        $lanjut = Anime::where('status', 'Sedang ditonton')->latest()->take(4)->get();
-        $favoritList = Anime::where('favorit', true)->latest()->take(4)->get();
-        $terbaru = Anime::latest()->take(6)->get();
+        $data = [
+            'inSeason' => $inSeason,
+            'hero' => $inSeason->first(),
+        ];
 
-        return view('anime.home', compact(
-            'total', 'selesai', 'sedang', 'favorit', 'episodeDitonton', 'skorRata',
-            'lanjut', 'favoritList', 'terbaru'
-        ));
+        if (auth()->check()) {
+            $userId = auth()->id();
+            $entri = fn () => UserAnime::where('user_id', $userId);
+
+            $data['stats'] = [
+                'total' => $entri()->count(),
+                'selesai' => $entri()->where('status', 'Selesai')->count(),
+                'sedang' => $entri()->where('status', 'Sedang ditonton')->count(),
+                'favorit' => $entri()->where('favorit', true)->count(),
+                'episode' => (int) $entri()->sum('episode_ditonton'),
+                'skor' => $entri()->whereNotNull('skor')->avg('skor'),
+            ];
+            $data['lanjut'] = $entri()->where('status', 'Sedang ditonton')->with('anime')->latest()->take(4)->get();
+            $data['favoritList'] = $entri()->where('favorit', true)->with('anime')->latest()->take(4)->get();
+        }
+
+        return view('anime.home', $data);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, AnimeApiService $api): View
     {
+        $q = trim((string) $request->query('q', ''));
+        $apiError = null;
+
+        if (config('services.auto_catalog')) {
+            if ($q !== '') {
+                $hasil = $api->cari($q);
+                if (is_array($hasil)) {
+                    $this->simpanKatalog($hasil);
+                } else {
+                    $apiError = 'Jikan dan AniList sedang tidak bisa dihubungi. Coba lagi nanti.';
+                }
+            } else {
+                $this->katalogMusimBerjalan($api);
+            }
+        }
+
         $query = Anime::query();
 
-        $q = trim((string) $request->query('q', ''));
         if ($q !== '') {
             $query->where(function ($w) use ($q) {
                 $w->where('judul', 'like', "%{$q}%")
@@ -55,15 +81,6 @@ class AnimeController extends Controller
             });
         }
 
-        $status = (string) $request->query('status', '');
-        if ($status !== '') {
-            $query->where('status', $status);
-        }
-
-        if ($request->boolean('favorit')) {
-            $query->where('favorit', true);
-        }
-
         $sort = (string) $request->query('sort', 'baru');
         match ($sort) {
             'judul' => $query->orderBy('judul'),
@@ -74,30 +91,71 @@ class AnimeController extends Controller
 
         $anime = $query->paginate(24)->withQueryString();
 
-        $genres = \Illuminate\Support\Facades\Cache::remember('anime.genres', 600, function () {
-            $genres = Anime::whereNotNull('genre')->distinct()->pluck('genre')
+        $genres = Cache::remember('anime.genres', 600, function () {
+            return Anime::whereNotNull('genre')->distinct()->pluck('genre')
                 ->flatMap(fn ($g) => array_map('trim', explode(',', $g)))
                 ->filter()
                 ->unique(fn ($g) => mb_strtolower($g))
                 ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-                ->values();
-
-            return $genres->all();
+                ->values()
+                ->all();
         });
 
-        return view('anime.index', compact('anime', 'genres', 'q', 'genre', 'status', 'sort'));
+        $daftarIds = auth()->check()
+            ? UserAnime::where('user_id', auth()->id())->pluck('anime_id')->all()
+            : [];
+
+        return view('anime.index', compact('anime', 'genres', 'q', 'genre', 'sort', 'daftarIds', 'apiError'));
+    }
+
+    public function show(Anime $anime): View
+    {
+        $anime->load(['ulasan.user']);
+
+        $myEntry = auth()->check()
+            ? UserAnime::where('user_id', auth()->id())->where('anime_id', $anime->id)->first()
+            : null;
+
+        return view('anime.show', compact('anime', 'myEntry'));
+    }
+
+    public function myList(Request $request): View
+    {
+        $userId = $request->user()->id;
+        $entri = fn () => UserAnime::where('user_id', $userId);
+
+        $stats = [
+            'total' => $entri()->count(),
+            'sedang' => $entri()->where('status', 'Sedang ditonton')->count(),
+            'selesai' => $entri()->where('status', 'Selesai')->count(),
+            'belum' => $entri()->where('status', 'Belum ditonton')->count(),
+            'ditunda' => $entri()->where('status', 'Ditunda')->count(),
+            'dibatalkan' => $entri()->where('status', 'Dibatalkan')->count(),
+            'skor' => $entri()->whereNotNull('skor')->avg('skor'),
+            'episode' => (int) $entri()->sum('episode_ditonton'),
+        ];
+
+        $status = (string) $request->query('status', '');
+        $query = $entri()->with('anime')->orderByDesc('updated_at')->orderByDesc('id');
+        if (in_array($status, UserAnime::STATUSES, true)) {
+            $query->where('status', $status);
+        } else {
+            $status = '';
+        }
+
+        $daftar = $query->paginate(18)->withQueryString();
+
+        return view('anime.mylist', [
+            'daftar' => $daftar,
+            'stats' => $stats,
+            'status' => $status,
+            'statuses' => UserAnime::STATUSES,
+        ]);
     }
 
     public function create(): View
     {
-        $rak = \App\Models\Rak::where('user_id', auth()->id())->orderBy('nama_rak')->get();
-
-        return view('anime.create', compact('rak'));
-    }
-
-    public function importForm(): View
-    {
-        return view('anime.import');
+        return view('anime.create');
     }
 
     public function store(Request $request): RedirectResponse
@@ -107,25 +165,17 @@ class AnimeController extends Controller
             $path = $request->file('poster_file')->store('posters', 'public');
             $data['poster_url'] = asset('storage/' . $path);
         }
-        $data['user_id'] = $request->user()->id;
         Anime::create($data);
         Cache::forget('anime.genres');
 
         return redirect()->route('anime.index')->with('success', 'Anime berhasil ditambahkan.');
     }
-    public function show(Anime $anime): View
-    {
-        $anime->load(['rak', 'ulasan.user']);
-
-        return view('anime.show', compact('anime'));
-    }
 
     public function edit(Anime $anime): View
     {
         Gate::authorize('kelola-anime', $anime);
-        $rak = \App\Models\Rak::where('user_id', auth()->id())->orderBy('nama_rak')->get();
 
-        return view('anime.edit', compact('anime', 'rak'));
+        return view('anime.edit', compact('anime'));
     }
 
     public function update(Request $request, Anime $anime): RedirectResponse
@@ -162,20 +212,70 @@ class AnimeController extends Controller
         return redirect()->route('anime.index')->with('success', 'Anime berhasil dihapus.');
     }
 
+    /**
+     * Simpan / perbarui entri user di My List (dipakai modal Add to List).
+     */
+    public function tambahKeDaftar(Request $request, Anime $anime): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:' . implode(',', UserAnime::STATUSES)],
+            'episode_ditonton' => ['nullable', 'integer', 'min:0', 'max:10000'],
+            'skor' => ['nullable', 'numeric', 'min:0', 'max:10'],
+            'favorit' => ['nullable', 'boolean'],
+            'catatan' => ['nullable', 'string'],
+        ]);
+
+        $entri = UserAnime::firstOrNew([
+            'user_id' => $request->user()->id,
+            'anime_id' => $anime->id,
+        ]);
+
+        $entri->status = $data['status'];
+        $entri->episode_ditonton = $data['episode_ditonton'] ?? null;
+        if ($anime->episode && $entri->episode_ditonton !== null && $entri->episode_ditonton > $anime->episode) {
+            $entri->episode_ditonton = $anime->episode;
+        }
+        if (array_key_exists('skor', $data)) {
+            $entri->skor = $data['skor'];
+        }
+        $entri->favorit = $request->boolean('favorit');
+        if (array_key_exists('catatan', $data)) {
+            $entri->catatan = $data['catatan'];
+        }
+        if ($anime->episode && $entri->episode_ditonton !== null && $entri->episode_ditonton >= $anime->episode) {
+            $entri->status = 'Selesai';
+        } elseif ($entri->status === 'Belum ditonton' && ($entri->episode_ditonton ?? 0) > 0) {
+            $entri->status = 'Sedang ditonton';
+        }
+        $entri->save();
+
+        return back()->with('success', 'Disimpan ke My List.');
+    }
+
     public function toggleFavorit(Anime $anime): JsonResponse
     {
-        Gate::authorize('kelola-progres', $anime);
-        $anime->favorit = !$anime->favorit;
-        $anime->save();
+        $entri = UserAnime::firstOrNew([
+            'user_id' => auth()->id(),
+            'anime_id' => $anime->id,
+        ]);
+        $entri->favorit = ! $entri->favorit;
+        if (! $entri->exists) {
+            $entri->status = 'Belum ditonton';
+        }
+        $entri->save();
 
-        return response()->json(['favorit' => $anime->favorit]);
+        return response()->json(['favorit' => $entri->favorit]);
     }
 
     public function updateProgres(Request $request, Anime $anime): JsonResponse
     {
-        Gate::authorize('kelola-progres', $anime);
         $data = $request->validate([
             'episode_ditonton' => ['nullable', 'integer', 'min:0', 'max:10000'],
+        ]);
+
+        $entri = UserAnime::firstOrNew([
+            'user_id' => $request->user()->id,
+            'anime_id' => $anime->id,
         ]);
 
         $nilai = $data['episode_ditonton'] ?? null;
@@ -183,69 +283,30 @@ class AnimeController extends Controller
             $nilai = $anime->episode;
         }
 
-        $anime->episode_ditonton = $nilai;
+        $entri->episode_ditonton = $nilai;
         if ($nilai !== null && $anime->episode && $nilai >= $anime->episode) {
-            $anime->status = 'Selesai';
+            $entri->status = 'Selesai';
+        } elseif ($entri->status === 'Belum ditonton' && ($nilai ?? 0) > 0) {
+            $entri->status = 'Sedang ditonton';
         }
-        $anime->save();
+        if (! $entri->exists && ! $entri->status) {
+            $entri->status = 'Belum ditonton';
+        }
+        $entri->save();
 
         return response()->json([
-            'episode_ditonton' => $anime->episode_ditonton,
-            'status' => $anime->status,
+            'episode_ditonton' => $entri->episode_ditonton,
+            'status' => $entri->status,
         ]);
     }
 
-    public function importJikan(Request $request): JsonResponse
+    public function hapusDariDaftar(Request $request, Anime $anime): RedirectResponse
     {
-        $data = $request->validate([
-            'items' => ['required', 'array', 'min:1', 'max:20'],
-            'items.*.mal_id' => ['nullable', 'integer', 'min:1'],
-            'items.*.judul' => ['required', 'string', 'max:200'],
-            'items.*.judul_alternatif' => ['nullable', 'string', 'max:200'],
-            'items.*.tahun' => ['nullable', 'integer', 'min:1917', 'max:2100'],
-            'items.*.skor' => ['nullable', 'numeric', 'min:0', 'max:10'],
-            'items.*.episode' => ['nullable', 'integer', 'min:1', 'max:10000'],
-            'items.*.genre' => ['nullable', 'string', 'max:200'],
-            'items.*.sinopsis' => ['nullable', 'string'],
-            'items.*.poster_url' => ['nullable', 'string', 'max:500'],
-            'items.*.trailer_youtube_id' => ['nullable', 'string', 'max:32'],
-        ]);
+        $dihapus = UserAnime::where('user_id', $request->user()->id)
+            ->where('anime_id', $anime->id)
+            ->delete();
 
-        $tersimpan = 0;
-        $dilewati = 0;
-        foreach ($data['items'] as $item) {
-            $malId = $item['mal_id'] ?? null;
-
-            $sudahAda = ($malId !== null && Anime::where('mal_id', $malId)->exists())
-                || Anime::where('judul', $item['judul'])->exists();
-
-            if ($sudahAda) {
-                $dilewati++;
-                continue;
-            }
-
-            Anime::create([
-                'mal_id' => $item['mal_id'] ?? null,
-                'judul' => $item['judul'],
-                'judul_alternatif' => $item['judul_alternatif'] ?? null,
-                'tahun' => $item['tahun'] ?? null,
-                'status' => 'Belum ditonton',
-                'genre' => $item['genre'] ?? null,
-                'skor' => $item['skor'] ?? null,
-                'episode' => $item['episode'] ?? null,
-                'sinopsis' => $item['sinopsis'] ?? null,
-                'poster_url' => $item['poster_url'] ?? null,
-                'trailer_youtube_id' => $item['trailer_youtube_id'] ?? null,
-                'user_id' => $request->user()?->id,
-            ]);
-            $tersimpan++;
-        }
-
-        if ($tersimpan > 0) {
-            Cache::forget('anime.genres');
-        }
-
-        return response()->json(['tersimpan' => $tersimpan, 'dilewati' => $dilewati]);
+        return back()->with($dihapus ? 'success' : 'error', $dihapus ? 'Anime dihapus dari My List.' : 'Anime tidak ada di My List.');
     }
 
     public function cariJikan(Request $request, AnimeApiService $api): JsonResponse
@@ -265,21 +326,81 @@ class AnimeController extends Controller
         return response()->json(['results' => $results]);
     }
 
+    /**
+     * Anime musim berjalan dari API (cache 6 jam), otomatis di-upsert ke tabel anime master.
+     *
+     * @return Collection<int, Anime>
+     */
+    private function katalogMusimBerjalan(AnimeApiService $api): Collection
+    {
+        if (! config('services.auto_catalog')) {
+            return collect();
+        }
+
+        $items = $api->berjalan(24);
+        if ($items === null) {
+            return Anime::orderByDesc('skor')->orderByDesc('id')->take(12)->get();
+        }
+
+        $this->simpanKatalog($items);
+        $malIds = array_values(array_filter(array_column($items, 'mal_id')));
+
+        $rows = Anime::whereIn('mal_id', $malIds)->get()->keyBy('mal_id');
+
+        return collect($items)
+            ->map(fn ($item) => $rows->get($item['mal_id'] ?? 0))
+            ->filter()
+            ->values();
+    }
+
+    /**
+     * Upsert otomatis hasil API ke tabel anime master berdasarkan mal_id.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    private function simpanKatalog(array $items): void
+    {
+        $berubah = 0;
+        foreach ($items as $item) {
+            $malId = $item['mal_id'] ?? null;
+            $judul = trim((string) ($item['judul'] ?? ''));
+            if (! $malId || $judul === '') {
+                continue;
+            }
+
+            $anime = Anime::firstOrNew(['mal_id' => $malId]);
+            $anime->fill([
+                'judul' => $judul,
+                'judul_alternatif' => $item['judul_alternatif'] ?? $anime->judul_alternatif,
+                'tahun' => $item['tahun'] ?? $anime->tahun,
+                'genre' => $item['genre'] ?? $anime->genre,
+                'skor' => $item['skor'] ?? $anime->skor,
+                'episode' => $item['episode'] ?? $anime->episode,
+                'sinopsis' => $item['sinopsis'] ?? $anime->sinopsis,
+                'poster_url' => $item['poster_url'] ?? $anime->poster_url,
+                'trailer_youtube_id' => $item['trailer_youtube_id'] ?? $anime->trailer_youtube_id,
+            ]);
+            if ($anime->isDirty()) {
+                $anime->save();
+                $berubah++;
+            }
+        }
+
+        if ($berubah > 0) {
+            Cache::forget('anime.genres');
+        }
+    }
+
     private function validatedData(Request $request): array
     {
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:200'],
             'judul_alternatif' => ['nullable', 'string', 'max:200'],
             'tahun' => ['nullable', 'integer', 'min:1917', 'max:2100'],
-            'status' => ['required', 'in:Belum ditonton,Sedang ditonton,Selesai,Ditunda,Dibatalkan'],
             'genre' => ['nullable', 'string', 'max:200'],
-            'rak_id' => ['nullable', 'integer', Rule::exists('rak', 'id')->where('user_id', $request->user()?->id)],
-            'favorit' => ['nullable', 'boolean'],
             'skor' => ['nullable', 'numeric', 'min:0', 'max:10'],
             'episode' => ['nullable', 'integer', 'min:1', 'max:10000'],
-            'episode_ditonton' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'sinopsis' => ['nullable', 'string'],
-            'catatan' => ['nullable', 'string'],
             'poster_url' => ['nullable', 'url', 'max:500'],
             'poster_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'trailer_youtube_id' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9_-]*$/'],
@@ -291,17 +412,12 @@ class AnimeController extends Controller
             'judul.max' => 'Judul maksimal 200 karakter.',
             'tahun.integer' => 'Tahun harus berupa angka.',
             'tahun.min' => 'Tahun tidak valid.',
-            'status.required' => 'Status wajib dipilih.',
-            'status.in' => 'Status tidak dikenal.',
             'skor.numeric' => 'Skor harus berupa angka.',
             'skor.min' => 'Skor minimal 0.',
             'skor.max' => 'Skor maksimal 10.',
             'episode.integer' => 'Episode harus berupa angka.',
             'poster_url.url' => 'URL poster tidak valid.',
-            'rak_id.exists' => 'Rak yang dipilih tidak ditemukan.',
         ]);
-
-        $data['favorit'] = $request->boolean('favorit');
 
         return $data;
     }

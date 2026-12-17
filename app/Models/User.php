@@ -27,14 +27,14 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    public function rak()
-    {
-        return $this->hasMany(Rak::class);
-    }
-
     public function ulasan()
     {
         return $this->hasMany(Ulasan::class);
+    }
+
+    public function daftar()
+    {
+        return $this->hasMany(UserAnime::class);
     }
 
     public function isAdmin(): bool

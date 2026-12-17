@@ -13,70 +13,65 @@ class AnimeCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function admin(): User
+    {
+        return User::factory()->create(['role' => 'admin']);
+    }
+
     private function dataDasar(array $override = []): array
     {
         return array_merge([
             'judul' => 'Frieren',
-            'status' => 'Sedang ditonton',
             'tahun' => 2023,
             'genre' => 'Adventure, Drama',
             'skor' => 9.2,
+            'episode' => 28,
         ], $override);
     }
 
-    public function test_index_menampilkan_koleksi(): void
+    public function test_index_menampilkan_katalog(): void
     {
         Anime::create($this->dataDasar());
 
         $this->get('/anime')->assertOk()->assertSee('Frieren');
     }
 
-    public function test_user_bisa_menambah_anime(): void
+    public function test_admin_bisa_menambah_anime(): void
     {
-        $user = User::factory()->create();
+        $admin = $this->admin();
 
-        $this->actingAs($user)->post('/anime', $this->dataDasar())->assertRedirect('/anime');
-        $this->assertDatabaseHas('anime', ['judul' => 'Frieren', 'user_id' => $user->id]);
+        $this->actingAs($admin)->post('/anime', $this->dataDasar())->assertRedirect('/anime');
+        $this->assertDatabaseHas('anime', ['judul' => 'Frieren']);
     }
 
-    public function test_validasi_judul_dan_status_wajib(): void
+    public function test_validasi_judul_wajib(): void
     {
-        $user = User::factory()->create();
+        $admin = $this->admin();
 
-        $this->actingAs($user)->post('/anime', ['judul' => '', 'status' => 'Salah'])
-            ->assertSessionHasErrors(['judul', 'status']);
+        $this->actingAs($admin)->post('/anime', ['judul' => '', 'skor' => 99])
+            ->assertSessionHasErrors(['judul', 'skor']);
     }
 
-    public function test_user_bisa_mengedit_dan_menghapus_anime(): void
+    public function test_admin_bisa_mengedit_dan_menghapus_anime(): void
     {
-        $user = User::factory()->create();
-        $anime = Anime::create($this->dataDasar(['user_id' => $user->id]));
+        $admin = $this->admin();
+        $anime = Anime::create($this->dataDasar());
 
-        $this->actingAs($user)->get("/anime/{$anime->id}/edit")->assertOk();
-        $this->actingAs($user)->put("/anime/{$anime->id}", $this->dataDasar(['judul' => 'Frieren S2']))
+        $this->actingAs($admin)->get("/anime/{$anime->id}/edit")->assertOk();
+        $this->actingAs($admin)->put("/anime/{$anime->id}", $this->dataDasar(['judul' => 'Frieren S2']))
             ->assertRedirect('/anime');
         $this->assertDatabaseHas('anime', ['id' => $anime->id, 'judul' => 'Frieren S2']);
 
-        $this->actingAs($user)->delete("/anime/{$anime->id}")->assertRedirect('/anime');
+        $this->actingAs($admin)->delete("/anime/{$anime->id}")->assertRedirect('/anime');
         $this->assertDatabaseMissing('anime', ['id' => $anime->id]);
-    }
-
-    public function test_user_tidak_bisa_menghapus_anime_milik_orang_lain(): void
-    {
-        $pemilik = User::factory()->create();
-        $lain = User::factory()->create();
-        $anime = Anime::create($this->dataDasar(['user_id' => $pemilik->id]));
-
-        $this->actingAs($lain)->delete("/anime/{$anime->id}")->assertForbidden();
-        $this->assertDatabaseHas('anime', ['id' => $anime->id]);
     }
 
     public function test_upload_poster_menyimpan_file(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $admin = $this->admin();
 
-        $this->actingAs($user)->post('/anime', $this->dataDasar([
+        $this->actingAs($admin)->post('/anime', $this->dataDasar([
             'poster_file' => UploadedFile::fake()->image('poster.jpg'),
         ]))->assertRedirect('/anime');
 
@@ -88,9 +83,9 @@ class AnimeCrudTest extends TestCase
     public function test_upload_poster_menolak_bukan_gambar(): void
     {
         Storage::fake('public');
-        $user = User::factory()->create();
+        $admin = $this->admin();
 
-        $this->actingAs($user)->post('/anime', $this->dataDasar([
+        $this->actingAs($admin)->post('/anime', $this->dataDasar([
             'poster_file' => UploadedFile::fake()->create('dokumen.pdf', 100),
         ]))->assertSessionHasErrors('poster_file');
     }

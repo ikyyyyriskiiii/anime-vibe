@@ -29,4 +29,6 @@ return [
         'timeout' => (int) env('ANILIST_TIMEOUT', 10),
     ],
 
+    'auto_catalog' => (bool) env('AUTO_CATALOG', true),
+
 ];

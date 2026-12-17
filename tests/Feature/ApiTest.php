@@ -12,7 +12,7 @@ class ApiTest extends TestCase
 
     public function test_api_anime_index_mengembalikan_200_dan_data(): void
     {
-        Anime::create(['judul' => 'Cowboy Bebop', 'status' => 'Selesai', 'genre' => 'Action']);
+        Anime::create(['judul' => 'Cowboy Bebop', 'genre' => 'Action']);
 
         $this->getJson('/api/anime')
             ->assertOk()
@@ -22,7 +22,7 @@ class ApiTest extends TestCase
 
     public function test_api_anime_show_mengembalikan_200(): void
     {
-        $anime = Anime::create(['judul' => 'Frieren', 'status' => 'Selesai']);
+        $anime = Anime::create(['judul' => 'Frieren']);
 
         $this->getJson("/api/anime/{$anime->id}")
             ->assertOk()
@@ -38,12 +38,23 @@ class ApiTest extends TestCase
 
     public function test_api_anime_filter_pencarian(): void
     {
-        Anime::create(['judul' => 'One Piece', 'status' => 'Sedang ditonton']);
-        Anime::create(['judul' => 'Naruto', 'status' => 'Selesai']);
+        Anime::create(['judul' => 'One Piece', 'genre' => 'Action']);
+        Anime::create(['judul' => 'Naruto', 'genre' => 'Action']);
 
         $this->getJson('/api/anime?q=One')
             ->assertOk()
             ->assertJsonFragment(['judul' => 'One Piece'])
             ->assertJsonMissing(['judul' => 'Naruto']);
+    }
+
+    public function test_api_anime_filter_genre(): void
+    {
+        Anime::create(['judul' => 'One Piece', 'genre' => 'Action, Adventure']);
+        Anime::create(['judul' => 'K-On!', 'genre' => 'Music, Slice of Life']);
+
+        $this->getJson('/api/anime?genre=Music')
+            ->assertOk()
+            ->assertJsonFragment(['judul' => 'K-On!'])
+            ->assertJsonMissing(['judul' => 'One Piece']);
     }
 }

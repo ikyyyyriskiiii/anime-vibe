@@ -10,7 +10,7 @@ class AdminController extends Controller
 {
     public function pengguna(): View
     {
-        $pengguna = User::withCount(['rak', 'ulasan'])->latest()->get();
+        $pengguna = User::withCount(['ulasan', 'daftar'])->latest()->get();
 
         return view('admin.pengguna', compact('pengguna'));
     }

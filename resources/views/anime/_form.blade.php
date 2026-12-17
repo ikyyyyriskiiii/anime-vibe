@@ -39,12 +39,9 @@
     </p>
 
     <p class="field">
-        <label for="status">Status</label>
-        <select id="status" name="status" required>
-            @foreach (['Belum ditonton', 'Sedang ditonton', 'Selesai', 'Ditunda', 'Dibatalkan'] as $option)
-                <option value="{{ $option }}" @selected(old('status', $anime->status ?? 'Belum ditonton') === $option)>{{ $option }}</option>
-            @endforeach
-        </select>
+        <label for="skor">Skor publik (0 - 10)</label>
+        <input id="skor" type="number" step="0.01" min="0" max="10" name="skor"
+               value="{{ old('skor', $anime->skor ?? '') }}">
     </p>
 
     <p class="field">
@@ -54,28 +51,9 @@
     </p>
 
     <p class="field">
-        <label for="skor">Skor (0 - 10)</label>
-        <input id="skor" type="number" step="0.01" min="0" max="10" name="skor"
-               value="{{ old('skor', $anime->skor ?? '') }}">
-    </p>
-
-    <p class="field">
-        <label for="episode">Episode</label>
+        <label for="episode">Total episode</label>
         <input id="episode" type="number" min="1" name="episode"
                value="{{ old('episode', $anime->episode ?? '') }}">
-    </p>
-
-    <p class="field">
-        <label for="episode_ditonton">Episode ditonton</label>
-        <input id="episode_ditonton" type="number" min="0" max="10000" name="episode_ditonton"
-               value="{{ old('episode_ditonton', $anime->episode_ditonton ?? '') }}">
-    </p>
-
-    <p class="field field-check">
-        <label>
-            <input type="checkbox" name="favorit" value="1" @checked(old('favorit', $anime->favorit ?? false))>
-            Tandai sebagai favorit
-        </label>
     </p>
 
     <p class="field">
@@ -85,18 +63,6 @@
             <img class="ulasan-foto" src="{{ $anime->poster_url }}" alt="Poster saat ini">
         @endif
     </p>
-
-    @if (isset($rak) && $rak->count())
-        <p class="field">
-            <label for="rak_id">Rak</label>
-            <select id="rak_id" name="rak_id">
-                <option value="">Tanpa rak</option>
-                @foreach ($rak as $r)
-                    <option value="{{ $r->id }}" @selected((string) old('rak_id', $anime->rak_id ?? '') === (string) $r->id)>{{ $r->nama_rak }}</option>
-                @endforeach
-            </select>
-        </p>
-    @endif
 
     <p class="field">
         <label for="poster_url">URL Poster</label>
@@ -112,18 +78,13 @@
 </div>
 
 <p class="field">
-    <label for="catatan">Catatan pribadi</label>
-    <textarea id="catatan" name="catatan" rows="3" placeholder="Kesan, rekomendasi, atau hal yang ingin diingat...">{{ old('catatan', $anime->catatan ?? '') }}</textarea>
-</p>
-
-<p class="field">
     <label for="sinopsis">Sinopsis</label>
     <textarea id="sinopsis" name="sinopsis" rows="5">{{ old('sinopsis', $anime->sinopsis ?? '') }}</textarea>
 </p>
 
 <div class="form-actions">
     <button type="submit" class="btn btn-primary">{{ $submitLabel }}</button>
-    <a href="{{ route('anime.index') }}" class="btn btn-ghost">Batal</a>
+    <a href="{{ route('anime.index') }}" class="btn btn-ghost">Cancel</a>
 </div>
 
 <script src="{{ asset('js/anime-form.js') }}" defer></script>

@@ -12,17 +12,13 @@ class AnimeApiController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Anime::with(['rak', 'ulasan.user']);
+        $query = Anime::with(['ulasan.user']);
 
         if ($q = trim((string) $request->query('q', ''))) {
             $query->where(function ($w) use ($q) {
                 $w->where('judul', 'like', "%{$q}%")
                     ->orWhere('judul_alternatif', 'like', "%{$q}%");
             });
-        }
-
-        if ($status = (string) $request->query('status', '')) {
-            $query->where('status', $status);
         }
 
         if ($genre = (string) $request->query('genre', '')) {
@@ -38,7 +34,7 @@ class AnimeApiController extends Controller
 
     public function show(Anime $anime): AnimeResource
     {
-        $anime->load(['rak', 'ulasan.user']);
+        $anime->load(['ulasan.user']);
 
         return new AnimeResource($anime);
     }

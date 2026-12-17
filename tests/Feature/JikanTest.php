@@ -82,7 +82,7 @@ class JikanTest extends TestCase
             ->assertJsonStructure(['error']);
     }
 
-    public function test_cari_jikan_mengembalikan_hasil_dan_menyimpan_ke_database(): void
+    public function test_cari_jikan_mengembalikan_hasil(): void
     {
         $this->mock(AnimeApiService::class, function ($mock) {
             $mock->shouldReceive('cari')->once()->andReturn([[
@@ -105,20 +105,6 @@ class JikanTest extends TestCase
             ->getJson('/anime/cari-jikan?q=Frieren')
             ->assertOk()
             ->assertJsonPath('results.0.judul', 'Sousou no Frieren');
-
-        $this->actingAs($user)
-            ->postJson('/anime/import-jikan', ['items' => [[
-                'mal_id' => 52991,
-                'judul' => 'Sousou no Frieren',
-                'tahun' => 2023,
-                'skor' => 9.29,
-                'episode' => 28,
-                'genre' => 'Adventure, Drama, Fantasy',
-            ]]])
-            ->assertOk()
-            ->assertJson(['tersimpan' => 1, 'dilewati' => 0]);
-
-        $this->assertDatabaseHas('anime', ['mal_id' => 52991, 'judul' => 'Sousou no Frieren']);
     }
 
     public function test_cadangan_anilist_dipakai_saat_jikan_gagal(): void

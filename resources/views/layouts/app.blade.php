@@ -43,30 +43,26 @@
             <div class="footer-grid">
                 <div class="footer-brand">
                     <span class="brand-wordmark">AniVibe</span>
-                    <p class="footer-tagline">Katalog anime pribadi: cari, catat progres, tandai favorit, dan impor dari Jikan dengan cadangan AniList.</p>
+                    <p class="footer-tagline">Katalog anime pribadi: cari dari Jikan dan AniList secara otomatis, lalu simpan daftarmu sendiri.</p>
                 </div>
                 <div class="footer-col">
                     <h2 class="footer-heading">Jelajah</h2>
-                    <a href="{{ route('home') }}">Beranda</a>
-                    <a href="{{ route('anime.index') }}">Koleksi</a>
+                    <a href="{{ route('home') }}">Home</a>
+                    <a href="{{ route('anime.index') }}">Catalog</a>
                     @auth
-                        <a href="{{ route('anime.import') }}">Impor</a>
-                        <a href="{{ route('rak.index') }}">Rak</a>
-                    @else
-                        <a href="{{ route('login') }}">Masuk</a>
-                        <a href="{{ route('register') }}">Daftar</a>
+                        <a href="{{ route('my-list') }}">My List</a>
                     @endauth
                 </div>
                 <div class="footer-col">
                     <h2 class="footer-heading">Akun</h2>
                     @auth
-                        <a href="{{ route('anime.create') }}">Tambah anime</a>
+                        <a href="{{ route('anime.create') }}">Add Anime</a>
                         @if (auth()->user()->isAdmin())
                             <a href="{{ route('admin.pengguna') }}">Kelola pengguna</a>
                         @endif
                     @else
-                        <a href="{{ route('login') }}">Masuk</a>
-                        <a href="{{ route('register') }}">Daftar</a>
+                        <a href="{{ route('login') }}">Sign in</a>
+                        <a href="{{ route('register') }}">Sign up</a>
                     @endauth
                 </div>
                 <div class="footer-col">

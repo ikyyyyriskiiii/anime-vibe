@@ -15,7 +15,8 @@ class ImportAnimeKatalog extends Command
 
     public function handle(): int
     {
-        if (!$this->option('force') && DB::table('anime')->whereNull('user_id')->exists()) {
+        // Baris dump tidak punya mal_id; kalau sudah ada, anggap katalog sudah diimpor.
+        if (!$this->option('force') && DB::table('anime')->whereNull('mal_id')->exists()) {
             $this->info('Katalog sudah ada, impor dilewati.');
             return self::SUCCESS;
         }
