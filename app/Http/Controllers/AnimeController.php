@@ -447,7 +447,10 @@ class AnimeController extends Controller
                 continue;
             }
 
-            $anime = Anime::firstOrNew(['mal_id' => $malId]);
+            $anime = Anime::where('mal_id', $malId)->first()
+                ?? $this->cariKembarTanpaMalId($judul, (string) ($item['judul_alternatif'] ?? ''), $item['tahun'] ?? null)
+                ?? new Anime();
+            $anime->mal_id = $malId;
             $anime->fill([
                 'judul' => $judul,
                 'judul_alternatif' => $item['judul_alternatif'] ?? $anime->judul_alternatif,
@@ -472,6 +475,33 @@ class AnimeController extends Controller
         if ($berubah > 0) {
             Cache::forget('anime.genres');
         }
+    }
+
+    /**
+     * Cari baris dump (mal_id NULL) yang judul/alternatifnya sama dengan item API
+     * agar sync mengisi mal_id di baris itu, bukan membuat baris kembar baru.
+     */
+    private function cariKembarTanpaMalId(string $judul, string $judulAlt, mixed $tahun): ?Anime
+    {
+        $judulDicari = array_values(array_filter(array_unique([$judul, $judulAlt]), fn ($t) => trim($t) !== ''));
+        if ($judulDicari === []) {
+            return null;
+        }
+
+        $query = Anime::whereNull('mal_id');
+        if ($tahun) {
+            $query->where(function ($q) use ($tahun) {
+                $q->whereNull('tahun')->orWhere('tahun', (int) $tahun);
+            });
+        }
+
+        return $query->where(function ($q) use ($judulDicari) {
+            foreach ($judulDicari as $teks) {
+                $lower = mb_strtolower(trim($teks));
+                $q->orWhereRaw('LOWER(judul) = ?', [$lower])
+                    ->orWhereRaw('LOWER(judul_alternatif) = ?', [$lower]);
+            }
+        })->orderByRaw('mal_id IS NOT NULL')->orderBy('id')->first();
     }
 
     private function validatedData(Request $request): array

@@ -102,7 +102,7 @@ Buka `http://127.0.0.1:8000`.
 Opsional:
 
 ```bash
-# Impor katalog 14.240 anime + genre dari dump di repo (berguna untuk demo offline)
+# Impor katalog 14.235 baris dump (+ genre) ke database, berguna untuk demo offline
 php artisan anime:import-katalog
 # atau lewat MySQL:
 # mysql -u root anime_vibe < database/data/anime_katalog.sql
@@ -192,7 +192,7 @@ tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
   untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
 - [x] **Bonus — Cache** — `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
   (karakter + episode) 6 jam, genre 10 menit.
-- [x] **Bonus — Feature test** — 60 test, 302 assertion, lulus semua (`php artisan test`).
+- [x] **Bonus — Feature test** — 64 test, 320 assertion, lulus semua (`php artisan test`).
 - [x] **Bonus — Deploy online** — Railway: https://web-production-0fb21c05.up.railway.app (langkah deploy di
   `docs/CATATAN_TIM.md`).
 

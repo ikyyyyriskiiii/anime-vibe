@@ -4,7 +4,7 @@ Dokumen ini dibuat supaya **agent milik tiap anggota tim bisa langsung memilih t
 tanpa perlu bertanya dulu ke pemilik proyek.
 
 - Kondisi terakhir dicek: 17 Desember 2026, commit `8ddcf59`
-- Test: `php artisan test` -> **60 test, 302 assertion, semua lulus**
+- Test: `php artisan test` -> **64 test, 320 assertion, semua lulus**
 - Peta teknis lengkap: `docs/ARSITEKTUR.md`
 
 ---
@@ -59,14 +59,14 @@ Angka nyata di database lokal (17 Des 2026):
 
 | Pengecekan | Hasil | Catatan |
 |---|---|---|
-| Total baris `anime` | 14.240 | semua punya poster (0 tanpa poster); 4 anime seeder sebelumnya kosong sudah diisi poster AniList |
-| Baris dengan `mal_id` | 76 | sisanya 14.164 tidak bisa ambil Characters/Episodes detail dari API |
+| Total baris `anime` | 14.227 | semua punya poster (0 tanpa poster); 4 anime seeder sebelumnya kosong sudah diisi poster AniList |
+| Baris dengan `mal_id` | 76 | sisanya 14.151 tidak bisa ambil Characters/Episodes detail dari API |
 | Baris dengan `tipe` / `status_tayang` / `musim` / `studio` | 49 | badge format & filter Type/Status/Season di Catalog masih kosong untuk mayoritas anime |
 | Baris dengan `trailer_youtube_id` | 5.403 | sisanya tanpa tombol Watch Trailer |
-| Judul kembar | 11 judul (22 baris) | contoh `Sousou no Frieren` id 16 (`mal_id` NULL) vs id 16878 (`mal_id` 52991); `NARUTO` id 3811 vs 16882 |
+| Judul kembar | 0 | 13 grup (14 baris) sudah digabung via `anime:gabung-duplikat`: Frieren #1/#16 -> #16878, FMA #6174 -> #3, NARUTO #3811 -> #16882, dll |
 | Index tabel `anime` | hanya `id`, `mal_id` | filter/sort 14 ribu baris masih scan penuh |
 | users / user_anime / ulasan | 2 / 7 / 0 | data demo lokal |
-| Test | 60 lulus (302 assertion) | PHPUnit, SQLite in-memory |
+| Test | 64 lulus (320 assertion) | PHPUnit, SQLite in-memory |
 | CI / E2E test | belum ada | verifikasi masih manual + feature test |
 
 **Kondisi API saat ini:**
@@ -93,7 +93,7 @@ C memegang dua peran (Database + Integrasi API). Total 6 peran modul terbagi ke 
 |---|---|---|---|---|
 | **A** | **Juli** | **Ketua / Integrator** + UI/UX Designer | P1-P3 | Sebagai ketua: koordinasi pembagian tugas, memantau status di dokumen ini, review & approve semua PR (khusus tampilan wajib approve Juli), memimpin latihan demo dan menyiapkan laptop demo. Sebagai UI/UX: desain Figma seluruh halaman dan review visual. Teknis layout Blade & merge dibantu B |
 | **B** | (nama anggota B) | **CRUD & Validasi** | P6-P7 | Semua form & interaksi CRUD ada di Blade/JS miliknya: form master admin (`_form`, create/edit), form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error. Layout Blade/partial/JS/CSS juga di tangan B (bantuan teknis untuk ketua) |
-| **C** | (nama anggota C) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.240 anime, 11 judul kembar, 14.164 belum ber-`mal_id`, index minim. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
+| **C** | (nama anggota C) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.227 anime, 0 judul kembar, 14.151 belum ber-`mal_id`, index minim. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
 | **D** | (nama anggota D) | **Keamanan** | P9-P10 | Login/register/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, halaman 403 sudah jalan; sisanya reset password, throttle register, validasi terms, aturan ulasan. D juga membantu B di sisi backend untuk validasi CRUD (pesan Bahasa Indonesia, aturan validasi) |
 | **E** | (nama anggota E) | **File & API Sendiri** | P11-P12 | Upload poster + foto ulasan, `storage:link`, endpoint `/api/anime` + `/api/anime/{anime}` + `AnimeResource` sudah ada; README, dokumentasi endpoint, test/deploy (bonus) = tanggung jawab E |
 
@@ -322,24 +322,17 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & akun uji; Service class Guzzle, halaman pencarian data API, alur simpan API ke database (lihat bagian 2).
 
 #### `C-1` Gabungkan judul kembar & cegah duplikat baru (P0-01)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 17 Des 2026; belum di-commit)`
 - Depends: -
-- File: `app/Console/Commands/` (command baru), `app/Http/Controllers/AnimeController.php` (`simpanKatalog`), `app/Models/Anime.php`, `tests/Feature/`
-- Kerjakan:
-  - Ada 11 judul kembar (22 baris) karena baris dump punya `mal_id` NULL sedangkan `simpanKatalog()` mencocokkan hanya lewat `mal_id`, sehingga sync API membuat baris baru. Contoh: id 16 (dump) vs id 16878 (`mal_id` 52991, Frieren); id 3811 vs 16882 (NARUTO).
-  - Buat command `php artisan anime:gabung-duplikat` (opsi `--dry-run` disarankan): untuk tiap judul kembar, pilih keeper = baris yang punya `mal_id` / data paling lengkap, pindahkan `user_anime` (jaga unique `user_id+anime_id`; kalau bentrok gabungkan/ambil salah satu) dan `ulasan`, hapus baris lain.
-  - Perbaiki `simpanKatalog()` supaya tidak bikin duplikat baru: sebelum `firstOrNew(['mal_id' => ...])`, cek juga baris dengan judul sama yang `mal_id` NULL, lalu isi `mal_id`-nya (jika `mal_id` belum dipakai baris lain).
-  - Tambah test feature untuk command + upsert.
-- Verifikasi: `php artisan anime:gabung-duplikat`; query `SELECT judul, COUNT(*) c FROM anime GROUP BY judul HAVING c > 1` = 0 baris; `user_anime` & `ulasan` tidak ada yang hilang; `php artisan test`.
-- Selesai jika: 0 judul kembar, tidak ada data pribadi hilang, test lulus.
-- Est: 4 jam
+- File: `app/Console/Commands/GabungDuplikatAnime.php`, `app/Http/Controllers/AnimeController.php` (`simpanKatalog`, `cariKembarTanpaMalId`), `tests/Feature/GabungDuplikatTest.php`
+- Hasil: command `php artisan anime:gabung-duplikat {--dry-run}` menggabung 13 grup duplikat (14 baris dihapus, keeper = baris ber-`mal_id`; field kosong keeper diisi dari duplikat; `user_anime`/`ulasan` dipindah, bentrok user diambil yang `updated_at` lebih baru). `simpanKatalog()` kini mencocokkan `mal_id` lalu judul/alternatif (case-insensitive, tahun sama, `mal_id` NULL) sebelum membuat baris baru. Test `GabungDuplikatTest` (4 test) lulus; total 64 test lulus. Data lokal: 14.227 anime, 0 judul kembar.
 
 #### `C-2` Command `anime:perkaya` (P0-02)
 - Status: `[ ] TODO`
 - Depends: `C-1` (disarankan selesai dulu supaya tidak menimpa baris keeper)
 - File: command baru `app/Console/Commands/PerkayaAnimeKatalog.php`, `app/Services/AniListService.php`, `tests/Feature/`
 - Kerjakan:
-  - 14.164 baris belum punya `mal_id` dan hanya 49 baris punya `tipe`/`status_tayang`/`musim`/`studio`.
+  - 14.151 baris belum punya `mal_id` dan hanya 49 baris punya `tipe`/`status_tayang`/`musim`/`studio`.
   - Buat command yang mengisi `mal_id`, `tipe`, `status_tayang`, `musim`, `studio`, `trailer_youtube_id` yang kosong lewat AniList (search judul, GraphQL `Page(perPage:1, media(search...))` atau `Media(search:...)`), dengan opsi `--limit`, `--sleep` (default 1-2 dtk agar tidak kena rate limit), bisa dijalankan ulang (resume, jangan timpa data yang sudah ada), laporkan progres.
   - Jangan pakai Jikan untuk bulk (timeout dari jaringan lokal); AniList lebih stabil. Untuk test pakai `Http::fake()`.
   - Tambah test dengan Http::fake untuk memastikan mapping kolom benar.
@@ -588,7 +581,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 ## 6. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
-2. `php artisan test` lulus (baseline 60 test; tambah test untuk tugas yang mengubah logika).
+2. `php artisan test` lulus (baseline 64 test; tambah test untuk tugas yang mengubah logika).
 3. Bug di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
 4. Teks/format konsisten dengan keputusan bahasa (A-4) dan desain Figma.
 5. Dokumentasi terkait diperbarui (`docs/ARSITEKTUR.md`, `README.md`, atau dokumen ini).

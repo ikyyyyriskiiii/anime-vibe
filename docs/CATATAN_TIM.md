@@ -11,11 +11,13 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
 
 ## 1. Kondisi Terakhir (per 17 Desember 2026)
 
-- Baseline test: `php artisan test` -> **60 test, 302 assertion, semua lulus** (PHPUnit, SQLite
+- Baseline test: `php artisan test` -> **64 test, 320 assertion, semua lulus** (PHPUnit, SQLite
   in-memory, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` di `phpunit.xml`).
-- Database lokal: 14.240 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
+- Database lokal: 14.227 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
 - Data katalog: 76 baris punya `mal_id`, 49 baris punya `tipe`/`status_tayang`/`musim`/`studio`,
-  5.403 baris punya `trailer_youtube_id`, 11 judul kembar (22 baris).
+  5.403 baris punya `trailer_youtube_id`, 0 judul kembar. 13 grup duplikat (14 baris) sudah digabung
+  lewat `php artisan anime:gabung-duplikat` (Frieren #1/#16 -> #16878, FMA #6174 -> #3, dll);
+  `simpanKatalog()` kini juga mencocokkan judul/alternatif agar sync API tidak membuat baris kembar baru.
 - Server dev: tidak ada yang berjalan permanen. Jalankan `php artisan serve --host=127.0.0.1 --port=8125`
   saat butuh mengecek tampilan.
 - Detail lengkap & backlog P0/P1/P2 ada di `docs/RENCANA_KERJA_TIM.md`.
@@ -169,8 +171,8 @@ git push origin fitur-nama-teman
   pengumpulan.
 - `docs/erd.png` / `docs/erd.svg`: cek ulang relasi terbaru sebelum dikumpulkan (tabel: `users`, `anime`,
   `user_anime`, `ulasan`; `rak` sudah dihapus).
-- Dump katalog: `database/data/anime_katalog.sql` (~9,8 MB, 14.235 baris di dump, 14.240 di database setelah
-  sinkronisasi). Regenerasi setelah dedupe/perkaya data adalah task `C-7`.
+- Dump katalog: `database/data/anime_katalog.sql` (~9,8 MB, 14.235 baris di dump, 14.227 di database setelah
+  sinkronisasi). Regenerasi setelah perkaya data adalah task `C-7`.
 
 ---
 

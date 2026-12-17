@@ -40,7 +40,7 @@ Cara ambil:
 1. Jalankan server: `php artisan serve --host=127.0.0.1 --port=8125`
 2. Buka di browser, atur lebar 1440px (desktop) atau 390px (mobile), lalu screenshot area viewport.
 3. Untuk halaman yang perlu login, pakai akun uji di `README.md` bagian 4 (akun admin/user lokal).
-4. Jika Jikan timeout di mesin lokal: pakai data lokal yang sudah ada (DB berisi 14.240 anime) dan
+4. Jika Jikan timeout di mesin lokal: pakai data lokal yang sudah ada (DB berisi 14.227 anime) dan
    tunggu halaman selesai dimuat sebelum screenshot.
 5. Simpan dengan nama sesuai tabel di atas (format PNG), lalu commit.
 

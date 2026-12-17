@@ -50,6 +50,7 @@ Tampilan: Blade + CSS manual (`public/css/app.css`) mengikuti token di `docs/DES
 app/
   Console/Commands/
     ImportAnimeKatalog.php     -> `anime:import-katalog` (impor dump katalog skema baru; skip bila ada baris anime dengan mal_id NULL; --force untuk impor ulang)
+    GabungDuplikatAnime.php    -> `anime:gabung-duplikat` (gabung baris anime kembar judul/alt, tepat 1 mal_id, tahun & episode sama; keeper = baris ber-mal_id; pindahkan user_anime/ulasan; --dry-run)
   Http/Controllers/
     AnimeController.php        -> home, index (Catalog + auto-sync API), show, myList, CRUD master (admin), tambahKeDaftar, hapusDariDaftar, toggleFavorit, updateProgres, cariJikan
     UlasanController.php       -> store/edit/update/destroy ulasan + foto
@@ -264,7 +265,7 @@ Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, 
 - `cariJikan(Request, AnimeApiService $api)`: `q` kosong -> `{results: []}`; `$api->cari($q)` null -> 502 `{error: 'Jikan dan AniList sedang tidak bisa dihubungi. Coba lagi nanti.'}`; sukses `{results}` (dipakai form master `anime-form.js`).
 - Privat helper:
   - `katalogMusimBerjalan(AnimeApiService $api)`: jika `auto_catalog` false -> `collect()`; `$api->berjalan(24)`; jika `null` -> 12 anime master dengan skor tertinggi; jika sukses -> `simpanKatalog($items)` lalu kembalikan koleksi model `Anime` sesuai urutan item.
-  - `simpanKatalog(array $items)`: upsert otomatis ke `anime` master berdasarkan `mal_id` (`firstOrNew(['mal_id' => ...])`, fill field publik, save hanya jika dirty); `Cache::forget('anime.genres')` bila ada perubahan.
+  - `simpanKatalog(array $items)`: upsert otomatis ke `anime` master berdasarkan `mal_id`; bila belum ada baris ber-`mal_id` itu, `cariKembarTanpaMalId()` mencari baris `mal_id NULL` dengan judul/alternatif sama (case-insensitive, tahun sama) lalu mengisi `mal_id` di baris itu (tidak membuat baris kembar baru). Fill field publik, save hanya jika dirty; `Cache::forget('anime.genres')` bila ada perubahan.
   - `validatedData()`: aturan + pesan Bahasa Indonesia (judul, judul_alternatif, tahun, genre, skor, episode, sinopsis, poster_url, poster_file image mimes jpg/jpeg/png/webp max 2048, trailer_youtube_id regex `^[A-Za-z0-9_-]*$`).
 
 ### UlasanController
@@ -444,7 +445,7 @@ DEMO_PASSWORD=
 - `DatabaseSeeder`: `admin@animevibe.test` (role admin, sandi dari `ADMIN_PASSWORD`; kosong = sandi acak 24 karakter + warning) & `user@animevibe.test` (role user, `DEMO_PASSWORD` default `password`), keduanya `updateOrCreate`. Membuat 4 anime master (Sousou no Frieren 52991, Cowboy Bebop 1, Fullmetal Alchemist: Brotherhood 5114, Violet Evergarden 33352) dan entri `user_anime` contoh (admin: Frieren selesai favorit skor 9.2, FMAB belum; user: Cowboy Bebop sedang ditonton 10/26 favorit skor 8.8, Violet Evergarden belum).
 - `database/data/anime_katalog.sql` (~9,8 MB): 14.235 baris `INSERT IGNORE INTO anime (mal_id,judul,judul_alternatif,tahun,genre,skor,episode,sinopsis,poster_url,trailer_youtube_id) VALUES (...);` — tanpa kolom personal, tanpa 4 judul yang dibuat seeder. Impor: `php artisan anime:import-katalog` (cek skip: ada baris `anime` dengan `mal_id NULL`; `--force` untuk impor ulang) atau langsung `mysql -u root anime_vibe < database/data/anime_katalog.sql`. Sudah diuji di database bersih: migrate --seed + import -> 14.239 anime, 4 `user_anime`.
 - Tanpa dump pun katalog terisi otomatis lewat auto-sync Jikan/AniList (butuh internet). Dump berguna untuk demo offline.
-- Data lokal saat dokumen dibuat: 14.240+ anime master (bertambah dari auto-sync), 2 user, 7 `user_anime`, 0 ulasan, tabel `rak` sudah dihapus.
+- Data lokal saat dokumen dibuat: 14.227 anime master (bertambah dari auto-sync; 14 baris duplikat digabung lewat `anime:gabung-duplikat`), 2 user, 7 `user_anime`, 0 ulasan, tabel `rak` sudah dihapus.
 
 ### Deploy Docker & Railway (`Dockerfile`, `docker/entrypoint.sh`, `railway.json`)
 - Multi-stage: `composer:2` install `--no-dev`, lalu `php:8.3-apache` + ekstensi `pdo_mysql`, `mbstring`, `curl`; Apache `mpm_prefork`, docroot `/var/www/html/public`.
@@ -486,6 +487,7 @@ php artisan key:generate
 php artisan migrate --seed
 # opsional (demo offline): impor 14.235 anime katalog dari dump
 php artisan anime:import-katalog
+php artisan anime:gabung-duplikat           # opsional: gabung baris kembar judul/alt; --dry-run untuk lihat rencana
 php artisan storage:link
 php artisan serve
 ```
