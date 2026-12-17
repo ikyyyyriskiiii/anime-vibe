@@ -1,0 +1,529 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "$description": "Dark, minimal anime catalog and personal watchlist inspired by Sorai, with a violet accent, Bebas Neue display type, Bitcount wordmark, and Plus Jakarta Sans UI text.",
+  "color": {
+    "$type": "color",
+    "primary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.486,
+          0.227,
+          0.929
+        ],
+        "hex": "#7c3aed"
+      }
+    },
+    "primaryHover": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.427,
+          0.157,
+          0.851
+        ],
+        "hex": "#6d28d9"
+      }
+    },
+    "primaryText": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.655,
+          0.545,
+          0.98
+        ],
+        "hex": "#a78bfa"
+      }
+    },
+    "primarySoft": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.125,
+          0.086,
+          0.2
+        ],
+        "hex": "#201633"
+      }
+    },
+    "background": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.059,
+          0.059,
+          0.059
+        ],
+        "hex": "#0f0f0f"
+      }
+    },
+    "footer": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.039,
+          0.039,
+          0.039
+        ],
+        "hex": "#0a0a0a"
+      }
+    },
+    "surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.102,
+          0.102,
+          0.102
+        ],
+        "hex": "#1a1a1a"
+      }
+    },
+    "surfaceAlt": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.141,
+          0.141,
+          0.141
+        ],
+        "hex": "#242424"
+      }
+    },
+    "border": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.176,
+          0.176,
+          0.176
+        ],
+        "hex": "#2d2d2d"
+      }
+    },
+    "input": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.122,
+          0.122,
+          0.122
+        ],
+        "hex": "#1f1f1f"
+      }
+    },
+    "textPrimary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.976,
+          0.976,
+          0.976
+        ],
+        "hex": "#f9f9f9"
+      }
+    },
+    "textSecondary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.612,
+          0.639,
+          0.686
+        ],
+        "hex": "#9ca3af"
+      }
+    },
+    "textDisabled": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.294,
+          0.333,
+          0.388
+        ],
+        "hex": "#4b5563"
+      }
+    },
+    "star": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.984,
+          0.749,
+          0.141
+        ],
+        "hex": "#fbbf24"
+      }
+    },
+    "statusAiring": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.133,
+          0.773,
+          0.369
+        ],
+        "hex": "#22c55e"
+      }
+    },
+    "statusUpcoming": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.231,
+          0.51,
+          0.965
+        ],
+        "hex": "#3b82f6"
+      }
+    },
+    "scrim": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "hex": "#000000",
+        "alpha": 0.55
+      }
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "xs": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "3xl": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "gutter": {
+      "$value": {
+        "value": 80,
+        "unit": "px"
+      }
+    },
+    "content": {
+      "$value": {
+        "value": 1280,
+        "unit": "px"
+      }
+    },
+    "page": {
+      "$value": {
+        "value": 1440,
+        "unit": "px"
+      }
+    },
+    "nav": {
+      "$value": {
+        "value": 72,
+        "unit": "px"
+      }
+    }
+  },
+  "rounded": {
+    "$type": "dimension",
+    "sm": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "full": {
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      }
+    }
+  },
+  "typography": {
+    "display-hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 112,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 0.96
+      }
+    },
+    "display-h1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 72,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1
+      }
+    },
+    "display-h2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 44,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.05
+      }
+    },
+    "display-h3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 30,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.1
+      }
+    },
+    "display-title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 20,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.15
+      }
+    },
+    "brand-wordmark": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bitcount",
+        "fontSize": {
+          "value": 28,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1
+      }
+    },
+    "body-large": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.65
+      }
+    },
+    "body-base": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.6
+      }
+    },
+    "body-small": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5
+      }
+    },
+    "label-semibold": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "label-bold": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "label-caps": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 1.2,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.8,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "score": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Plus Jakarta Sans",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 800,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2
+      }
+    }
+  }
+}
