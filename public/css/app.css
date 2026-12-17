@@ -499,9 +499,17 @@ select option {
     inset: 0;
     background-image: var(--hero-bg);
     background-size: cover;
-    background-position: center 22%;
-    filter: blur(26px) brightness(0.42) saturate(1.15);
-    transform: scale(1.25);
+    background-position: center 32%;
+    background-repeat: no-repeat;
+    filter: brightness(0.62) saturate(1.05);
+}
+
+/* Poster (portrait) tanpa trailer: tampil tajam di sisi kanan, tidak di-stretch */
+.hero-slide.is-poster .hero-backdrop {
+    background-size: auto 112%;
+    background-position: right 6% center;
+    background-color: #0b0b0b;
+    filter: brightness(0.82) saturate(1.05);
 }
 
 .hero-grad-left {
@@ -1516,6 +1524,17 @@ a.chip:hover {
     align-items: flex-end;
     overflow: hidden;
     padding: 56px 0 40px;
+}
+
+.detail-banner .hero-backdrop {
+    background-size: auto 108%;
+    background-position: right 18% center;
+    background-color: #0b0b0b;
+    filter: brightness(0.5) saturate(1.05);
+}
+
+.detail-banner .hero-grad-left {
+    background: linear-gradient(90deg, rgba(15, 15, 15, 0.99) 0%, rgba(15, 15, 15, 0.94) 40%, rgba(15, 15, 15, 0.7) 70%, rgba(15, 15, 15, 0.35) 100%);
 }
 
 .detail-banner-inner {

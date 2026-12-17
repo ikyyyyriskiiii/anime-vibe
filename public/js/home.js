@@ -4,6 +4,21 @@
   if (hero) {
     var slides = hero.querySelectorAll('[data-slide]');
     var bars = hero.querySelectorAll('[data-bar]');
+    // Fallback thumbnail YouTube: bila maxresdefault tidak ada, pakai poster
+    slides.forEach(function (slide) {
+      var bg = slide.style.getPropertyValue('--hero-bg');
+      if (!bg || bg.indexOf('i.ytimg.com') === -1) return;
+      var poster = slide.getAttribute('data-poster');
+      if (!poster) return;
+      var probe = new Image();
+      probe.onerror = function () {
+        slide.classList.remove('is-trailer');
+        slide.classList.add('is-poster');
+        slide.style.setProperty('--hero-bg', "url('" + poster + "')");
+      };
+      probe.src = bg.replace(/^url\(['"]?/, '').replace(/['"]?\)$/, '');
+    });
+
     if (slides.length > 1) {
       var idx = 0;
       var timer = null;

@@ -13,7 +13,12 @@
     @if ($heroSlides->isNotEmpty())
         <section class="hero" data-hero>
             @foreach ($heroSlides as $i => $slide)
-                <div class="hero-slide {{ $i === 0 ? 'is-active' : '' }}" data-slide @if ($slide->poster_url) style="--hero-bg: url('{{ $slide->poster_url }}')" @endif>
+                @php
+                    $latarHero = $slide->trailer_youtube_id
+                        ? 'https://i.ytimg.com/vi/' . $slide->trailer_youtube_id . '/maxresdefault.jpg'
+                        : $slide->poster_url;
+                @endphp
+                <div class="hero-slide {{ $i === 0 ? 'is-active' : '' }} {{ $slide->trailer_youtube_id ? 'is-trailer' : 'is-poster' }}" data-slide data-poster="{{ $slide->poster_url }}" @if ($latarHero) style="--hero-bg: url('{{ $latarHero }}')" @endif>
                     <div class="hero-backdrop" aria-hidden="true"></div>
                     <div class="hero-grad-left" aria-hidden="true"></div>
                     <div class="hero-grad-bottom" aria-hidden="true"></div>
