@@ -80,7 +80,7 @@
 
 <section class="page-break">
 <h2>4. Integrasi API Publik (Jikan)</h2>
-<p>Semua urusan komunikasi dengan API publik dikumpulkan di <code>App\Services\JikanService</code> (utama) dan <code>App\Services\AniListService</code> (cadangan otomatis lewat <code>AnimeApiService</code> saat Jikan gagal dihubungi). Alamat API dibaca dari <code>.env</code> lewat <code>config/services.php</code> (<code>JIKAN_URL</code>, <code>JIKAN_TIMEOUT</code>). Klien memakai opsi <code>timeout</code>, membungkus request dalam <code>try/catch GuzzleException</code>, menangani status 429 (rate limit), dan membedakan hasil <code>null</code> (API gagal dihubungi) dari array kosong (tidak ditemukan).</p>
+<p>Semua urusan komunikasi dengan API publik dikumpulkan di <code>App\Services\JikanService</code> (utama) dan <code>App\Services\AniListService</code> (cadangan otomatis lewat <code>AnimeApiService</code> saat Jikan gagal dihubungi). Alamat API dibaca dari <code>.env</code> lewat <code>config/services.php</code> (<code>JIKAN_URL</code>, <code>JIKAN_TIMEOUT</code>, <code>ANILIST_URL</code>, <code>ANILIST_TIMEOUT</code>). Klien memakai opsi <code>timeout</code>, membungkus request dalam <code>try/catch GuzzleException</code>, menangani status 429 (rate limit), dan membedakan hasil <code>null</code> (API gagal dihubungi) dari array kosong (tidak ditemukan). Item bergenre <code>Hentai</code>/<code>Ecchi</code> disaring dan tidak ditampilkan.</p>
 <pre>JIKAN_URL=https://api.jikan.moe/v4/
 JIKAN_TIMEOUT=10</pre>
 <pre>'jikan' =&gt; [
@@ -108,14 +108,14 @@ JIKAN_TIMEOUT=10</pre>
   <tr><td>4</td><td>Model &amp; relasi Eloquent</td><td class="check">✓</td><td>hasMany/belongsTo dipakai di view; daftar relasi memakai <code>with()</code>/<code>load()</code></td></tr>
   <tr><td>5</td><td>CRUD + validasi + flash</td><td class="check">✓</td><td>3 entitas (Anime, Rak, Ulasan), pesan Bahasa Indonesia, <code>old()</code>, flash, <code>confirm()</code></td></tr>
   <tr><td>6</td><td>Autentikasi</td><td class="check">✓</td><td>Register, login, logout; halaman olah data lewat middleware <code>auth</code></td></tr>
-  <tr><td>7</td><td>Otorisasi</td><td class="check">✓</td><td>2 role + <code>role</code> middleware + Gate <code>kelola-anime/rak/ulasan</code> + halaman 403</td></tr>
+  <tr><td>7</td><td>Otorisasi</td><td class="check">✓</td><td>2 role + <code>role</code> middleware + Gate <code>kelola-anime/rak/progres/ulasan</code> + halaman 403</td></tr>
   <tr><td>8</td><td>File &amp; storage</td><td class="check">✓</td><td>Upload poster &amp; foto ulasan (validasi tipe/ukuran 2 MB), disk <code>public</code>, file lama dihapus</td></tr>
   <tr><td>9</td><td>RESTful API milik sendiri</td><td class="check">✓</td><td><code>/api/anime</code>, <code>/api/anime/{id}</code> + API Resource, 200/404</td></tr>
   <tr><td>10</td><td>Konsumsi API publik</td><td class="check">✓</td><td>Guzzle di JikanService, URL dari .env + config, timeout, try/catch, pesan ramah</td></tr>
   <tr><td>11</td><td>Alur API ke database</td><td class="check">✓</td><td>Cari di Jikan → pilih → simpan ke tabel lokal → diolah</td></tr>
   <tr><td>B</td><td>Bonus: Cache</td><td class="check">✓</td><td><code>Cache::remember</code> 10 menit pada pencarian Jikan &amp; daftar genre</td></tr>
-  <tr><td>B</td><td>Bonus: Feature test</td><td class="check">✓</td><td>39 test, 135 assertion — semua lulus di PHP 8.3.37</td></tr>
-  <tr><td>B</td><td>Bonus: Deploy online</td><td>—</td><td>Belum dilakukan</td></tr>
+  <tr><td>B</td><td>Bonus: Feature test</td><td class="check">✓</td><td>43 test, 151 assertion — semua lulus di PHP 8.3.37</td></tr>
+  <tr><td>B</td><td>Bonus: Deploy online</td><td class="check">✓</td><td>Railway — <code>https://web-production-0fb21c05.up.railway.app</code> (auto-deploy dari push ke <code>main</code>)</td></tr>
 </table>
 
 <h3>Endpoint API milik sendiri</h3>
@@ -127,7 +127,7 @@ JIKAN_TIMEOUT=10</pre>
 
 <h2>6. Pengujian</h2>
 <ul>
-  <li><strong>Feature test:</strong> <code>php artisan test</code> — 39 test, 135 assertion, semua lulus (Auth, Role/403, CRUD + upload, API 200/404, cache, Jikan/AniList, regresi bug).</li>
+  <li><strong>Feature test:</strong> <code>php artisan test</code> — 43 test, 151 assertion, semua lulus (Auth, Role/403, CRUD + upload, API 200/404, cache, Jikan/AniList, regresi bug).</li>
   <li><strong>Uji manual browser:</strong> semua halaman utama 200; <code>/api/anime</code> 200; <code>/api/anime/999999</code> 404 JSON.</li>
   <li><strong>Uji gagal:</strong> validasi input kosong/salah, upload tipe salah, akses halaman admin oleh role user (403), API Jikan gagal menampilkan pesan ramah.</li>
 </ul>
@@ -163,7 +163,7 @@ php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
 php artisan serve</pre>
-<p><strong>Akun uji:</strong> admin — <code>admin@animevibe.test</code> / <code>password</code>; user — <code>user@animevibe.test</code> / <code>password</code>.</p>
+<p><strong>Akun uji:</strong> admin — <code>admin@animevibe.test</code>; user — <code>user@animevibe.test</code>; kata sandi diambil dari env <code>DEMO_PASSWORD</code> (default lokal <code>password</code>, jangan dipakai di production).</p>
 
 <h2>9. Perbaikan Bug</h2>
 <p>Audit menyeluruh menemukan lima bug berikut; semuanya sudah diperbaiki dan dikunci dengan test regresi di <code>tests/Feature/BugFixTest.php</code>.</p>
@@ -177,7 +177,7 @@ php artisan serve</pre>
 </table>
 
 <h2>10. Penutup</h2>
-<p>Semua fitur wajib (no. 1–11) beserta bonus cache dan feature test telah diimplementasikan dan diuji. Keterbatasan yang diketahui: fitur deploy online belum dilakukan, dan pemanggilan API Jikan bergantung pada ketersediaan jaringan ke <code>api.jikan.moe</code>.</p>
+<p>Semua fitur wajib (no. 1–11) beserta bonus cache, feature test, dan deploy online telah diimplementasikan dan diuji. Aplikasi berjalan di Railway pada <code>https://web-production-0fb21c05.up.railway.app</code>; push ke branch <code>main</code> memicu deploy otomatis, dan upload gambar disimpan di volume Railway agar bertahan saat redeploy. Keterbatasan yang diketahui: pemanggilan API Jikan bergantung pada ketersediaan jaringan ke <code>api.jikan.moe</code>.</p>
 </section>
 
 </body>

@@ -38,7 +38,7 @@ Pembagian tugas teknis yang dikerjakan di kode:
 - **Contoh endpoint**: `https://api.jikan.moe/v4/anime?q=naruto&limit=5`, `https://graphql.anilist.co`
 - **Batas API**: Jikan 3 permintaan/detik dan 60 permintaan/menit, sehingga hasil pencarian di-cache dengan `Cache::remember` selama 10 menit.
 - **Konfigurasi** ada di `.env` (`JIKAN_URL`, `JIKAN_TIMEOUT`, `ANILIST_URL`, `ANILIST_TIMEOUT`) dan dibaca lewat `config/services.php`.
-- **Penggunaan**: `AnimeApiService` mencoba `JikanService` lebih dulu lalu fallback ke `AniListService` (keduanya Guzzle `Client`), dipanggil dari `AnimeController` untuk pencarian & impor, serta dari command artisan untuk sinkronisasi katalog. Tidak ada pemanggilan API publik langsung dari Blade/JavaScript.
+- **Penggunaan**: `AnimeApiService` mencoba `JikanService` lebih dulu lalu fallback ke `AniListService` (keduanya Guzzle `Client`), dipanggil dari `AnimeController` untuk pencarian & impor. Tidak ada pemanggilan API publik langsung dari Blade/JavaScript.
 
 ---
 
@@ -62,7 +62,9 @@ php artisan key:generate
 php artisan migrate --seed
 
 # 5b. (Opsional) Impor katalog lengkap 14.226 anime + 18 genre dari dump di repo
-mysql -u root anime_vibe < database/data/anime_katalog.sql
+php artisan anime:import-katalog
+# atau langsung lewat MySQL:
+# mysql -u root anime_vibe < database/data/anime_katalog.sql
 
 # 6. Buat symbolic link storage publik (untuk upload poster & foto ulasan)
 php artisan storage:link
@@ -75,7 +77,7 @@ Buka `http://127.0.0.1:8000` (atau host Laragon `http://anime-vibe.test`).
 
 Catatan:
 - Jika `curl` di Windows mengeluh soal SSL (`cURL error 60`), pastikan `curl.cainfo` dan `openssl.cafile` di `php.ini` menunjuk ke `cacert.pem`.
-- Dump katalog (<code>database/data/anime_katalog.sql</code>, ~15 MB) berisi baris anime milik katalog umum (<code>user_id NULL</code>) yang diimpor massal lewat halaman **Impor Jikan**. Baris ini tidak punya pemilik, jadi muncul di daftar Koleksi dan API, tapi tidak bisa diedit/dihapus user biasa (Gate <code>kelola-anime</code>). Data user (akun, rak, ulasan) tetap berasal dari seeder.
+- Dump katalog (<code>database/data/anime_katalog.sql</code>, ~13 MB) berisi 14.226 baris anime katalog umum (<code>user_id NULL</code>) yang diimpor lewat perintah <code>php artisan anime:import-katalog</code> (atau dump SQL langsung). Baris ini tidak punya pemilik, jadi muncul di daftar Koleksi dan API, tapi tidak bisa diedit/dihapus user biasa (Gate <code>kelola-anime</code>), sedangkan favorit dan progres tetap bisa diisi user. Data user (akun, rak, ulasan) tetap berasal dari seeder.
 
 ---
 
@@ -98,14 +100,14 @@ Role `admin` dapat membuka halaman manajemen pengguna (`/admin/pengguna`); role 
 - [x] **Model & relasi Eloquent** — `User hasMany Rak/Ulasan`, `Rak hasMany Anime`, `Anime belongsTo User/Rak`, `Anime hasMany Ulasan`, `Ulasan belongsTo Anime/User`; daftar relasi memakai `with()`/`load()` (bebas N+1).
 - [x] **CRUD + validasi + flash** — CRUD lengkap untuk minimal 3 entitas: **Anime**, **Rak**, **Ulasan**; validasi pesan Bahasa Indonesia, `old()`, flash sukses/gagal, konfirmasi hapus (`confirm()`).
 - [x] **Autentikasi** — register, login, logout; semua halaman olah data terlindungi middleware `auth`.
-- [x] **Otorisasi** — 2 role (`admin`, `user`), middleware `role`, Gate `kelola-anime` / `kelola-rak` / `kelola-ulasan`, halaman 403 khusus.
+- [x] **Otorisasi** — 2 role (`admin`, `user`), middleware `role`, Gate `kelola-anime` / `kelola-rak` / `kelola-progres` / `kelola-ulasan`, halaman 403 khusus.
 - [x] **File & storage** — upload poster anime dan foto ulasan (validasi tipe `jpg,jpeg,png,webp` dan ukuran maks 2 MB), disimpan di disk `public`; file lama dihapus saat diganti.
 - [x] **RESTful API milik sendiri** — endpoint GET daftar + detail di `routes/api.php` dengan API Resource dan status 200/404 yang benar.
-- [x] **Konsumsi API publik** — Guzzle di dalam `JikanService` (utama) dan `AniListService` (cadangan) via `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`, pesan ramah saat API gagal.
+- [x] **Konsumsi API publik** — Guzzle di dalam `JikanService` (utama) dan `AniListService` (cadangan) via `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`, pesan ramah saat API gagal; item bergenre `Hentai`/`Ecchi` disaring.
 - [x] **Alur "API ke database"** — cari anime di Jikan lalu simpan ke tabel lokal (impor satuan mengisi form, impor massal dengan centang), lalu diolah (status, progres, favorit, rak, catatan, ulasan).
 - [x] **Bonus — Cache** (`Cache::remember` 10 menit pada hasil pencarian Jikan & daftar genre).
-- [x] **Bonus — Feature test** (39 test, 135 assertion — `php artisan test`).
-- [x] **Bonus — Deploy online** (siap; lihat bagian 9).
+- [x] **Bonus — Feature test** (43 test, 151 assertion — `php artisan test`).
+- [x] **Bonus — Deploy online** (Railway, lihat bagian 9).
 
 ---
 
@@ -141,12 +143,16 @@ Contoh uji: `/api/anime` (200), `/api/anime/999999` (404 JSON).
 
 ## 9. Deploy Online (Railway)
 
-Repo sudah berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL). Saat container start: migrasi, seeder opsional, dan impor katalog 14.226 anime terjadi otomatis.
+Aplikasi sudah berjalan di Railway: **https://web-production-0fb21c05.up.railway.app**
+
+Repo berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL, healthcheck `/up`). Setiap `git push` ke branch `main` otomatis memicu build dan deploy lewat deployment trigger GitHub repo ini. Saat container start, `entrypoint.sh` menjalankan migrasi (dengan retry), seeder opsional (`SEED_DEMO=true`), impor katalog anime, `config/route/view:cache`, lalu menjalankan Apache di port `PORT`.
 
 1. Buka https://railway.com → login dengan GitHub → **New Project → Deploy from GitHub repo** → pilih repo ini.
 2. Di service web: **Variables** → `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal; bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset), `SEED_DEMO=true` dan `DEMO_PASSWORD=<sandi kuat>` bila ingin akun uji `admin@animevibe.test` / `user@animevibe.test`. Jangan pakai `password` di production.
 3. **+ New → Database → MySQL**. Service web otomatis membaca variabel `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` dari service MySQL.
 4. **Settings → Networking → Generate Domain** → buka URL publiknya.
-5. Tambahkan volume di service web dengan mount path `/var/www/html/storage/app/public` agar upload poster dan foto ulasan tidak hilang saat redeploy.
+5. Tambahkan volume di service web dengan mount path `/var/www/html/storage/app/public` agar upload poster dan foto ulasan tidak hilang saat redeploy (di production sudah terpasang volume `web-volume`, 500 MB).
 
-Catatan keamanan: tanpa volume, file upload (`storage/app/public`) disimpan di disk container dan hilang setiap redeploy.
+Deploy manual bila perlu: `railway redeploy --from-source -s web -y` (atau cukup push ke `main`).
+
+Catatan: `Dockerfile` dan `docker/entrypoint.sh` menormalkan Apache ke `mpm_prefork` (menonaktifkan `mpm_event`/`mpm_worker`) agar container tetap bisa start saat volume terpasang. Tanpa volume, file upload (`storage/app/public`) disimpan di disk container dan hilang setiap redeploy.
