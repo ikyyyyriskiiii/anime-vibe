@@ -2,7 +2,7 @@
 
 return [
 
-    'name' => env('APP_NAME', 'Anime Vibe'),
+    'name' => env('APP_NAME', 'AniVibe'),
 
     'env' => env('APP_ENV', 'production'),
 
