@@ -27,7 +27,7 @@
                 'status_tayang' => $statusTayang,
                 'musim' => $musim,
                 'tahun' => $tahun,
-                'sort' => $sort === 'skor' ? '' : $sort,
+                'sort' => $sortDiminta,
             ], fn ($v) => $v !== '' && $v !== null);
             $urlFilter = function (string $key, string $value) use ($paramKatalog) {
                 $params = $paramKatalog;
@@ -45,7 +45,7 @@
 
         <div class="catalog-toolbar" data-reveal>
             <div class="filter-pills">
-                <a class="filter-pill {{ ! $filterAktif ? 'is-active' : '' }}" href="{{ route('anime.index', array_filter(['q' => $q, 'sort' => $sort === 'skor' ? '' : $sort])) }}">All</a>
+                <a class="filter-pill {{ ! $filterAktif ? 'is-active' : '' }}" href="{{ route('anime.index', array_filter(['q' => $q, 'sort' => $sortDiminta])) }}">All</a>
 
                 <details class="dropdown pill-dropdown {{ $genre !== '' ? 'is-active' : '' }}">
                     <summary class="filter-pill dropdown-trigger">
@@ -129,7 +129,7 @@
                 <form class="toolbar-search" role="search" method="GET" action="{{ route('anime.index') }}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                     <input type="search" name="q" value="{{ $q }}" placeholder="Search anime..." aria-label="Cari anime di katalog">
-                    @foreach (['genre' => $genre, 'tipe' => $tipe, 'status_tayang' => $statusTayang, 'musim' => $musim, 'tahun' => $tahun, 'sort' => $sort === 'skor' ? '' : $sort] as $k => $v)
+                    @foreach (['genre' => $genre, 'tipe' => $tipe, 'status_tayang' => $statusTayang, 'musim' => $musim, 'tahun' => $tahun, 'sort' => $sortDiminta] as $k => $v)
                         @if ($v !== '' && $v !== null)
                             <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                         @endif

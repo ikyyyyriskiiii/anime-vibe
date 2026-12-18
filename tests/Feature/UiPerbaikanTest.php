@@ -56,4 +56,13 @@ class UiPerbaikanTest extends TestCase
 
         $this->get('/anivibe?status_tayang=Upcoming')->assertOk()->assertSee('Upcoming')->assertSee('Upcoming Show')->assertDontSee('Airing Show')->assertDontSee('Old Show');
     }
+
+    public function test_katalog_seasonal_dan_airing_urut_anime_terbaru(): void
+    {
+        Anime::create(['judul' => 'Fall New', 'status_tayang' => 'Airing', 'tahun' => 2025, 'musim' => 'fall', 'skor' => 5]);
+        Anime::create(['judul' => 'Fall Old', 'status_tayang' => 'Airing', 'tahun' => 2019, 'musim' => 'fall', 'skor' => 9.5]);
+
+        $this->get('/anivibe?musim=fall')->assertOk()->assertSeeInOrder(['Fall New', 'Fall Old']);
+        $this->get('/anivibe?status_tayang=Airing')->assertOk()->assertSeeInOrder(['Fall New', 'Fall Old']);
+    }
 }

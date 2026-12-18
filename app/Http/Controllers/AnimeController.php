@@ -116,7 +116,8 @@ class AnimeController extends Controller
             $query->where('tahun', (int) $tahun);
         }
 
-        $sort = (string) $request->query('sort', 'skor');
+        $sortDiminta = (string) $request->query('sort', '');
+        $sort = $sortDiminta !== '' ? $sortDiminta : (($musim !== '' || $statusTayang !== '') ? 'tahun' : 'skor');
         match ($sort) {
             'judul' => $query->orderBy('judul'),
             'tahun' => $query->orderByDesc('tahun')->orderByDesc('id'),
@@ -148,7 +149,7 @@ class AnimeController extends Controller
         [$judulHalaman, $subJudul] = $this->judulKatalog($q, $statusTayang, $musim, $tipe, $genre, $tahun);
 
         return view('anime.index', compact(
-            'anime', 'genres', 'q', 'genre', 'sort', 'daftarIds', 'apiError',
+            'anime', 'genres', 'q', 'genre', 'sort', 'sortDiminta', 'daftarIds', 'apiError',
             'tipe', 'statusTayang', 'musim', 'tahun', 'optsTipe', 'optsStatus', 'optsTahun', 'optsMusim',
             'judulHalaman', 'subJudul'
         ));

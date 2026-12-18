@@ -11,7 +11,7 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
 
 ## 1. Kondisi Terakhir (per 18 Desember 2026)
 
-- Test: `php artisan test` -> **109 test, 647 assertion, semua lulus** (PHPUnit, SQLite
+- Test: `php artisan test` -> **110 test, 651 assertion, semua lulus** (PHPUnit, SQLite
   in-memory, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` di `phpunit.xml`).
 - Database lokal: 14.228 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
 - Data katalog: 1.056 baris punya `mal_id` (> 0), 1.107 baris punya `tipe`/`status_tayang`/`musim`/`studio`
