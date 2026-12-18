@@ -115,7 +115,7 @@ JIKAN_TIMEOUT=10</pre>
   <tr><td>11</td><td>Alur API ke database</td><td class="check">✓</td><td>Cari di Jikan → pilih → simpan ke tabel lokal → diolah</td></tr>
   <tr><td>B</td><td>Bonus: Cache</td><td class="check">✓</td><td><code>Cache::remember</code> 10 menit pada pencarian Jikan &amp; daftar genre</td></tr>
   <tr><td>B</td><td>Bonus: Feature test</td><td class="check">✓</td><td>43 test, 151 assertion — semua lulus di PHP 8.3.37</td></tr>
-  <tr><td>B</td><td>Bonus: Deploy online</td><td class="check">✓</td><td>Railway — <code>https://web-production-0fb21c05.up.railway.app</code> (auto-deploy dari push ke <code>main</code>)</td></tr>
+  <tr><td>B</td><td>Bonus: Deploy online</td><td class="check">✓</td><td>Railway — <code>https://anivibe.up.railway.app</code> (auto-deploy dari push ke <code>main</code>)</td></tr>
 </table>
 
 <h3>Endpoint API milik sendiri</h3>
@@ -177,7 +177,7 @@ php artisan serve</pre>
 </table>
 
 <h2>10. Penutup</h2>
-<p>Semua fitur wajib (no. 1–11) beserta bonus cache, feature test, dan deploy online telah diimplementasikan dan diuji. Aplikasi berjalan di Railway pada <code>https://web-production-0fb21c05.up.railway.app</code>; push ke branch <code>main</code> memicu deploy otomatis, dan upload gambar disimpan di volume Railway agar bertahan saat redeploy. Keterbatasan yang diketahui: pemanggilan API Jikan bergantung pada ketersediaan jaringan ke <code>api.jikan.moe</code>.</p>
+<p>Semua fitur wajib (no. 1–11) beserta bonus cache, feature test, dan deploy online telah diimplementasikan dan diuji. Aplikasi berjalan di Railway pada <code>https://anivibe.up.railway.app</code>; push ke branch <code>main</code> memicu deploy otomatis, dan upload gambar disimpan di volume Railway agar bertahan saat redeploy. Keterbatasan yang diketahui: pemanggilan API Jikan bergantung pada ketersediaan jaringan ke <code>api.jikan.moe</code>.</p>
 </section>
 
 </body>

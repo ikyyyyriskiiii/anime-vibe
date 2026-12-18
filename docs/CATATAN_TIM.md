@@ -85,7 +85,7 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
 
 ## 5. Deploy Online (Railway)
 
-Aplikasi berjalan di: **https://web-production-0fb21c05.up.railway.app**
+Aplikasi berjalan di: **https://anivibe.up.railway.app**
 
 Repo berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL, healthcheck
 `/up`). Setiap `git push` ke branch `main` otomatis memicu build dan deploy lewat deployment trigger GitHub

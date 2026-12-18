@@ -206,7 +206,7 @@ Eager loading: `AnimeController::myList` & `home` (`with('anime')` di UserAnime)
 | GET | `/masuk` | `login` | `AuthController@showLogin` |
 | POST | `/masuk` | `login.store` | `AuthController@login` (throttle `10,1`) |
 | POST | `/keluar` | `logout` | `AuthController@logout` |
-| GET | `/anime` | `anime.index` | `AnimeController@index` (Catalog; auto-sync API + cache; filter `q, genre, tipe, status_tayang, musim, tahun`, sort `skor` default/`judul`/`tahun`/`baru`) |
+| GET | `/anivibe` | `anime.index` | `AnimeController@index` (Catalog; auto-sync API + cache; filter `q, genre, tipe, status_tayang, musim, tahun`, sort `skor` default/`judul`/`tahun`/`baru`) |
 | GET | `/anime/{anime}` | `anime.show` | `AnimeController@show` (didaftarkan paling akhir di file) |
 | GET | `/privasi` | `privasi` | `HalamanController@privasi` (halaman statis Privacy Policy) |
 | GET | `/ketentuan` | `ketentuan` | `HalamanController@ketentuan` (halaman statis Terms of Use) |
@@ -217,7 +217,7 @@ Eager loading: `AnimeController::myList` & `home` (`with('anime')` di UserAnime)
 |---|---|---|---|---|
 | GET | `/my-list` | `my-list` | `AnimeController@myList` | view My List |
 | GET | `/anime/create` | `anime.create` | `AnimeController@create` | form master (admin-only via Gate di store/edit/update/destroy; halaman create terbuka untuk auth, submit ditolak 403 bila bukan admin) |
-| POST | `/anime` | `anime.store` | `AnimeController@store` | redirect `/anime` + flash |
+| POST | `/anime` | `anime.store` | `AnimeController@store` | redirect `/anivibe` + flash |
 | GET | `/anime/cari-jikan?q=` | `anime.cari-jikan` | `AnimeController@cariJikan` | JSON `{results}` atau 502 `{error}` |
 | GET | `/anime/{anime}/edit` | `anime.edit` | `AnimeController@edit` | Gate `kelola-anime` (admin) |
 | PUT | `/anime/{anime}` | `anime.update` | `AnimeController@update` | Gate (admin) |
@@ -257,7 +257,7 @@ Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, 
 - `show(Anime $anime, AnimeApiService $api)`: `load(['ulasan.user'])`; `myEntry` = entri `user_anime` milik user login (null bagi guest); `rank` = posisi skor global (`Anime::where('skor','>',...)->count()+1`); `detail` = `$api->detailTambahan($anime->mal_id, $anime->episode)` bila `auto_catalog` true (karakter + daftar episode, cache 6 jam; gagal total cache 10 menit), selain itu episode dibangkitkan dari `episode`; `related` = 4 anime lain bergenre sama (fallback skor tertinggi).
 - `myList(Request)`: entri `UserAnime` milik user login (`with('anime')`), filter `?status=` (salah satu `UserAnime::STATUSES`), pencarian `?q=` (judul anime LIKE), sort `?sort=` (`skor` default, `judul`, `progres`, `baru`), paginasi 18; 8 stat: total, sedang, selesai, belum, ditunda, dibatalkan, rata-rata skor pribadi, total episode ditonton; kirim juga `statusLabels`.
 - `create()`: form master (view `anime.create`, `_form`).
-- `store()`: validasi master (`judul` wajib dst.), upload poster ke `posters/` disk public lalu `poster_url = asset('storage/'.$path)`, `Anime::create`, `Cache::forget('anime.genres')`, redirect `/anime` flash sukses.
+- `store()`: validasi master (`judul` wajib dst.), upload poster ke `posters/` disk public lalu `poster_url = asset('storage/'.$path)`, `Anime::create`, `Cache::forget('anime.genres')`, redirect `/anivibe` flash sukses.
 - `edit/update/destroy`: `Gate::authorize('kelola-anime', $anime)` (hanya admin). Update menghapus file poster lama bila URL diawali `asset('storage/')`, `Cache::forget('anime.genres')`. Destroy menghapus file poster + record (ulasan & user_anime ikut terhapus cascade).
 - `tambahKeDaftar(Request, Anime $anime)`: validasi `status` (in STATUSES), `episode_ditonton` 0-10000 nullable, `skor` 0-10 nullable, `favorit` boolean, `catatan` nullable; `UserAnime::firstOrNew(user_id, anime_id)`; clamp episode ke `$anime->episode`; auto status: penuh -> `Selesai`, progres > 0 dari `Belum ditonton` -> `Sedang ditonton`; simpan; redirect back flash sukses.
 - `hapusDariDaftar(Request, Anime $anime)`: hapus baris `user_anime` milik user untuk anime tsb; flash sukses/gagal; data master `anime` tidak tersentuh.
@@ -330,7 +330,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - Struktur normal: `header.site-header` (`@include('layouts._navbar')`) -> `main.site-main` -> `@yield('content')` -> `footer.site-footer` (4 kolom: Browse, Genres, Season {{ tahun }}, Formats + baris legal Powered by Jikan API / Privacy Policy / Terms of Use) -> `@if(auth) @include('anime._modal-tambah')` -> `@include('layouts._toast')` -> `@stack('scripts')`.
 - Flash message `success`/`sukses`/`error` dirender sebagai toast mengambang di kanan atas (`layouts/_toast.blade.php` + `public/js/toast.js`): tidak mendorong konten, otomatis hilang setelah 4 dtk (sukses) / 5 dtk (error), bisa ditutup manual, berhenti sementara saat hover, animasi masuk/keluar `toastIn`/`toastOut`. Halaman auth tetap memakai alert inline untuk error validasi.
 - Animasi (ui-ux-pro-max): token `--ease-out`, `--dur-fast/med/reveal`; scroll reveal `[data-reveal]` (opacity + translateY 12px, 400ms) lewat `public/js/motion.js` dengan `IntersectionObserver`, aktif hanya jika `<html class="js">` (inline script di head) sehingga konten tetap tampil tanpa JS; stagger hero content 40-240ms; animasi modal, dropdown, card hover lift, tombol `:active`; semua dimatikan otomatis saat `prefers-reduced-motion: reduce`.
-- `_navbar.blade.php`: brand Bitcount "AniVibe", link `Popular` (`/anime`), `Seasonal` (`/anime?musim=<musim berjalan>`), `Upcoming` (`/anime?status_tayang=Upcoming`), `Top Airing` (`/anime?status_tayang=Airing`), `My List` (auth, aktif di `my-list`); search input 220x40 ke `anime.index?q=`; auth: divider + `.user-chip` (avatar inisial + nama + chevron) dengan dropdown gelap (radius 12, item 13px hover surface-hover, separator sebelum Sign out berwarna danger); guest: `Sign in` + `Sign up` (primary kecil).
+- `_navbar.blade.php`: brand Bitcount "AniVibe", link `Popular` (`/anivibe`), `Seasonal` (`/anivibe?musim=<musim berjalan>`), `Upcoming` (`/anivibe?status_tayang=Upcoming`), `Top Airing` (`/anivibe?status_tayang=Airing`), `My List` (auth, aktif di `my-list`); search input 220x40 ke `anime.index?q=`; auth: divider + `.user-chip` (avatar inisial + nama + chevron) dengan dropdown gelap (radius 12, item 13px hover surface-hover, separator sebelum Sign out berwarna danger); guest: `Sign in` + `Sign up` (primary kecil).
 
 ### Home (`/`, `anime/home.blade.php`)
 - **Hero slider** `[data-hero]`: maks 3 slide `[data-slide]` (dari `$heroSlides`), backdrop = thumbnail YouTube `maxresdefault` (bila `trailer_youtube_id` ada; fallback ke poster via `home.js`) atau poster tajam di sisi kanan (`.is-poster`, `background-size: auto 112%`, tanpa blur) + gradien kiri/bawah, eyebrow `IN SEASON` + skor, judul Bebas Neue, judul alternatif, meta studio · tahun · episodes · tipe, chip genre, sinopsis (clamp 3 baris), tombol `Add to My List` (auth buka modal, guest ke login) + `View Detail`. Indikator bar `[data-bar]` (aktif 28px accent) -> `public/js/home.js` rotasi 7 detik & klik bar. Bila tidak ada data: hero statis "AniVibe".
@@ -339,7 +339,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - Khusus `@auth`: section `My List` berisi stat-strip 6 sel (TOTAL/WATCHING/COMPLETED/FAVORITES/EPISODES/MEAN SCORE) + panel "Lanjut menonton" & "Favorit" (`mini-row` dari `user_anime`, memakai `with('anime')`).
 - `@guest`: hanya CTA card "COMPLETELY FREE" — "Track your progress, / organize your anime list" + tombol `Create free account` & `Sign in`. **Tidak ada statistik, "Lanjut menonton", atau "Favorit" untuk tamu.**
 
-### Catalog (`/anime`, `anime/index.blade.php`)
+### Catalog (`/anivibe`, `anime/index.blade.php`)
 - Breadcrumb Home / Most Popular (atau Search results), judul `.page-title` ("Most Popular" atau "Search results" saat `q`), subjudul, alert `$apiError` bila API gagal.
 - Form GET `.catalog-toolbar`: pill `All` (reset, aktif bila tanpa filter) + 5 dropdown kustom `<details class="dropdown pill-dropdown">` (`Genre`, `Type`, `Status`, `Season`, `Year`; trigger pill 38px sesuai Figma, menu gelap surface #1A1A1A border radius 10, item link mempertahankan filter lain lewat query string, item terpilih ditandai `.is-selected`, scroll maks 300px) + kanan: dropdown sort 220x42 (`Sort: Popularity`=`skor` default, Title, Year, Newest) + form search box 240x42 (hidden input mempertahankan filter aktif). Semua filter memakai query string sehingga bisa di-bookmark. `public/js/dropdown.js` menutup dropdown saat klik di luar / Escape dan hanya satu menu terbuka.
 - Baris hasil: "Showing X–Y of Z anime" + "Updated from Jikan". Grid 6 kolom `.catalog-card` berisi kartu `_card`; `@auth` tombol bulat `+` `.catalog-add[data-add-anime]` (`.is-in-list` bila sudah di My List). Empty state + paginasi `pagination.simple` (tombol 42x42, aktif accent).
@@ -353,7 +353,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - `@auth` menyertakan `anime._modal-tambah` + `js/add-to-list.js`; `js/detail.js` untuk toggle episode.
 
 ### My List (`/my-list`, `anime/mylist.blade.php`)
-- Breadcrumb Home / My List; header judul + subjudul "Track everything you watch, your scores, and your progress." + tombol primary `Add Anime` (ke `/anime`).
+- Breadcrumb Home / My List; header judul + subjudul "Track everything you watch, your scores, and your progress." + tombol primary `Add Anime` (ke `/anivibe`).
 - 8 stat card `.ml-stat` (Bebas Neue 32): TOTAL, WATCHING, COMPLETED, PLANNING, ON HOLD, DROPPED, MEAN SCORE, EPISODES.
 - Toolbar `.ml-toolbar`: tab status berbahasa Inggris (All, Watching, Completed, Planning, On Hold, Dropped; link `?status=`, nilai DB tetap Bahasa Indonesia ditambah `?q` & `?sort`), kanan: form search `?q=` (210x42) + dropdown sort kustom 170x42 (`Sort: Score` default, Title, Progress, Updated).
 - Baris `.ml-row` (1280x100 di 1440): poster 54x76; judul Bebas Neue 20 + meta `TIPE · TAHUN · EPS`; kolom progres 230px (label EPISODES, `x / total`, bar 4px, stepper `-`/`+` 24px + teks "Update progress"); tombol status pill 150x36 (dot warna + label Inggris + chevron; buka modal edit); skor pribadi (bintang + angka); tombol favorit `[data-fav]` + tombol hapus (form DELETE `anime.daftar.hapus` dengan confirm).
@@ -457,7 +457,7 @@ DEMO_PASSWORD=
 - `docker/entrypoint.sh`: petakan `MYSQL*` -> `DB_*`; generate `APP_KEY` bila kosong; set port Apache; `migrate --force` retry 10x; seed bila `SEED_DEMO=true`; `anime:import-katalog` (skip bila katalog ada); `storage:link`, cache config/route/view, chown; `exec apache2-foreground`.
 - `railway.json`: builder `DOCKERFILE`, healthcheck `/up`, restart on failure (maks 3). Auto-deploy tiap push ke `main`.
 - Disarankan volume di `/var/www/html/storage/app/public` agar upload tidak hilang saat redeploy.
-- URL production: `https://web-production-0fb21c05.up.railway.app`.
+- URL production: `https://anivibe.up.railway.app`.
 - Catatan: migrasi baru `2026_12_17_000020` berjalan otomatis saat deploy; data lama production akan dipindahkan ke `user_anime` lalu tabel `rak` dihapus.
 
 ---

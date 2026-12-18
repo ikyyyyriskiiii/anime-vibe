@@ -17,7 +17,7 @@ Yang perlu diambil (minimal 6 halaman utama, desktop 1440px):
 | Nama file | Halaman | URL | Catatan |
 |---|---|---|---|
 | `01-beranda.png` | Home | `/` | hero slider + In Season + Top Anime |
-| `02-catalog.png` | Catalog | `/anime` | filter dropdown, sort, grid kartu |
+| `02-catalog.png` | Catalog | `/anivibe` | filter dropdown, sort, grid kartu |
 | `03-detail-anime.png` | Detail anime | `/anime/{id}` | banner, Synopsis, Characters, Episodes, Ulasan |
 | `04-my-list.png` | My List | `/anime/my-list` (perlu login) | tab status, stepper progres |
 | `05-masuk.png` | Login | `/masuk` | split poster + form |
