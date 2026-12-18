@@ -20,7 +20,7 @@ class ProfilTest extends TestCase
     {
         $user = User::factory()->create(['password' => Hash::make('rahasia123')]);
 
-        $this->actingAs($user)->get('/profil')->assertOk()->assertSee('Profil');
+        $this->actingAs($user)->get('/profil')->assertOk()->assertSee('Profile')->assertSee('Change password');
 
         $this->actingAs($user)->put('/profil', [
             'name' => 'Nama Baru',
