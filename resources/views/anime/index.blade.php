@@ -1,24 +1,18 @@
 @extends('layouts.app')
 
-@section('title', ($q !== '' ? 'Search: ' . $q : 'Most Popular') . ' — AniVibe')
+@section('title', $judulHalaman . ' — AniVibe')
 
 @section('content')
     <div class="container page-catalog">
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="{{ route('home') }}">Home</a>
             <span aria-hidden="true">/</span>
-            <span>{{ $q !== '' ? 'Search results' : 'Most Popular' }}</span>
+            <span>{{ $judulHalaman }}</span>
         </nav>
 
         <header class="page-head" data-reveal>
-            <h1 class="page-title">{{ $q !== '' ? 'Search results' : 'Most Popular' }}</h1>
-            <p class="page-subtitle">
-                @if ($q !== '')
-                    Results for &ldquo;{{ $q }}&rdquo;
-                @else
-                    Most popular anime of all time
-                @endif
-            </p>
+            <h1 class="page-title">{{ $judulHalaman }}</h1>
+            <p class="page-subtitle">{{ $subJudul }}</p>
         </header>
 
         @if ($apiError)

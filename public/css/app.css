@@ -1829,6 +1829,7 @@ a.chip:hover {
     position: absolute;
     right: 8px;
     bottom: 62px;
+    z-index: 4; /* di atas poster (z-index 1), scrim (2), dan badge (3) */
     width: 30px;
     height: 30px;
     border-radius: var(--radius-full);

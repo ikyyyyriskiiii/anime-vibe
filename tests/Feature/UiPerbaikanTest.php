@@ -40,4 +40,20 @@ class UiPerbaikanTest extends TestCase
 
         $this->actingAs($user)->get("/anime/{$anime->id}")->assertOk()->assertSee('Tonton ulang arc awal');
     }
+
+    public function test_katalog_menampilkan_judul_sesuai_filter_nav(): void
+    {
+        $tahunDepan = (int) date('Y') + 1;
+        Anime::create(['judul' => 'Airing Show', 'status_tayang' => 'Airing', 'tahun' => $tahunDepan - 1, 'skor' => 9, 'musim' => 'fall']);
+        Anime::create(['judul' => 'Upcoming Show', 'status_tayang' => null, 'tahun' => $tahunDepan, 'skor' => 8]);
+        Anime::create(['judul' => 'Old Show', 'status_tayang' => null, 'tahun' => 2010, 'skor' => 7]);
+
+        $this->get('/anivibe')->assertOk()->assertSee('Most Popular')->assertSee('Old Show');
+
+        $this->get('/anivibe?musim=fall')->assertOk()->assertSee('Seasonal')->assertSee('Fall season anime')->assertSee('Airing Show')->assertDontSee('Old Show');
+
+        $this->get('/anivibe?status_tayang=Airing')->assertOk()->assertSee('Top Airing')->assertSee('Airing Show')->assertDontSee('Upcoming Show');
+
+        $this->get('/anivibe?status_tayang=Upcoming')->assertOk()->assertSee('Upcoming')->assertSee('Upcoming Show')->assertDontSee('Airing Show')->assertDontSee('Old Show');
+    }
 }

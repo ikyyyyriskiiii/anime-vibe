@@ -92,7 +92,18 @@ class AnimeController extends Controller
 
         $statusTayang = (string) $request->query('status_tayang', '');
         if ($statusTayang !== '') {
-            $query->where('status_tayang', $statusTayang);
+            if ($statusTayang === 'Upcoming') {
+                // Katalog belum punya baris berstatus "Upcoming"; baris tanpa status dengan tahun >= tahun ini dianggap belum tayang.
+                $tahunIni = (int) date('Y');
+                $query->where(function ($w) use ($tahunIni) {
+                    $w->where('status_tayang', 'Upcoming')
+                        ->orWhere(function ($w2) use ($tahunIni) {
+                            $w2->whereNull('status_tayang')->where('tahun', '>=', $tahunIni);
+                        });
+                });
+            } else {
+                $query->where('status_tayang', $statusTayang);
+            }
         }
 
         $musim = (string) $request->query('musim', '');
@@ -134,10 +145,48 @@ class AnimeController extends Controller
             ? UserAnime::where('user_id', auth()->id())->pluck('anime_id')->all()
             : [];
 
+        [$judulHalaman, $subJudul] = $this->judulKatalog($q, $statusTayang, $musim, $tipe, $genre, $tahun);
+
         return view('anime.index', compact(
             'anime', 'genres', 'q', 'genre', 'sort', 'daftarIds', 'apiError',
-            'tipe', 'statusTayang', 'musim', 'tahun', 'optsTipe', 'optsStatus', 'optsTahun', 'optsMusim'
+            'tipe', 'statusTayang', 'musim', 'tahun', 'optsTipe', 'optsStatus', 'optsTahun', 'optsMusim',
+            'judulHalaman', 'subJudul'
         ));
+    }
+
+    /**
+     * Judul & subjudul halaman katalog sesuai filter yang aktif.
+     */
+    private function judulKatalog(string $q, string $status, string $musim, string $tipe, string $genre, string $tahun): array
+    {
+        if ($q !== '') {
+            return ['Search results', 'Results for "'.$q.'"'];
+        }
+        if ($status === 'Airing') {
+            return ['Top Airing', 'Anime currently airing'];
+        }
+        if ($status === 'Upcoming') {
+            return ['Upcoming', 'Anime that have not aired yet'];
+        }
+        if ($status !== '') {
+            return [$status, 'Anime with status '.$status];
+        }
+        if ($musim !== '') {
+            $label = ucfirst($musim);
+
+            return ['Seasonal', $label.' season anime'];
+        }
+        if ($tipe !== '') {
+            return [$tipe.' Anime', 'Anime format '.$tipe];
+        }
+        if ($genre !== '') {
+            return [$genre.' Anime', 'Anime with genre '.$genre];
+        }
+        if ($tahun !== '') {
+            return ['Anime '.$tahun, 'Anime released in '.$tahun];
+        }
+
+        return ['Most Popular', 'Most popular anime of all time'];
     }
 
     public function show(Anime $anime, AnimeApiService $api): View
