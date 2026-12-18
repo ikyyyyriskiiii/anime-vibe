@@ -62,7 +62,7 @@
                         <span class="input-wrap">
                             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                             <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password" data-password @error('password') aria-invalid="true" @enderror>
-                            <button type="button" class="pw-toggle" data-toggle-password aria-label="Tampilkan kata sandi">
+                            <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
                         </span>

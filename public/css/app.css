@@ -62,8 +62,8 @@ body {
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-ui);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 15px; /* DESIGN.md body-base: 15px / 1.6 */
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
     display: flex;
@@ -242,7 +242,7 @@ textarea {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     color: var(--text);
-    font-size: 14px;
+    font-size: 13px; /* DESIGN.md input: body-small 13px */
     padding: 10px 12px;
     line-height: 1.4;
 }
@@ -1121,15 +1121,19 @@ a.chip:hover {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 14px; /* DESIGN.md score: 14px / 800 */
+    font-weight: 800;
+    line-height: 1.2;
     color: #fff;
 }
 
 .card-title {
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.35;
+    font-family: var(--font-display); /* DESIGN.md card-poster: display-title 20px */
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
     color: var(--text);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -2293,7 +2297,7 @@ a.chip:hover {
 
 .field-label,
 .field > label {
-    font-size: 11px;
+    font-size: 12px; /* DESIGN.md label-caps */
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
@@ -2828,7 +2832,7 @@ a.chip:hover {
 }
 
 .modal-label {
-    font-size: 11px;
+    font-size: 12px; /* DESIGN.md label-caps */
     font-weight: 700;
     letter-spacing: 1.2px;
     color: var(--text-secondary);
@@ -3343,14 +3347,16 @@ a.chip:hover {
 
 .profile-section-title {
     margin: 0;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
+    font-family: var(--font-display); /* DESIGN.md: judul/seksi memakai Bebas Neue */
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
-    color: var(--text-secondary);
+    color: var(--text);
 }
 
-.profile-panel input {
+.profile-panel .field > input {
     height: 48px;
     padding: 0 14px;
 }
@@ -3370,6 +3376,78 @@ a.chip:hover {
     height: 1px;
     margin: 24px 0;
     background: var(--border);
+}
+
+/* ============================ KOMPONEN DESIGN.md ============================ */
+
+.display-h2 {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text);
+}
+
+.eyebrow-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.back-link:hover {
+    color: var(--text);
+}
+
+.table-panel {
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.table th {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+.table td {
+    padding: 12px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+}
+
+.table tr:last-child td {
+    border-bottom: 0;
 }
 
 .anilist-search {

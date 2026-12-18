@@ -56,7 +56,12 @@
 
                 <p class="field">
                     <label for="password_lama">Current password</label>
-                    <input id="password_lama" type="password" name="password_lama" autocomplete="current-password" placeholder="Leave blank to keep your current password" @error('password_lama') aria-invalid="true" aria-describedby="password-lama-error" @enderror>
+                    <span class="input-wrap">
+                        <input id="password_lama" type="password" name="password_lama" autocomplete="current-password" placeholder="Leave blank to keep your current password" data-password @error('password_lama') aria-invalid="true" aria-describedby="password-lama-error" @enderror>
+                        <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </span>
                     @error('password_lama')
                         <span class="field-error" id="password-lama-error">{{ $message }}</span>
                     @enderror
@@ -64,7 +69,12 @@
 
                 <p class="field">
                     <label for="password">New password</label>
-                    <input id="password" type="password" name="password" autocomplete="new-password" placeholder="Minimum 8 characters" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                    <span class="input-wrap">
+                        <input id="password" type="password" name="password" autocomplete="new-password" placeholder="Minimum 8 characters" data-password @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                        <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </span>
                     @error('password')
                         <span class="field-error" id="password-error">{{ $message }}</span>
                     @enderror
@@ -72,7 +82,12 @@
 
                 <p class="field">
                     <label for="password_confirmation">Confirm new password</label>
-                    <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password">
+                    <span class="input-wrap">
+                        <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" data-password>
+                        <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </span>
                 </p>
             </section>
 
@@ -83,3 +98,7 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="@assetVersi('js/auth.js')" defer></script>
+@endpush
