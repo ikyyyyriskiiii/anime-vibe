@@ -25,6 +25,18 @@ class AnimeApiController extends Controller
             $query->where('genre', 'like', "%{$genre}%");
         }
 
+        if ($tipe = trim((string) $request->query('tipe', ''))) {
+            $query->where('tipe', $tipe);
+        }
+
+        if ($tahun = (int) $request->query('tahun', 0)) {
+            $query->where('tahun', $tahun);
+        }
+
+        if ($statusTayang = trim((string) $request->query('status_tayang', ''))) {
+            $query->where('status_tayang', $statusTayang);
+        }
+
         $perPage = max(1, min(100, (int) $request->query('per_page', 20)));
 
         return AnimeResource::collection(

@@ -4,7 +4,7 @@ Dokumen ini dibuat supaya **agent milik tiap anggota tim bisa langsung memilih t
 tanpa perlu bertanya dulu ke pemilik proyek.
 
 - Kondisi terakhir dicek: 17 Desember 2026, commit `8ddcf59`
-- Test: `php artisan test` -> **64 test, 320 assertion, semua lulus**
+- Test: `php artisan test` -> **72 test, 360 assertion, semua lulus**
 - Peta teknis lengkap: `docs/ARSITEKTUR.md`
 
 ---
@@ -55,25 +55,25 @@ tanpa perlu bertanya dulu ke pemilik proyek.
 Aplikasi web katalog anime ala MyAnimeList (Laravel 13 + Blade + MySQL + CSS/JS manual di `public/`).
 Tampilan sudah mengikuti desain Figma AniVibe: Home, Catalog, Detail, My List, Modal Add to List, Sign In, Sign Up.
 
-Angka nyata di database lokal (17 Des 2026):
+Angka nyata di database lokal (18 Des 2026, setelah `C-2`/`C-7`):
 
 | Pengecekan | Hasil | Catatan |
 |---|---|---|
-| Total baris `anime` | 14.227 | semua punya poster (0 tanpa poster); 4 anime seeder sebelumnya kosong sudah diisi poster AniList |
-| Baris dengan `mal_id` | 76 | sisanya 14.151 tidak bisa ambil Characters/Episodes detail dari API |
-| Baris dengan `tipe` / `status_tayang` / `musim` / `studio` | 49 | badge format & filter Type/Status/Season di Catalog masih kosong untuk mayoritas anime |
-| Baris dengan `trailer_youtube_id` | 5.403 | sisanya tanpa tombol Watch Trailer |
+| Total baris `anime` | 14.228 | semua punya poster (0 tanpa poster); 4 anime seeder sebelumnya kosong sudah diisi poster AniList |
+| Baris dengan `mal_id` | 1.056 | naik dari 76 lewat `php artisan anime:perkaya`; sisanya 13.172 baris lama tanpa `mal_id` |
+| Baris dengan `tipe` / `status_tayang` / `musim` / `studio` | 1.107 | naik dari 49 lewat `anime:perkaya`; badge format & filter Type/Status/Season di Catalog sudah berisi data untuk anime populer |
+| Baris dengan `trailer_youtube_id` | 5.400 | sisanya tanpa tombol Watch Trailer |
 | Judul kembar | 0 | 13 grup (14 baris) sudah digabung via `anime:gabung-duplikat`: Frieren #1/#16 -> #16878, FMA #6174 -> #3, NARUTO #3811 -> #16882, dll |
-| Index tabel `anime` | hanya `id`, `mal_id` | filter/sort 14 ribu baris masih scan penuh |
+| Index tabel `anime` | `id`, `mal_id` (unik), `skor`, `tahun`, `tipe`, `status_tayang`, `musim` | migration `2026_12_17_000022_add_indexes_for_catalog`; `user_anime(user_id,status)`, `ulasan(anime_id)` |
 | users / user_anime / ulasan | 2 / 7 / 0 | data demo lokal |
-| Test | 64 lulus (320 assertion) | PHPUnit, SQLite in-memory |
+| Test | 72 lulus (360 assertion) | PHPUnit, SQLite in-memory |
 | CI / E2E test | belum ada | verifikasi masih manual + feature test |
 
 **Kondisi API saat ini:**
 
 - Jikan = utama, AniList = cadangan otomatis.
-- Ada switch `ANILIST_FALLBACK` di `.env` / `config/services.php`. Saat ini `.env` lokal diset `ANILIST_FALLBACK=false` (mode Jikan saja) karena pemilik proyek sedang mengecek kondisi Jikan. `phpunit.xml` dan `.env.example` tetap `true`.
-- Dari jaringan mesin lokal, Jikan tidak menjawab (timeout 10 dtk). Kalau `ANILIST_FALLBACK=false`, beranda & catalog tanpa cache menunggu ±10 dtk lalu pakai data lokal; search menampilkan banner error Jikan; detail menunggu ±4 dtk lalu episode generik tanpa Characters. Task `C-5` menangani UX ini.
+- Ada switch `ANILIST_FALLBACK` di `.env` / `config/services.php`. Saat ini `.env` lokal tidak menyetel variabel itu sehingga berlaku default `true` (AniList cadangan aktif); `phpunit.xml` dan `.env.example` juga `true`. Set `ANILIST_FALLBACK=false` bila ingin mode Jikan saja.
+- Dari jaringan mesin lokal, Jikan tidak menjawab (timeout). `C-5` sudah menurunkan `JIKAN_TIMEOUT` default ke 5 dtk dan meng-cache kegagalan 60 dtk (`AnimeApiService::ingat`), jadi request berikutnya tidak menunggu lagi; `ANILIST_FALLBACK=true` (default) otomatis fallback ke AniList. Detail tetap timeout 4 dtk lalu fallback AniList.
 - Kalau mengubah `.env` lokal: jalankan `php artisan config:clear`.
 
 ---
@@ -93,7 +93,7 @@ C memegang dua peran (Database + Integrasi API). Total 6 peran modul terbagi ke 
 |---|---|---|---|---|
 | **A** | **Juli** | **Ketua / Integrator** + UI/UX Designer | P1-P3 | Sebagai ketua: koordinasi pembagian tugas, memantau status di dokumen ini, review & approve semua PR (khusus tampilan wajib approve Juli), memimpin latihan demo dan menyiapkan laptop demo. Sebagai UI/UX: desain Figma seluruh halaman dan review visual. Teknis layout Blade & merge dibantu B |
 | **B** | (nama anggota B) | **CRUD & Validasi** | P6-P7 | Semua form & interaksi CRUD ada di Blade/JS miliknya: form master admin (`_form`, create/edit), form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error. Layout Blade/partial/JS/CSS juga di tangan B (bantuan teknis untuk ketua) |
-| **C** | (nama anggota C) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.227 anime, 0 judul kembar, 14.151 belum ber-`mal_id`, index minim. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
+| **C** | **Muhamad Riski Wagiman** (H253600459) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.228 anime, 0 judul kembar, 1.056 ber-`mal_id`/1.107 ber-metadata hasil `anime:perkaya`, index sudah ditambah. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
 | **D** | Nabiel sahri | **Keamanan** | P9-P10 | Login/register/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, halaman 403 sudah jalan; sisanya reset password, throttle register, validasi terms, aturan ulasan. D juga membantu B di sisi backend untuk validasi CRUD (pesan Bahasa Indonesia, aturan validasi) |
 | **E** | (nama anggota E) | **File & API Sendiri** | P11-P12 | Upload poster + foto ulasan, `storage:link`, endpoint `/api/anime` + `/api/anime/{anime}` + `AnimeResource` sudah ada; README, dokumentasi endpoint, test/deploy (bonus) = tanggung jawab E |
 
@@ -317,7 +317,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 
 ---
 
-### C — Backend Data & API — peran modul: Database (P4-P5) + Integrasi API (P13)
+### C — Backend Data & API (Muhamad Riski Wagiman, H253600459) — peran modul: Database (P4-P5) + Integrasi API (P13)
 
 Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & akun uji; Service class Guzzle, halaman pencarian data API, alur simpan API ke database (lihat bagian 2).
 
@@ -328,9 +328,10 @@ Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & 
 - Hasil: command `php artisan anime:gabung-duplikat {--dry-run}` menggabung 13 grup duplikat (14 baris dihapus, keeper = baris ber-`mal_id`; field kosong keeper diisi dari duplikat; `user_anime`/`ulasan` dipindah, bentrok user diambil yang `updated_at` lebih baru). `simpanKatalog()` kini mencocokkan `mal_id` lalu judul/alternatif (case-insensitive, tahun sama, `mal_id` NULL) sebelum membuat baris baru. Test `GabungDuplikatTest` (4 test) lulus; total 64 test lulus. Data lokal: 14.227 anime, 0 judul kembar.
 
 #### `C-2` Command `anime:perkaya` (P0-02)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
 - Depends: `C-1` (disarankan selesai dulu supaya tidak menimpa baris keeper)
-- File: command baru `app/Console/Commands/PerkayaAnimeKatalog.php`, `app/Services/AniListService.php`, `tests/Feature/`
+- File: `app/Console/Commands/PerkayaAnimeKatalog.php`, `app/Services/AniListService.php`, `tests/Feature/PerkayaKatalogTest.php`
+- Hasil: `php artisan anime:perkaya {--limit=50} {--sleep=1}`. Strategi 2 pass: (1) crawl halaman AniList urut skor 50 anime per request (1 poin kuota per halaman), (2) sisa yang tak muncul dicari per 10 judul sekaligus (`AniListService::cariBanyak`), lalu `cari()` 8 kandidat sebagai cadangan. Hanya mengisi kolom kosong (`mal_id` 0 juga dianggap kosong), tidak menimpa data yang ada, tidak memakai `mal_id` milik baris lain. `AniListService::post()` retry setelah `Retry-After` bila kena 429 (kuota AniList 30 poin/menit). Test mock `AniListService` (6 test). Hasil lokal: 1.056 baris ber-`mal_id`, 1.107 ber-`tipe`/`status_tayang`/`musim`/`studio` (dari 49).
 - Kerjakan:
   - 14.151 baris belum punya `mal_id` dan hanya 49 baris punya `tipe`/`status_tayang`/`musim`/`studio`.
   - Buat command yang mengisi `mal_id`, `tipe`, `status_tayang`, `musim`, `studio`, `trailer_youtube_id` yang kosong lewat AniList (search judul, GraphQL `Page(perPage:1, media(search...))` atau `Media(search:...)`), dengan opsi `--limit`, `--sleep` (default 1-2 dtk agar tidak kena rate limit), bisa dijalankan ulang (resume, jangan timpa data yang sudah ada), laporkan progres.
@@ -341,52 +342,38 @@ Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & 
 - Est: 6 jam
 
 #### `C-3` Verifikasi detail Characters + judul episode setelah C-2 (P0-03)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
 - Depends: `C-2` (dan `C-1` agar tidak dobel)
 - File: `app/Services/AnimeApiService.php`, `tests/Feature/FigmaDesainTest.php`
-- Kerjakan: setelah `mal_id` terisi, cek `detailTambahan()` mengambil characters (dengan `foto`) & episode berjudul dari Jikan/AniList, cache key `api.detail.v2.{malId}.{total}`. Pastikan bila API gagal tetap generate episode `Episode N` dari total episode.
-- Verifikasi: buka 5 anime hasil C-2 -> seksi Characters (foto karakter) & daftar episode berjudul muncul; `php artisan test`.
-- Selesai jika: detail tidak error saat API mati dan data muncul saat ada `mal_id`.
+- Hasil: `detailTambahan(52991, 28)` live dari mesin lokal: Jikan timeout -> fallback AniList -> 6 karakter (dengan `foto` URL gambar) + 28 episode berjudul (`Episode 1 - The Journey's End`), lalu panggilan kedua 6 ms dari cache `api.detail.v2.{malId}.{total}`. Fallback generate `Episode N` saat API gagal sudah tercakup test `FigmaDesainTest` (lulus).
 - Est: 2 jam
 
 #### `C-4` Index database (P1-08)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
 - Depends: -
-- File: migration baru di `database/migrations/`, `app/Http/Controllers/AnimeController.php` (jika perlu)
-- Kerjakan: tambah index untuk `anime(skor)`, `anime(tahun)`, `anime(tipe)`, `anime(status_tayang)`, `anime(musim)`, `user_anime(user_id, status)`, `ulasan(anime_id)`. Pertimbangkan index/ FULLTEXT `judul` untuk search Catalog (atau tetap LIKE `%q%` jika tidak mau ubah query).
-- Verifikasi: `php artisan migrate --force` di lokal; `EXPLAIN` query katalog memakai index; `/anime` dan `/anime?q=naruto` tetap < 1 dtk di data lokal; `php artisan test`.
-- Selesai jika: migration jalan, query ter-index, test lulus.
+- File: `database/migrations/2026_12_17_000022_add_indexes_for_catalog.php`
+- Hasil: index `anime(skor)`, `anime(tahun)`, `anime(tipe)`, `anime(status_tayang)`, `anime(musim)`, `user_anime(user_id, status)`, `ulasan(anime_id)` (index FK `anime_id` sudah otomatis di MySQL; migration cek `Schema::hasIndex` agar aman di SQLite). `php artisan migrate --force` jalan di lokal; `EXPLAIN SELECT ... WHERE tipe='TV' ORDER BY skor` memakai `anime_tipe_index`; `WHERE tipe='TV' AND tahun=2023` memakai index merge (`anime_tipe_index` + `anime_tahun_index`). Search judul tetap `LIKE %q%` (belum FULLTEXT).
 - Est: 3 jam
 
 #### `C-5` Tangani Jikan lambat/mati dengan rapi (P1-13)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
 - Depends: `C-4` tidak wajib
-- File: `app/Services/AnimeApiService.php`, `app/Services/JikanService.php`, `.env.example`, `tests/Feature/`
-- Kerjakan: saat ini kalau Jikan timeout: beranda & catalog (tanpa `q`) menunggu ±10 dtk setiap request karena hasil `null` tidak di-cache; search menunggu 10 dtk lalu error. Perbaikan yang diminta:
-  - Turunkan timeout default panggilan list/search Jikan (mis. `JIKAN_TIMEOUT` default 5, atau timeout khusus di `JikanService`), tetap pakai timeout pendek 4 dtk untuk `halamanCepat`.
-  - Cache kegagalan singkat (mis. `Cache::put` hasil null selama 60 detik) untuk `berjalan()` dan `cari()` supaya request berikutnya tidak menunggu lagi.
-  - Pastikan `ANILIST_FALLBACK=true` (default) tetap otomatis fallback ke AniList; `false` = Jikan saja.
-  - Tambah/ sesuaikan test (mock Jikan null -> tidak memanggil jaringan berulang; cache null tersimpan).
-- Verifikasi: dengan Jikan diblokir/timeout, request kedua ke `/` < 1 dtk; `php artisan test`.
-- Selesai jika: tidak ada penantian 10 dtk berulang saat Jikan down, test lulus.
+- File: `app/Services/AnimeApiService.php`, `config/services.php`, `.env.example`, `tests/Feature/PerkayaKatalogTest.php`
+- Hasil: default `JIKAN_TIMEOUT` diturunkan dari 10 ke 5 (`config/services.php` + `.env.example`; `halamanCepat` tetap timeout 4 dtk). `AnimeApiService::ingat()` menyimpan kegagalan (`null`) sebagai `false` di cache selama **60 detik** untuk `berjalan()` dan `cari()`, hasil sukses tetap di-cache sesuai TTL (6 jam / 10 menit); `ANILIST_FALLBACK=true` tetap fallback ke AniList. Test: mock Jikan `null` dipanggil sekali saja untuk 2 panggilan `cari()`/`berjalan()`.
 - Est: 3 jam
 
 #### `C-6` Filter API `tipe`/`tahun` + dokumentasi REST API (P1-10)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
 - Depends: `C-2` (supaya datanya ada)
 - File: `app/Http/Controllers/Api/AnimeApiController.php`, `tests/Feature/ApiTest.php`, `README.md`
-- Kerjakan: `AnimeResource` sudah punya `tipe, status_tayang, musim, studio`. Tambahkan filter query `tipe` dan `tahun` (dan opsional `status_tayang`) di endpoint `/api/anime`, update test, tulis contoh response nyata di README.
-- Verifikasi: `GET /api/anime?tipe=TV&tahun=2023` mengembalikan data terfilter; `php artisan test`.
-- Selesai jika: test API lulus & contoh di README sesuai output nyata.
+- Hasil: `/api/anime` menerima `?tipe=`, `?tahun=`, `?status_tayang=` (selain `q`, `genre`, `per_page`). Test baru `ApiTest`: filter tipe+tahun dan status_tayang. README: tabel endpoint diperbarui + contoh response nyata `GET /api/anime?tipe=TV&tahun=2023&per_page=1`. Dicek live: `HTTP 200` dengan data terfilter.
 - Est: 2 jam
 
 #### `C-7` Regenerasi dump katalog (P2-11)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
 - Depends: `C-1`, `C-2`
-- File: `database/data/anime_katalog.sql`, `app/Console/Commands/ImportAnimeKatalog.php`, `README.md`, `docs/ARSITEKTUR.md`
-- Kerjakan: setelah dedupe & perkaya, regenerasi dump (opsional sertakan kolom `tipe,status_tayang,musim,studio`), uji `migrate:fresh --seed` + `anime:import-katalog` di database bersih terpisah (jangan di DB kerja!), perbarui angka dokumentasi.
-- Verifikasi: DB bersih hasil import: 0 judul kembar, badge/filter berfungsi, test lulus.
-- Selesai jika: dump baru tidak membuat duplikat dan fresh install jalan.
+- File: `database/data/anime_katalog.sql`, `README.md`, `docs/ARSITEKTUR.md`
+- Hasil: dump ditulis ulang dari database lokal: 14.224 baris, 14 kolom (termasuk `tipe,status_tayang,musim,studio`), ~10,9 MB, 4 judul seeder tidak dimasukkan. Diuji di database terpisah (`anime_vibe_cleancheck`, lalu dihapus): `migrate --seed` + `anime:import-katalog` -> 14.228 anime, 0 judul kembar, 0 `mal_id` ganda, 1.107 ber-`tipe`; 4 judul seeder tetap benar dari seeder. Angka dokumentasi diperbarui.
 - Est: 3 jam
 
 ---
@@ -566,7 +553,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 ## 6. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
-2. `php artisan test` lulus (baseline 64 test; tambah test untuk tugas yang mengubah logika).
+2. `php artisan test` lulus (baseline 72 test; tambah test untuk tugas yang mengubah logika).
 3. Bug di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
 4. Teks/format konsisten dengan keputusan bahasa (A-4) dan desain Figma.
 5. Dokumentasi terkait diperbarui (`docs/ARSITEKTUR.md`, `README.md`, atau dokumen ini).

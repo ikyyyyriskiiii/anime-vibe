@@ -17,8 +17,8 @@ Aplikasi online: https://web-production-0fb21c05.up.railway.app
 |------|-----|---------------|
 | Juli | *(isi NIM Juli)* | Ketua / Integrator + UI/UX Designer |
 | *(isi nama anggota 2)* | *(isi NIM)* | CRUD & Validasi |
-| *(isi nama anggota 3)* | *(isi NIM)* | Database + Integrasi API |
-| *(Nabiel sahri)* | *(H253600451)* | Keamanan |
+| Muhamad Riski Wagiman | H253600459 | Database + Integrasi API |
+| *Nabiel sahri* | *H253600451* | Keamanan |
 | *(isi nama anggota 5)* | *(isi NIM)* | File & API Sendiri |
 
 Pembagian tugas teknis di kode:
@@ -33,7 +33,7 @@ Pembagian tugas teknis di kode:
   konfirmasi, `old()`, pesan validasi Bahasa Indonesia, flash/toast (`layouts/_toast.blade.php`,
   `public/js/toast.js`), halaman error (`resources/views/errors/`), layout/partial/JS/CSS (`public/js/`,
   `public/css/app.css`).
-- **Anggota 3 — Database + Integrasi API** (dua peran karena kelompok 5 orang):
+- **Anggota 3 — Muhamad Riski Wagiman (H253600459) — Database + Integrasi API** (dua peran karena kelompok 5 orang):
   - Database: migration (`database/migrations/`), model & relasi (`app/Models/User.php`, `Anime.php`,
     `UserAnime.php`, `Ulasan.php`), seeder data contoh & akun uji (`database/seeders/DatabaseSeeder.php`),
     ERD (`docs/erd.png`).
@@ -102,12 +102,15 @@ Buka `http://127.0.0.1:8000`.
 Opsional:
 
 ```bash
-# Impor katalog 14.235 baris dump (+ genre) ke database, berguna untuk demo offline
+# Impor katalog 14.224 baris dump (+ genre & metadata) ke database, berguna untuk demo offline
 php artisan anime:import-katalog
 # atau lewat MySQL:
 # mysql -u root anime_vibe < database/data/anime_katalog.sql
 # Catatan: tanpa langkah ini pun katalog terisi otomatis dari Jikan/AniList saat Home/Catalog dibuka
 # (butuh internet, AUTO_CATALOG=true).
+
+# Opsional: lengkapi metadata kosong (mal_id, tipe, status_tayang, musim, studio, trailer) lewat AniList
+php artisan anime:perkaya --limit=1000
 
 # Jalankan feature test
 php artisan test
@@ -117,7 +120,7 @@ Catatan instalasi:
 
 - Jika `curl` di Windows mengeluh soal SSL (`cURL error 60`), pastikan `curl.cainfo` dan `openssl.cafile`
   di `php.ini` menunjuk ke `cacert.pem`.
-- Dump katalog (`database/data/anime_katalog.sql`, ~9,8 MB) berisi baris anime master saja (tanpa kolom
+- Dump katalog (`database/data/anime_katalog.sql`, ~10,9 MB, 14.224 baris termasuk kolom metadata) berisi baris anime master saja (tanpa kolom
   personal) dan diimpor lewat `php artisan anime:import-katalog` (atau dump SQL langsung, tambah `--force`
   untuk impor ulang). Data pribadi setiap user (status, progres, skor, favorit, catatan) disimpan di tabel
   `user_anime`; entri katalog hanya bisa diedit/dihapus admin (Gate `kelola-anime`).
@@ -192,7 +195,7 @@ tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
   untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
 - [x] **Bonus — Cache** — `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
   (karakter + episode) 6 jam, genre 10 menit.
-- [x] **Bonus — Feature test** — 64 test, 320 assertion, lulus semua (`php artisan test`).
+- [x] **Bonus — Feature test** — 72 test, 360 assertion, lulus semua (`php artisan test`).
 - [x] **Bonus — Deploy online** — Railway: https://web-production-0fb21c05.up.railway.app (langkah deploy di
   `docs/CATATAN_TIM.md`).
 
@@ -204,10 +207,41 @@ Semua endpoint mengembalikan JSON dengan API Resource; buka di browser setelah `
 
 | Method | Alamat | Keterangan |
 |--------|--------|------------|
-| GET | `/api/anime` | Daftar anime master (paginasi). Filter opsional: `?q=`, `?genre=`, `?per_page=` (default 20, maks 100). |
+| GET | `/api/anime` | Daftar anime master (paginasi). Filter opsional: `?q=`, `?genre=`, `?tipe=` (TV/Movie/OVA/ONA/Special/Music), `?tahun=` (mis. 2023), `?status_tayang=` (Airing/Finished/Upcoming), `?per_page=` (default 20, maks 100). |
 | GET | `/api/anime/{id}` | Detail satu anime beserta ulasan. Mengembalikan JSON 404 jika tidak ada. |
 
-Contoh uji: `/api/anime` (200), `/api/anime?q=naruto` (200), `/api/anime/999999` (404 JSON).
+Contoh uji: `/api/anime` (200), `/api/anime?q=naruto` (200), `/api/anime?tipe=TV&tahun=2023` (200), `/api/anime/999999` (404 JSON).
+
+Contoh response `GET /api/anime?tipe=TV&tahun=2023&per_page=1`:
+
+```json
+{
+  "data": [
+    {
+      "id": 16,
+      "mal_id": 52991,
+      "judul": "Sousou no Frieren",
+      "judul_alternatif": "Frieren: Beyond Journey's End",
+      "tahun": 2023,
+      "tipe": "TV",
+      "status_tayang": "Finished",
+      "musim": "fall",
+      "studio": "Toho",
+      "genre": "Adventure, Drama, Fantasy",
+      "genre_list": ["Adventure", "Drama", "Fantasy"],
+      "skor": 9.2,
+      "episode": 28,
+      "sinopsis": "Penyihir elf Frieren ...",
+      "poster_url": "https://s4.anilist.co/...",
+      "trailer_youtube_id": "tR8YH0G67Rk",
+      "ulasan": [],
+      "created_at": "2026-12-15T00:00:00.000000Z"
+    }
+  ],
+  "links": { "...": "..." },
+  "meta": { "...": "..." }
+}
+```
 
 ---
 
@@ -219,4 +253,6 @@ Contoh uji: `/api/anime` (200), `/api/anime?q=naruto` (200), `/api/anime/999999`
 - Arsitektur & peta kode: `docs/ARSITEKTUR.md`
 - Desain & token: `docs/DESIGN.md`, `docs/design-tokens.json`
 - Rencana kerja & pembagian tugas tim: `docs/RENCANA_KERJA_TIM.md`
+- Penjelasan peran C (Database + Integrasi API) + tanya jawab presentasi: `docs/PENJELASAN_PERAN_C.md` (versi PDF: `docs/PENJELASAN_PERAN_C.pdf`)
+- Penjelasan kode peran C baris per baris: `docs/PENJELASAN_KODE_PERAN_C.md` (versi PDF: `docs/PENJELASAN_KODE_PERAN_C.pdf`)
 - Catatan tim, operasional, deploy, dan troubleshooting: `docs/CATATAN_TIM.md`

@@ -22,7 +22,7 @@ Fitur inti:
 - **Ulasan**: tulis (di halaman detail), edit, hapus, upload foto hasil tonton.
 - **Master anime (admin)**: CRUD + upload poster + pencarian Jikan untuk mengisi form (`anime-form.js`).
 - **REST API sendiri** (read-only): `/api/anime` dan `/api/anime/{id}`.
-- **Dump katalog offline**: `database/data/anime_katalog.sql` (14.235 baris master, format baru tanpa kolom personal) diimpor opsional lewat `php artisan anime:import-katalog`.
+- **Dump katalog offline**: `database/data/anime_katalog.sql` (14.224 baris master, format baru tanpa kolom personal) diimpor opsional lewat `php artisan anime:import-katalog`.
 - **Deploy online** di Railway lewat Docker (`Dockerfile` + `docker/entrypoint.sh` + `railway.json`).
 
 Tampilan: Blade + CSS manual (`public/css/app.css`) mengikuti token di `docs/DESIGN.md` (background #0F0F0F, surface #1A1A1A/#242424, aksen violet #7C3AED, font Bebas Neue untuk display, Bitcount untuk wordmark "AniVibe", Plus Jakarta Sans untuk UI; tanpa border/shadow pada kartu). Layar utama: Home, Catalog, Detail Anime, My List, Modal Add to List, Sign in, Sign up.
@@ -51,6 +51,7 @@ app/
   Console/Commands/
     ImportAnimeKatalog.php     -> `anime:import-katalog` (impor dump katalog skema baru; skip bila ada baris anime dengan mal_id NULL; --force untuk impor ulang)
     GabungDuplikatAnime.php    -> `anime:gabung-duplikat` (gabung baris anime kembar judul/alt, tepat 1 mal_id, tahun & episode sama; keeper = baris ber-mal_id; pindahkan user_anime/ulasan; --dry-run)
+    PerkayaAnimeKatalog.php    -> `anime:perkaya` (isi kolom kosong mal_id/tipe/status_tayang/musim/studio/trailer dari AniList; crawl halaman urut skor lalu search per 10 judul; --limit, --sleep)
   Http/Controllers/
     AnimeController.php        -> home, index (Catalog + auto-sync API), show, myList, CRUD master (admin), tambahKeDaftar, hapusDariDaftar, toggleFavorit, updateProgres, cariJikan
     UlasanController.php       -> store/edit/update/destroy ulasan + foto
@@ -107,9 +108,9 @@ public/
   storage -> symlink ke storage/app/public
 
 database/
-  migrations/                  -> 10 migrasi aplikasi + 4 bawaan Laravel; migrasi terbaru `2026_12_17_000020_restructure_to_myanimelist.php`
+  migrations/                  -> 12 migrasi aplikasi + 4 bawaan Laravel; migrasi terbaru `2026_12_17_000022_add_indexes_for_catalog.php`
   seeders/DatabaseSeeder.php   -> akun admin (env ADMIN_PASSWORD; kosong = sandi acak) + akun demo (env DEMO_PASSWORD, default 'password'), 4 anime master (mal_id ASLI: 52991, 1, 5114, 33352), entri `user_anime` contoh untuk admin & user
-  data/anime_katalog.sql       -> dump katalog 14.235 baris (INSERT IGNORE INTO anime (kolom master) VALUES ...; ~9,8 MB)
+  data/anime_katalog.sql       -> dump katalog 14.224 baris (INSERT IGNORE INTO anime (kolom master + metadata) VALUES ...; ~10,9 MB)
   factories/UserFactory.php
 
 docs/                          -> DESIGN.md, design-tokens.json, ARSITEKTUR.md (dokumen ini), erd.*, laporan.*, screenshots/
@@ -282,13 +283,13 @@ Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, 
 - `hapusPengguna`: tidak boleh hapus diri sendiri (flash error); user dihapus -> `user_anime` & `ulasan` ikut terhapus cascade; data master `anime` tetap.
 
 ### AnimeApiController (`app/Http/Controllers/Api/`)
-- Read-only, tanpa auth. Query `q`, `genre`, `per_page`; `show` memuat `ulasan.user`.
+- Read-only, tanpa auth. Query `q`, `genre`, `tipe`, `tahun`, `status_tayang`, `per_page`; `show` memuat `ulasan.user`.
 
 ---
 
 ## 7. Service API Eksternal, Auto-Sync & Cache
 
-Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://api.jikan.moe/v4/`), `JIKAN_TIMEOUT` (10), `ANILIST_URL` (default `https://graphql.anilist.co`), `ANILIST_TIMEOUT` (10), `ANILIST_FALLBACK` (default `true`; `false` = hanya Jikan, AniList tidak dipanggil sama sekali), `AUTO_CATALOG` (default `true`).
+Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://api.jikan.moe/v4/`), `JIKAN_TIMEOUT` (5), `ANILIST_URL` (default `https://graphql.anilist.co`), `ANILIST_TIMEOUT` (10), `ANILIST_FALLBACK` (default `true`; `false` = hanya Jikan, AniList tidak dipanggil sama sekali), `AUTO_CATALOG` (default `true`).
 
 ### JikanService
 - `cari($kata)`: cache `jikan.cari.<md5(kata lowercase)>` 600 detik; `GET anime?q=...&limit=8&sfw=true`; `null` bila gagal, `[]` bila kosong, atau array ternormalisasi (maks 8 item).
@@ -302,12 +303,16 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 - `detail($idMal)`: query `Media(idMal){ characters(sort: [ROLE, RELEVANCE], perPage: 6) ... image{medium} streamingEpisodes{title} episodes }` -> `{characters: [{nama, peran, foto}], episodes}` (cadangan bila Jikan gagal).
 - `queryMedia($query, $variables)`: POST GraphQL khusus objek `data.Media` (timeout 4).
 - `cari($kata)`: cache `anilist.cari.<md5>` 600 detik; `Page(perPage: 8, media(search, type: ANIME, isAdult: false, sort: SEARCH_MATCH))`.
+- `cariBanyak($judul)`: satu request berisi maks 10 alias `Media(search:...)`; hasil array sejajar index; dipakai `anime:perkaya`.
+- `halamanPopuler($page, $limit = 50, $sort = 'POPULARITY_DESC')`: `Page(perPage: 50, media(type: ANIME, isAdult: false, sort: ...))`, 1 request = 1 poin kuota AniList (vs 1 poin per judul untuk search).
+- `post($query, $variables, $timeout = null)`: kirim GraphQL; bila 429 tunggu `Retry-After` (maks 60 dtk) lalu coba sekali lagi.
 - `halamanBerjalan($page, $limit)` & `halamanMusim($tahun, $musim, $page, $limit)`: query `isAdult: false`, `sort: POPULARITY_DESC`.
 - `normalisasi($m)`: bentuk output sama dengan Jikan; genre `Hentai`/`Ecchi` -> `null`; skor 0-100 dibagi 10; HTML deskripsi dibersihkan; trailer hanya `site === 'youtube'`; `mal_id = idMal` (boleh null); `tipe` dari `format`, `status_tayang` dari `status`, `musim` dari `season`, `studio` dari `studios.nodes[0].name`.
 
 ### AnimeApiService (pintu masuk controller)
-- `cari($kata)`: `Cache::remember('api.cari.'.md5(strtolower($kata)), 10 menit, fn => jikan->cari() ?? anilist->cari())`. Hasil `null` (kedua API gagal) ikut tersimpan di cache 10 menit; `[]` dari Jikan tidak memicu fallback.
-- `berjalan($limit = 24)`: `Cache::remember('api.berjalan.'.$limit, 6 jam, fn => halamanBerjalan(1, $limit))` -> Jikan `seasons/now` dulu, fallback AniList `status: RELEASING`.
+- `cari($kata)`: `ingat('api.cari.'.md5(strtolower($kata)), 10 menit, fn => jikan->cari() ?? anilist->cari())`. `[]` dari Jikan tidak memicu fallback.
+- `berjalan($limit = 24)`: `ingat('api.berjalan.'.$limit, 6 jam, fn => halamanBerjalan(1, $limit))` -> Jikan `seasons/now` dulu, fallback AniList `status: RELEASING`.
+- `ingat($key, $ttl, $ambil)`: hasil sukses di-cache sesuai `$ttl`; hasil `null` (kedua API gagal) disimpan sebagai `false` selama **60 detik** supaya request berikutnya tidak menunggu timeout lagi.
 - `detailTambahan(?int $malId, ?int $totalEpisode)`: cache `api.detail.v2.{malId}.{totalEpisode}` 6 jam (10 menit bila gagal total). Alur: Jikan `anime/{id}/characters` + `anime/{id}/episodes` (timeout 4 dtk; bila panggilan pertama gagal langsung ke AniList) -> fallback AniList `detail()` -> bila masih kosong bangkitkan episode `Episode N` dari `$totalEpisode` (maks 60). Hasil `['characters' => [{nama, peran, foto}], 'episodes' => [{nomor, judul, tanggal}]]`; `foto` = URL gambar karakter (Jikan `character.images.jpg.image_url` / AniList `image.medium`), dipakai sebagai isi lingkaran avatar Characters di halaman detail (fallback inisial bila kosong).
 - `halamanMusim(...)`: Jikan `seasons/{tahun}/{musim}` lalu AniList (belum dipanggil controller).
 - Alur otomatis: Home/Catalog -> `AnimeApiService` -> (cache meleset) Guzzle ke Jikan/AniList -> hasil dinormalisasi -> `simpanKatalog` upsert ke tabel `anime` master -> kartu ditampilkan dari model lokal. Tidak ada halaman/tombol impor manual.
@@ -419,7 +424,7 @@ APP_NAME="Anime Vibe"
 APP_ENV=local
 APP_URL=http://localhost
 JIKAN_URL=https://api.jikan.moe/v4/
-JIKAN_TIMEOUT=10
+JIKAN_TIMEOUT=5
 ANILIST_URL=https://graphql.anilist.co
 ANILIST_TIMEOUT=10
 AUTO_CATALOG=true          # false = matikan auto-sync API (dipakai juga di phpunit.xml)
@@ -443,9 +448,9 @@ DEMO_PASSWORD=
 ## 11. Data, Seeder, Dump Katalog, Deploy
 
 - `DatabaseSeeder`: `admin@animevibe.test` (role admin, sandi dari `ADMIN_PASSWORD`; kosong = sandi acak 24 karakter + warning) & `user@animevibe.test` (role user, `DEMO_PASSWORD` default `password`), keduanya `updateOrCreate`. Membuat 4 anime master (Sousou no Frieren 52991, Cowboy Bebop 1, Fullmetal Alchemist: Brotherhood 5114, Violet Evergarden 33352) dan entri `user_anime` contoh (admin: Frieren selesai favorit skor 9.2, FMAB belum; user: Cowboy Bebop sedang ditonton 10/26 favorit skor 8.8, Violet Evergarden belum).
-- `database/data/anime_katalog.sql` (~9,8 MB): 14.235 baris `INSERT IGNORE INTO anime (mal_id,judul,judul_alternatif,tahun,genre,skor,episode,sinopsis,poster_url,trailer_youtube_id) VALUES (...);` — tanpa kolom personal, tanpa 4 judul yang dibuat seeder. Impor: `php artisan anime:import-katalog` (cek skip: ada baris `anime` dengan `mal_id NULL`; `--force` untuk impor ulang) atau langsung `mysql -u root anime_vibe < database/data/anime_katalog.sql`. Sudah diuji di database bersih: migrate --seed + import -> 14.239 anime, 4 `user_anime`.
+- `database/data/anime_katalog.sql` (~10,9 MB): 14.224 baris `INSERT IGNORE INTO anime (mal_id,judul,judul_alternatif,tahun,tipe,status_tayang,musim,studio,genre,skor,episode,sinopsis,poster_url,trailer_youtube_id) VALUES (...);` — tanpa kolom personal, tanpa 4 judul yang dibuat seeder. Impor: `php artisan anime:import-katalog` (cek skip: ada baris `anime` dengan `mal_id NULL`; `--force` untuk impor ulang) atau langsung `mysql -u root anime_vibe < database/data/anime_katalog.sql`. Sudah diuji di database bersih: migrate --seed + import -> 14.228 anime, 0 judul kembar, 0 mal_id/kembar, 1.107 ber-`tipe`, 4 `user_anime`.
 - Tanpa dump pun katalog terisi otomatis lewat auto-sync Jikan/AniList (butuh internet). Dump berguna untuk demo offline.
-- Data lokal saat dokumen dibuat: 14.227 anime master (bertambah dari auto-sync; 14 baris duplikat digabung lewat `anime:gabung-duplikat`), 2 user, 7 `user_anime`, 0 ulasan, tabel `rak` sudah dihapus.
+- Data lokal saat dokumen dibuat: 14.228 anime master (bertambah dari auto-sync; 14 baris duplikat digabung lewat `anime:gabung-duplikat`; 1.056 ber-`mal_id`, 1.107 ber-metadata hasil `anime:perkaya`), 2 user, 7 `user_anime`, 0 ulasan, tabel `rak` sudah dihapus.
 
 ### Deploy Docker & Railway (`Dockerfile`, `docker/entrypoint.sh`, `railway.json`)
 - Multi-stage: `composer:2` install `--no-dev`, lalu `php:8.3-apache` + ekstensi `pdo_mysql`, `mbstring`, `curl`; Apache `mpm_prefork`, docroot `/var/www/html/public`.
@@ -459,7 +464,7 @@ DEMO_PASSWORD=
 
 ## 12. Test
 
-`php artisan test` (PHPUnit 11; `phpunit.xml`: SQLite `:memory:`, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `SESSION_DRIVER=array`, `FILESYSTEM_DISK=local`). Total **57 test, 281 assertion — semua lulus**.
+`php artisan test` (PHPUnit 11; `phpunit.xml`: SQLite `:memory:`, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `SESSION_DRIVER=array`, `FILESYSTEM_DISK=local`). Total **72 test, 360 assertion — semua lulus**.
 
 | File | Isi |
 |---|---|
@@ -472,6 +477,7 @@ DEMO_PASSWORD=
 | `tests/Feature/RoleTest.php` (7) | admin buka halaman pengguna, user biasa 403, user tidak bisa edit/hapus master, admin bisa, user bisa favorit & progres ke `user_anime`, `/my-list` wajib login, My List hanya milik user |
 | `tests/Feature/RombakTest.php` (7) | tamu tidak melihat bagian pribadi beranda, beranda user hanya menampilkan miliknya, modal tambah + hapus My List, progres otomatis Selesai, katalog auto-sync hasil API ke tabel master, pesan ramah saat API gagal, cache `berjalan()` 6 jam |
 | `tests/Feature/ExampleTest.php` (1) | GET `/` 200 |
+| `tests/Feature/PerkayaKatalogTest.php` (6) | command `anime:perkaya` isi metadata dari AniList, tidak timpa data ada, tidak pakai `mal_id` milik baris lain, fallback pencarian 8 kandidat, cache kegagalan `cari()`/`berjalan()` 60 detik |
 | `tests/Unit/ExampleTest.php` (1) | true is true |
 
 ---
@@ -485,15 +491,16 @@ php artisan key:generate
 # sesuaikan DB_* di .env (database: anime_vibe)
 # isi ADMIN_PASSWORD di .env untuk akun admin lokal
 php artisan migrate --seed
-# opsional (demo offline): impor 14.235 anime katalog dari dump
+# opsional (demo offline): impor 14.224 anime katalog dari dump
 php artisan anime:import-katalog
 php artisan anime:gabung-duplikat           # opsional: gabung baris kembar judul/alt; --dry-run untuk lihat rencana
+php artisan anime:perkaya --limit=1000      # opsional: isi metadata kosong lewat AniList (butuh internet)
 php artisan storage:link
 php artisan serve
 ```
 Laragon: `http://anime-vibe.test` — **catatan mesin ini**: Apache Laragon memakai PHP 8.1.10 sedangkan dependency butuh PHP >= 8.2, jadi `anime-vibe.test` menghasilkan 500 `platform_check`. Gunakan `php artisan serve` (PHP CLI 8.x) atau ubah versi PHP Laragon ke 8.2+.
 Catatan Windows: `cURL error 60` -> set `curl.cainfo` & `openssl.cafile` di `php.ini`.
-Jaringan lokal saat verifikasi: Jikan timeout (10 detik) dari mesin ini, fallback AniList yang berhasil; karena itu `JIKAN_TIMEOUT=10` membuat permintaan pertama bisa ~11 detik, permintaan berikutnya dilayani cache (0,3 detik).
+Jaringan lokal saat verifikasi: Jikan timeout (5 detik) dari mesin ini, fallback AniList yang berhasil; karena itu `JIKAN_TIMEOUT=5` membuat permintaan pertama bisa ~5 detik, permintaan berikutnya dilayani cache (0,3 detik). Bila kedua API gagal, kegagalan di-cache 60 detik (`AnimeApiService::ingat`) sehingga request berikutnya langsung menjawab.
 
 ---
 
