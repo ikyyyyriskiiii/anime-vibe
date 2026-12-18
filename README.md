@@ -397,6 +397,5 @@ Ringkasan:
 - Arsitektur & peta kode: `docs/ARSITEKTUR.md`
 - Desain & token: `docs/DESIGN.md`, `docs/design-tokens.json`
 - Rencana kerja & pembagian tugas tim: `docs/RENCANA_KERJA_TIM.md`
-- Penjelasan peran C (Database + Integrasi API) + tanya jawab presentasi: `docs/PENJELASAN_PERAN_C.md` (versi PDF: `docs/PENJELASAN_PERAN_C.pdf`)
 - Catatan tim, operasional, deploy, dan troubleshooting: `docs/CATATAN_TIM.md`
 - Handoff status pengerjaan: `HANDOFF_CLAUDE.md`
