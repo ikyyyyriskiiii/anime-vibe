@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\UserAnime;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,7 +15,7 @@ class DatabaseSeeder extends Seeder
     {
         $adminPassword = (string) env('ADMIN_PASSWORD');
         if ($adminPassword === '') {
-            $adminPassword = \Illuminate\Support\Str::password(24);
+            $adminPassword = Str::password(24);
             $this->command?->warn('ADMIN_PASSWORD kosong; akun admin diberi sandi acak yang tidak diketahui.');
         }
         $demoPassword = (string) (env('DEMO_PASSWORD') ?: 'password');

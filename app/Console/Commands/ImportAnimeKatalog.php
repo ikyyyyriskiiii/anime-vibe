@@ -16,17 +16,19 @@ class ImportAnimeKatalog extends Command
     public function handle(): int
     {
         // Baris dump tidak punya mal_id; kalau sudah ada, anggap katalog sudah diimpor.
-        if (!$this->option('force') && DB::table('anime')->whereNull('mal_id')->exists()) {
+        if (! $this->option('force') && DB::table('anime')->whereNull('mal_id')->exists()) {
             $this->info('Katalog sudah ada, impor dilewati.');
+
             return self::SUCCESS;
         }
 
         $file = $this->option('file');
-        if (!is_file($file)) {
+        if (! is_file($file)) {
             $file = base_path($file);
         }
-        if (!is_file($file)) {
+        if (! is_file($file)) {
             $this->error("File dump tidak ditemukan: {$file}");
+
             return self::FAILURE;
         }
 
@@ -44,6 +46,7 @@ class ImportAnimeKatalog extends Command
         $pdo->commit();
 
         $this->info("Selesai: {$total} baris katalog diproses.");
+
         return self::SUCCESS;
     }
 }

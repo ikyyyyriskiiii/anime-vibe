@@ -13,8 +13,7 @@ class AnimeApiService
     public function __construct(
         private JikanService $jikan,
         private AniListService $anilist,
-    ) {
-    }
+    ) {}
 
     /** Apakah AniList boleh dipakai sebagai cadangan saat Jikan gagal. */
     private function bolehFallbackAnilist(): bool
@@ -29,7 +28,7 @@ class AnimeApiService
      */
     public function berjalan(int $limit = 24): ?array
     {
-        return $this->ingat('api.berjalan.' . $limit, now()->addHours(6), fn () => $this->halamanBerjalan(1, $limit));
+        return $this->ingat('api.berjalan.'.$limit, now()->addHours(6), fn () => $this->halamanBerjalan(1, $limit));
     }
 
     /**
@@ -41,7 +40,7 @@ class AnimeApiService
     {
         $kata = trim($kata);
 
-        return $this->ingat('api.cari.' . md5(mb_strtolower($kata)), now()->addMinutes(10), function () use ($kata) {
+        return $this->ingat('api.cari.'.md5(mb_strtolower($kata)), now()->addMinutes(10), function () use ($kata) {
             $hasil = $this->jikan->cari($kata);
 
             return $hasil ?? ($this->bolehFallbackAnilist() ? $this->anilist->cari($kata) : null);
@@ -107,7 +106,7 @@ class AnimeApiService
      */
     public function detailTambahan(?int $malId, ?int $totalEpisode): array
     {
-        $key = 'api.detail.v2.' . ($malId ?? 0) . '.' . ($totalEpisode ?? 0);
+        $key = 'api.detail.v2.'.($malId ?? 0).'.'.($totalEpisode ?? 0);
 
         $tersimpan = Cache::get($key);
         if (is_array($tersimpan)) {
@@ -117,54 +116,54 @@ class AnimeApiService
         $characters = [];
         $episodes = [];
 
-            if ($malId) {
-                $karakter = $this->jikan->halamanCepat("anime/{$malId}/characters");
-                if (is_array($karakter)) {
-                    foreach (array_slice($karakter, 0, 6) as $k) {
-                        $nama = trim((string) ($k['character']['name'] ?? ''));
-                        if ($nama === '') {
+        if ($malId) {
+            $karakter = $this->jikan->halamanCepat("anime/{$malId}/characters");
+            if (is_array($karakter)) {
+                foreach (array_slice($karakter, 0, 6) as $k) {
+                    $nama = trim((string) ($k['character']['name'] ?? ''));
+                    if ($nama === '') {
+                        continue;
+                    }
+                    $characters[] = [
+                        'nama' => $nama,
+                        'peran' => ($k['role'] ?? '') === 'Main' ? 'Main' : 'Supporting',
+                        'foto' => $k['character']['images']['jpg']['image_url']
+                            ?? $k['character']['images']['webp']['image_url']
+                            ?? null,
+                    ];
+                }
+
+                $daftarEp = $this->jikan->halamanCepat("anime/{$malId}/episodes", ['page' => 1]);
+                if (is_array($daftarEp)) {
+                    foreach ($daftarEp as $ep) {
+                        $nomor = (int) ($ep['mal_id'] ?? 0);
+                        if ($nomor <= 0) {
                             continue;
                         }
-                        $characters[] = [
-                            'nama' => $nama,
-                            'peran' => ($k['role'] ?? '') === 'Main' ? 'Main' : 'Supporting',
-                            'foto' => $k['character']['images']['jpg']['image_url']
-                                ?? $k['character']['images']['webp']['image_url']
-                                ?? null,
+                        $tanggal = $ep['aired'] ?? null;
+                        $episodes[] = [
+                            'nomor' => $nomor,
+                            'judul' => trim((string) ($ep['title'] ?? '')) ?: 'Episode '.$nomor,
+                            'tanggal' => $tanggal ? date('M j, Y', strtotime((string) $tanggal)) : null,
                         ];
                     }
-
-                    $daftarEp = $this->jikan->halamanCepat("anime/{$malId}/episodes", ['page' => 1]);
-                    if (is_array($daftarEp)) {
-                        foreach ($daftarEp as $ep) {
-                            $nomor = (int) ($ep['mal_id'] ?? 0);
-                            if ($nomor <= 0) {
-                                continue;
-                            }
-                            $tanggal = $ep['aired'] ?? null;
-                            $episodes[] = [
-                                'nomor' => $nomor,
-                                'judul' => trim((string) ($ep['title'] ?? '')) ?: 'Episode ' . $nomor,
-                                'tanggal' => $tanggal ? date('M j, Y', strtotime((string) $tanggal)) : null,
-                            ];
-                        }
-                    }
                 }
             }
+        }
 
-            if ($characters === [] && $episodes === [] && $malId && $this->bolehFallbackAnilist()) {
-                $al = $this->anilist->detail($malId);
-                if ($al !== null) {
-                    $characters = $al['characters'];
-                    $episodes = $al['episodes'];
-                }
+        if ($characters === [] && $episodes === [] && $malId && $this->bolehFallbackAnilist()) {
+            $al = $this->anilist->detail($malId);
+            if ($al !== null) {
+                $characters = $al['characters'];
+                $episodes = $al['episodes'];
             }
+        }
 
-            if ($episodes === [] && $totalEpisode) {
-                for ($i = 1; $i <= min($totalEpisode, 60); $i++) {
-                    $episodes[] = ['nomor' => $i, 'judul' => 'Episode ' . $i, 'tanggal' => null];
-                }
+        if ($episodes === [] && $totalEpisode) {
+            for ($i = 1; $i <= min($totalEpisode, 60); $i++) {
+                $episodes[] = ['nomor' => $i, 'judul' => 'Episode '.$i, 'tanggal' => null];
             }
+        }
 
         $hasil = ['characters' => $characters, 'episodes' => $episodes];
         $gagalLengkap = $characters === [] && $episodes === [];

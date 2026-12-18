@@ -25,19 +25,22 @@ class GabungDuplikatAnime extends Command
             $berMal = $list->filter(fn ($r) => $r->mal_id !== null);
 
             if ($berMal->pluck('mal_id')->unique()->count() !== 1) {
-                $this->line('Lewati (mal_id bentrok/tidak ada): #' . $list->pluck('id')->implode(', #'));
+                $this->line('Lewati (mal_id bentrok/tidak ada): #'.$list->pluck('id')->implode(', #'));
+
                 continue;
             }
 
             $tahunUnik = $list->pluck('tahun')->filter(fn ($v) => $v !== null)->unique();
             if ($tahunUnik->count() !== 1) {
-                $this->line('Lewati (tahun beda/kosong): #' . $list->pluck('id')->implode(', #'));
+                $this->line('Lewati (tahun beda/kosong): #'.$list->pluck('id')->implode(', #'));
+
                 continue;
             }
 
             $episodeUnik = $list->pluck('episode')->filter(fn ($v) => $v !== null)->unique();
             if ($episodeUnik->count() > 1) {
-                $this->line('Lewati (episode beda): #' . $list->pluck('id')->implode(', #'));
+                $this->line('Lewati (episode beda): #'.$list->pluck('id')->implode(', #'));
+
                 continue;
             }
 
@@ -74,7 +77,7 @@ class GabungDuplikatAnime extends Command
 
         }
 
-        $this->info(($dryRun ? 'Rencana: ' : 'Selesai: ') . $digabung . ' grup digabung.');
+        $this->info(($dryRun ? 'Rencana: ' : 'Selesai: ').$digabung.' grup digabung.');
 
         return self::SUCCESS;
     }
@@ -134,6 +137,7 @@ class GabungDuplikatAnime extends Command
 
             if (! $lama) {
                 DB::table('user_anime')->where('id', $entri->id)->update(['anime_id' => $ke]);
+
                 continue;
             }
 

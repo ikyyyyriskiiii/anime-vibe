@@ -30,7 +30,7 @@ class JikanService
     {
         $kata = trim($kata);
 
-        return Cache::remember('jikan.cari.' . md5(mb_strtolower($kata)), 600, function () use ($kata) {
+        return Cache::remember('jikan.cari.'.md5(mb_strtolower($kata)), 600, function () use ($kata) {
             $json = $this->get('anime', ['q' => $kata, 'limit' => 8, 'sfw' => 'true']);
             if ($json === null) {
                 return null;
@@ -176,6 +176,7 @@ class JikanService
             $status = $res->getStatusCode();
             if ($status === 429) {
                 usleep(1000000);
+
                 continue;
             }
             if ($status !== 200) {

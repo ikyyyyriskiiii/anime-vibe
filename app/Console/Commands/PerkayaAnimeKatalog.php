@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Anime;
 use App\Services\AniListService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 
 class PerkayaAnimeKatalog extends Command
 {
@@ -80,7 +81,7 @@ class PerkayaAnimeKatalog extends Command
             }
 
             $kosongBerturut = $cocokHalaman === 0 ? $kosongBerturut + 1 : 0;
-            $this->line("Halaman {$halaman}: " . count($media) . " anime, cocok {$cocokHalaman}, sisa target " . $belum->count());
+            $this->line("Halaman {$halaman}: ".count($media)." anime, cocok {$cocokHalaman}, sisa target ".$belum->count());
 
             if (count($media) < 40 || $kosongBerturut >= 3) {
                 break;
@@ -108,6 +109,7 @@ class PerkayaAnimeKatalog extends Command
 
                 if ($pilih === null) {
                     $this->line("Tidak cocok: {$anime->judul}");
+
                     continue;
                 }
 
@@ -130,7 +132,7 @@ class PerkayaAnimeKatalog extends Command
      * Cocokkan satu anime AniList ke target yang belum selesai (by mal_id atau judul + tahun).
      *
      * @param  array<string, mixed>  $kandidat
-     * @param  \Illuminate\Support\Collection<int, Anime>  $belum
+     * @param  Collection<int, Anime>  $belum
      * @param  array<int, int>  $malMap
      * @param  array<string, array<int, int>>  $judulMap
      */

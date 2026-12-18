@@ -33,8 +33,8 @@ class AniListService
     {
         $kata = trim($kata);
 
-        return Cache::remember('anilist.cari.' . md5(mb_strtolower($kata)), 600, function () use ($kata) {
-            $query = 'query ($search: String) { Page(page: 1, perPage: 8) { media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) { ' . self::FIELDS . ' } } }';
+        return Cache::remember('anilist.cari.'.md5(mb_strtolower($kata)), 600, function () use ($kata) {
+            $query = 'query ($search: String) { Page(page: 1, perPage: 8) { media(search: $search, type: ANIME, isAdult: false, sort: SEARCH_MATCH) { '.self::FIELDS.' } } }';
             $media = $this->query($query, ['search' => $kata]);
             if ($media === null) {
                 return null;
@@ -59,12 +59,12 @@ class AniListService
         $definisi = [];
 
         foreach ($judul as $i => $t) {
-            $bagian[] = "a{$i}: Media(search: \$t{$i}, type: ANIME, isAdult: false) { " . self::FIELDS . ' }';
+            $bagian[] = "a{$i}: Media(search: \$t{$i}, type: ANIME, isAdult: false) { ".self::FIELDS.' }';
             $variabel["t{$i}"] = $t;
             $definisi[] = "\$t{$i}: String";
         }
 
-        $query = 'query (' . implode(', ', $definisi) . ') { ' . implode(' ', $bagian) . ' }';
+        $query = 'query ('.implode(', ', $definisi).') { '.implode(' ', $bagian).' }';
         $data = $this->queryData($query, $variabel);
 
         $hasil = [];
@@ -84,7 +84,7 @@ class AniListService
     public function halamanPopuler(int $page, int $limit = 50, string $sort = 'POPULARITY_DESC'): ?array
     {
         $sort = in_array($sort, ['POPULARITY_DESC', 'SCORE_DESC'], true) ? $sort : 'POPULARITY_DESC';
-        $query = 'query ($page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, isAdult: false, sort: ' . $sort . ') { ' . self::FIELDS . ' } } }';
+        $query = 'query ($page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, isAdult: false, sort: '.$sort.') { '.self::FIELDS.' } } }';
         $media = $this->query($query, ['page' => $page, 'perPage' => $limit]);
 
         return $media === null ? null : $this->normalisasiBanyak($media);
@@ -97,7 +97,7 @@ class AniListService
      */
     public function halamanBerjalan(int $page, int $limit = 25): ?array
     {
-        $query = 'query ($page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, status: RELEASING, isAdult: false, sort: POPULARITY_DESC) { ' . self::FIELDS . ' } } }';
+        $query = 'query ($page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, status: RELEASING, isAdult: false, sort: POPULARITY_DESC) { '.self::FIELDS.' } } }';
         $media = $this->query($query, ['page' => $page, 'perPage' => $limit]);
 
         return $media === null ? null : $this->normalisasiBanyak($media);
@@ -110,7 +110,7 @@ class AniListService
      */
     public function halamanMusim(int $tahun, string $musim, int $page, int $limit = 25): ?array
     {
-        $query = 'query ($page: Int, $perPage: Int, $season: MediaSeason, $seasonYear: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, season: $season, seasonYear: $seasonYear, isAdult: false, sort: POPULARITY_DESC) { ' . self::FIELDS . ' } } }';
+        $query = 'query ($page: Int, $perPage: Int, $season: MediaSeason, $seasonYear: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, season: $season, seasonYear: $seasonYear, isAdult: false, sort: POPULARITY_DESC) { '.self::FIELDS.' } } }';
         $media = $this->query($query, [
             'page' => $page,
             'perPage' => $limit,
@@ -321,6 +321,7 @@ class AniListService
             if ($status === 429 && $attempt === 0) {
                 $tunggu = (int) ($res->getHeaderLine('Retry-After') ?: 30);
                 sleep(max(1, min(60, $tunggu)));
+
                 continue;
             }
 

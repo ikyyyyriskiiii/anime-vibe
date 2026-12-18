@@ -261,7 +261,7 @@ class FigmaDesainTest extends TestCase
 
     public function test_normalisasi_metadata_tipe_status_musim_studio(): void
     {
-        $jikan = (new JikanService())->normalisasi([
+        $jikan = (new JikanService)->normalisasi([
             'mal_id' => 52991,
             'title' => 'Sousou no Frieren',
             'year' => 2023,
@@ -275,7 +275,7 @@ class FigmaDesainTest extends TestCase
         $this->assertSame('fall', $jikan['musim']);
         $this->assertSame('Madhouse', $jikan['studio']);
 
-        $anilist = (new AniListService())->normalisasi([
+        $anilist = (new AniListService)->normalisasi([
             'idMal' => 154587,
             'title' => ['romaji' => 'Sousou no Frieren'],
             'seasonYear' => 2023,

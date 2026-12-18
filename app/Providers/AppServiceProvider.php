@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Anime;
+use App\Models\Ulasan;
 use App\Models\User;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -30,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
             return $user->isAdmin();
         });
 
-        Gate::define('kelola-ulasan', function (User $user, \App\Models\Ulasan $ulasan) {
+        Gate::define('kelola-ulasan', function (User $user, Ulasan $ulasan) {
             return $user->isAdmin() || $user->id === $ulasan->user_id;
         });
     }

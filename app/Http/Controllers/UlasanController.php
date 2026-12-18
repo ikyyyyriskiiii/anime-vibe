@@ -7,6 +7,7 @@ use App\Models\Ulasan;
 use App\Support\BerkasPublik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -102,7 +103,7 @@ class UlasanController extends Controller
     private function fileTidakKosong(string $pesan): \Closure
     {
         return function (string $attribute, mixed $value, \Closure $fail) use ($pesan): void {
-            if ($value instanceof \Illuminate\Http\UploadedFile && $value->getSize() === 0) {
+            if ($value instanceof UploadedFile && $value->getSize() === 0) {
                 $fail($pesan);
             }
         };

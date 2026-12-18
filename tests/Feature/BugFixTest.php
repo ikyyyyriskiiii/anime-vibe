@@ -25,7 +25,7 @@ class BugFixTest extends TestCase
         ])->assertRedirect('/anivibe');
 
         $anime = Anime::first();
-        $path = 'posters/' . basename(parse_url($anime->poster_url, PHP_URL_PATH));
+        $path = 'posters/'.basename(parse_url($anime->poster_url, PHP_URL_PATH));
         Storage::disk('public')->assertExists($path);
 
         $this->actingAs($admin)->delete("/anime/{$anime->id}")->assertRedirect('/anivibe');

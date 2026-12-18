@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Anime;
+use App\Models\User;
 use App\Services\AniListService;
 use App\Services\AnimeApiService;
 use App\Services\JikanService;
@@ -15,7 +15,7 @@ class JikanTest extends TestCase
 
     public function test_normalisasi_data_jikan_memeta_field_dengan_benar(): void
     {
-        $svc = new JikanService();
+        $svc = new JikanService;
 
         $row = $svc->normalisasi([
             'mal_id' => 52991,
@@ -43,7 +43,7 @@ class JikanTest extends TestCase
 
     public function test_normalisasi_menolak_item_tanpa_mal_id_atau_judul(): void
     {
-        $svc = new JikanService();
+        $svc = new JikanService;
 
         $this->assertNull($svc->normalisasi(['title' => 'Tanpa ID']));
         $this->assertNull($svc->normalisasi(['mal_id' => 5]));
@@ -51,7 +51,7 @@ class JikanTest extends TestCase
 
     public function test_normalisasi_menolak_genre_hentai_dan_ecchi(): void
     {
-        $jikan = new JikanService();
+        $jikan = new JikanService;
         foreach (['Hentai', 'Ecchi'] as $genre) {
             $this->assertNull($jikan->normalisasi([
                 'mal_id' => 1,
@@ -60,7 +60,7 @@ class JikanTest extends TestCase
             ]));
         }
 
-        $anilist = new AniListService();
+        $anilist = new AniListService;
         foreach (['Hentai', 'Ecchi'] as $genre) {
             $this->assertNull($anilist->normalisasi([
                 'idMal' => 1,
@@ -143,7 +143,7 @@ class JikanTest extends TestCase
 
     public function test_normalisasi_anilist_memetakan_field_ke_bentuk_jikan(): void
     {
-        $svc = new AniListService();
+        $svc = new AniListService;
 
         $row = $svc->normalisasi([
             'idMal' => 154587,
@@ -169,14 +169,14 @@ class JikanTest extends TestCase
 
     public function test_normalisasi_anilist_menolak_item_tanpa_judul(): void
     {
-        $svc = new AniListService();
+        $svc = new AniListService;
 
         $this->assertNull($svc->normalisasi(['idMal' => 1, 'title' => []]));
     }
 
-    private function makeUser(): \App\Models\User
+    private function makeUser(): User
     {
-        return \App\Models\User::create([
+        return User::create([
             'name' => 'Pengguna Jikan',
             'email' => 'jikan@example.test',
             'password' => bcrypt('password'),

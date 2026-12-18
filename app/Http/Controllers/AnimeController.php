@@ -9,10 +9,10 @@ use App\Support\BerkasPublik;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AnimeController extends Controller
@@ -157,7 +157,7 @@ class AnimeController extends Controller
         } else {
             $episodes = [];
             for ($i = 1; $i <= min((int) $anime->episode, 60); $i++) {
-                $episodes[] = ['nomor' => $i, 'judul' => 'Episode ' . $i, 'tanggal' => null];
+                $episodes[] = ['nomor' => $i, 'judul' => 'Episode '.$i, 'tanggal' => null];
             }
             $detail = ['characters' => [], 'episodes' => $episodes];
         }
@@ -290,7 +290,7 @@ class AnimeController extends Controller
     public function tambahKeDaftar(Request $request, Anime $anime): RedirectResponse
     {
         $data = $request->validate([
-            'status' => ['required', 'in:' . implode(',', UserAnime::STATUSES)],
+            'status' => ['required', 'in:'.implode(',', UserAnime::STATUSES)],
             'episode_ditonton' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'skor' => ['nullable', 'numeric', 'min:0', 'max:10'],
             'favorit' => ['nullable', 'boolean'],
@@ -449,7 +449,7 @@ class AnimeController extends Controller
 
             $anime = Anime::where('mal_id', $malId)->first()
                 ?? $this->cariKembarTanpaMalId($judul, (string) ($item['judul_alternatif'] ?? ''), $item['tahun'] ?? null)
-                ?? new Anime();
+                ?? new Anime;
             $anime->mal_id = $malId;
             $anime->fill([
                 'judul' => $judul,
@@ -546,7 +546,7 @@ class AnimeController extends Controller
     private function fileTidakKosong(string $pesan): \Closure
     {
         return function (string $attribute, mixed $value, \Closure $fail) use ($pesan): void {
-            if ($value instanceof \Illuminate\Http\UploadedFile && $value->getSize() === 0) {
+            if ($value instanceof UploadedFile && $value->getSize() === 0) {
                 $fail($pesan);
             }
         };
