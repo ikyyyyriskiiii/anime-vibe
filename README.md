@@ -18,7 +18,7 @@ Aplikasi online: https://web-production-0fb21c05.up.railway.app
 | Juli | *(isi NIM Juli)* | Ketua / Integrator + UI/UX Designer |
 | *(isi nama anggota 2)* | *(isi NIM)* | CRUD & Validasi |
 | *(isi nama anggota 3)* | *(isi NIM)* | Database + Integrasi API |
-| *(isi nama anggota 4)* | *(isi NIM)* | Keamanan |
+| *(Nabiel sahri)* | *(H253600451)* | Keamanan |
 | *(isi nama anggota 5)* | *(isi NIM)* | File & API Sendiri |
 
 Pembagian tugas teknis di kode:
