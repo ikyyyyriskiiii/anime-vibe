@@ -3,7 +3,7 @@
 @section('title', 'Profil — AniVibe')
 
 @section('content')
-    <div class="container page-narrow">
+    <div class="container page-form">
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="{{ route('home') }}">Beranda</a>
             <span aria-hidden="true">/</span>
@@ -34,6 +34,7 @@
             <section class="profile-section">
                 <h2 class="profile-section-title">Data Akun</h2>
 
+                <div class="profile-fields">
                 <p class="field">
                     <label for="name">Nama</label>
                     <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" maxlength="100" required autocomplete="name" @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
@@ -47,6 +48,7 @@
                     <input id="email" type="email" value="{{ $user->email }}" disabled>
                     <span class="profile-hint">Email tidak dapat diubah.</span>
                 </p>
+                </div>
             </section>
 
             <div class="profile-divider" aria-hidden="true"></div>
@@ -54,6 +56,7 @@
             <section class="profile-section">
                 <h2 class="profile-section-title">Ganti Kata Sandi</h2>
 
+                <div class="profile-fields profile-fields-3">
                 <p class="field">
                     <label for="password_lama">Kata sandi lama</label>
                     <span class="input-wrap">
@@ -89,6 +92,7 @@
                         </button>
                     </span>
                 </p>
+                </div>
             </section>
 
             <div class="form-actions">

@@ -465,7 +465,7 @@ DEMO_PASSWORD=
 
 ## 12. Test
 
-`php artisan test` (PHPUnit 11; `phpunit.xml`: SQLite `:memory:`, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `SESSION_DRIVER=array`, `FILESYSTEM_DISK=local`). Total **112 test, 688 assertion — semua lulus**. CI: `.github/workflows/ci.yml` job `tests` + `lint` (Pint file bagian E).
+`php artisan test` (PHPUnit 11; `phpunit.xml`: SQLite `:memory:`, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `SESSION_DRIVER=array`, `FILESYSTEM_DISK=local`). Total **113 test, 696 assertion — semua lulus**. CI: `.github/workflows/ci.yml` job `tests` + `lint` (Pint file bagian E).
 
 | File | Isi |
 |---|---|

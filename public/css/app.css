@@ -3499,20 +3499,99 @@ button.dropdown-item {
 
 .form-panel {
     margin-top: 20px;
+    padding: 24px;
+    border-radius: var(--radius-xl);
 }
 
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 18px 16px;
+    margin-bottom: 18px;
+}
+
+.form-panel .field {
+    gap: 8px;
+}
+
+.form-panel .field > input,
+.form-panel .field > textarea,
+.form-panel .anilist-row input {
+    height: 48px;
+    padding: 0 14px;
+}
+
+.form-panel .field > textarea {
+    height: auto;
+    min-height: 132px;
+    padding: 12px 14px;
+}
+
+.form-panel input[type="file"] {
+    height: 48px;
+    padding: 8px 12px;
 }
 
 .form-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+/* Dropdown kustom di form (pengganti select native) */
+.field-dropdown {
+    width: 100%;
+}
+
+.field-dropdown > summary.field-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--input);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.field-dropdown > summary.field-select::-webkit-details-marker {
+    display: none;
+}
+
+.field-dropdown > summary.field-select:hover {
+    background: var(--surface-hover);
+}
+
+.field-dropdown[open] > summary.field-select,
+.field-dropdown > summary.field-select:focus-visible {
+    border-color: var(--primary);
+}
+
+.field-dropdown.is-invalid > summary.field-select,
+.field-dropdown > summary.field-select[aria-invalid="true"] {
+    border-color: #fca5a5;
+}
+
+.field-dropdown .chev {
+    flex: none;
+    color: var(--text-secondary);
+}
+
+.field-dropdown .dropdown-menu {
+    width: 100%;
+    min-width: 100%;
 }
 
 /* ============================ PROFILE ============================ */
@@ -3529,6 +3608,23 @@ button.dropdown-item {
     gap: 16px;
 }
 
+.profile-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.profile-fields-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+    .profile-fields,
+    .profile-fields-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
 .profile-section-title {
     margin: 0;
     font-family: var(--font-display); /* DESIGN.md: judul/seksi memakai Bebas Neue */
@@ -3540,8 +3636,12 @@ button.dropdown-item {
     color: var(--text);
 }
 
-.profile-panel .field > input {
+.profile-panel .field > input,
+.profile-panel .field > .input-wrap {
     height: 48px;
+}
+
+.profile-panel .field > input {
     padding: 0 14px;
 }
 
@@ -3634,15 +3734,23 @@ button.dropdown-item {
 
 .anilist-search > label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
     color: var(--text-secondary);
 }
 
 .anilist-row {
     display: flex;
+    align-items: stretch;
     gap: 10px;
+}
+
+.anilist-row .btn {
+    height: 48px;
+    flex: none;
 }
 
 .anilist-results {

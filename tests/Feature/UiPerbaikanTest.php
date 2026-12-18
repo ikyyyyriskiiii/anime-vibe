@@ -65,4 +65,19 @@ class UiPerbaikanTest extends TestCase
         $this->get('/anivibe?musim=fall')->assertOk()->assertSeeInOrder(['Fall New', 'Fall Old']);
         $this->get('/anivibe?status_tayang=Airing')->assertOk()->assertSeeInOrder(['Fall New', 'Fall Old']);
     }
+
+    public function test_form_tambah_anime_memakai_dropdown_kustom_bukan_select_native(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/anime/create')
+            ->assertOk()
+            ->assertSee('container page-form', false)
+            ->assertSee('data-field-dropdown="tipe"', false)
+            ->assertSee('data-field-dropdown="status_tayang"', false)
+            ->assertSee('data-field-dropdown="musim"', false)
+            ->assertSee('field-select', false)
+            ->assertSee('js/select-dropdown.js?v=', false)
+            ->assertDontSee('<select', false);
+    }
 }

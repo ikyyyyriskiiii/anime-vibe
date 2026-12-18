@@ -36,7 +36,7 @@ Dua item tersisa dari review sebelumnya:
 |---|---|
 | Branch | `main`, working tree bersih |
 | Commit terakhir | `adf6882 docs: perbarui angka test terbaru dan status task di dokumen tim` |
-| Test | `php artisan test` -> **112 passed (688 assertions)** |
+| Test | `php artisan test` -> **113 passed (696 assertions)** |
 | Pint | `pint --test` -> **PASS 94 file** |
 | Branch E | Sudah termuat di `main` (fast-forward, tanpa konflik) |
 | CI GitHub Actions | **SUCCESS** untuk `45a7ad0` dan `adf6882` (workflow `CI`, job `tests` + `lint`); run pertama sejak workflow ditambahkan |

@@ -13,6 +13,7 @@
         </nav>
 
         <header class="page-head">
+            <span class="eyebrow-badge">Admin</span>
             <h1 class="page-title">Tambah Anime</h1>
             <p class="page-subtitle">Tambah data master anime baru ke katalog.</p>
         </header>

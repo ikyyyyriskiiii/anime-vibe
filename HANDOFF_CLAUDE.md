@@ -11,7 +11,7 @@ Commit bagian E: `08d8bef` (`feat(E): upload aman, kontrak REST API, test, CI, d
 | E-2 | `routes/api.php` | SELESAI | 2 endpoint GET (publik read-only), `throttle:60,1`, route name `api.anime.index`/`api.anime.show`; `route:list` terverifikasi |
 | E-3 | API Resource | SELESAI | `AnimeResource`, `UlasanResource` field eksplisit; daftar tidak memuat `ulasan`/field sensitif; test bocor data lulus |
 | E-4 | README/docs | SELESAI | `README.md` (bagian 3.1, 6, 7, 8, 9), `docs/API.md`, `docs/DEPLOY_RAILWAY.md`, `docs/ARSITEKTUR.md`, `docs/CATATAN_TIM.md`, `docs/RINGKASAN_PERAN_TIM.md` |
-| E-5 | Test | SELESAI | 112 test / 688 assertion lulus (baseline + bagian C/D yang sudah di-merge) |
+| E-5 | Test | SELESAI | 113 test / 696 assertion lulus (baseline + bagian C/D yang sudah di-merge) |
 | E-6 | CI | SELESAI (belum pernah jalan di GitHub) | `.github/workflows/ci.yml`: workflow `CI`, job `tests` + `lint`; YAML tervalidasi via `Symfony\Component\Yaml\Yaml::parseFile` |
 | E-7 | Persiapan deploy Railway | SELESAI SEBAGAI KONFIGURASI; deploy publik TIDAK dijalankan | `Dockerfile`, `docker/entrypoint.sh`, `railway.json`, `.dockerignore`, `docs/DEPLOY_RAILWAY.md`; `bash -n docker/entrypoint.sh` OK |
 
@@ -36,7 +36,7 @@ Commit bagian E: `08d8bef` (`feat(E): upload aman, kontrak REST API, test, CI, d
 
 ## Verifikasi (nyata, sudah dijalankan)
 
-1. `php artisan test` -> `Tests: 112 passed (688 assertions)`, exit 0.
+1. `php artisan test` -> `Tests: 113 passed (696 assertions)`, exit 0.
 2. `php artisan test tests/Feature/ApiTest.php tests/Feature/UploadBerkasTest.php tests/Unit/BerkasPublikTest.php` -> 26 passed (191 assertions).
 3. `php vendor/laravel/pint/builds/pint --test app/Http/Controllers/Api app/Http/Resources app/Support routes/api.php tests/Feature/ApiTest.php tests/Feature/UploadBerkasTest.php tests/Unit/BerkasPublikTest.php` -> `{"result":"passed"}`.
    Catatan: `pint --test` seluruh repo gagal di 25 file milik anggota lain (sudah begitu sebelum E); tidak diformat agar tidak mengubah pekerjaan mereka.

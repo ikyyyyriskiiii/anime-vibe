@@ -57,39 +57,39 @@
     </p>
 
     <p class="field">
-        <label for="tipe">Tipe</label>
-        <select id="tipe" name="tipe">
-            <option value="">-</option>
-            @foreach (['TV', 'Movie', 'OVA', 'ONA', 'Special', 'Music'] as $opsi)
-                <option value="{{ $opsi }}" @selected(old('tipe', $anime->tipe ?? '') === $opsi)>{{ $opsi }}</option>
-            @endforeach
-        </select>
+        <label id="tipe-label">Tipe</label>
+        @include('anime._select-dropdown', [
+            'id' => 'tipe',
+            'options' => collect(['TV', 'Movie', 'OVA', 'ONA', 'Special', 'Music'])->mapWithKeys(fn ($o) => [$o => $o])->all(),
+            'value' => $anime->tipe ?? '',
+            'placeholder' => '-',
+        ])
         @error('tipe')
             <span class="field-error" id="tipe-error">{{ $message }}</span>
         @enderror
     </p>
 
     <p class="field">
-        <label for="status_tayang">Status tayang</label>
-        <select id="status_tayang" name="status_tayang">
-            <option value="">-</option>
-            @foreach (['Airing' => 'Sedang Tayang', 'Finished' => 'Selesai', 'Upcoming' => 'Akan Datang'] as $val => $label)
-                <option value="{{ $val }}" @selected(old('status_tayang', $anime->status_tayang ?? '') === $val)>{{ $label }}</option>
-            @endforeach
-        </select>
+        <label id="status_tayang-label">Status tayang</label>
+        @include('anime._select-dropdown', [
+            'id' => 'status_tayang',
+            'options' => ['Airing' => 'Sedang Tayang', 'Finished' => 'Selesai', 'Upcoming' => 'Akan Datang'],
+            'value' => $anime->status_tayang ?? '',
+            'placeholder' => '-',
+        ])
         @error('status_tayang')
             <span class="field-error" id="status_tayang-error">{{ $message }}</span>
         @enderror
     </p>
 
     <p class="field">
-        <label for="musim">Musim</label>
-        <select id="musim" name="musim">
-            <option value="">-</option>
-            @foreach (['winter' => 'Winter', 'spring' => 'Spring', 'summer' => 'Summer', 'fall' => 'Fall'] as $val => $label)
-                <option value="{{ $val }}" @selected(old('musim', $anime->musim ?? '') === $val)>{{ $label }}</option>
-            @endforeach
-        </select>
+        <label id="musim-label">Musim</label>
+        @include('anime._select-dropdown', [
+            'id' => 'musim',
+            'options' => ['winter' => 'Winter', 'spring' => 'Spring', 'summer' => 'Summer', 'fall' => 'Fall'],
+            'value' => $anime->musim ?? '',
+            'placeholder' => '-',
+        ])
         @error('musim')
             <span class="field-error" id="musim-error">{{ $message }}</span>
         @enderror
@@ -165,4 +165,5 @@
     <a href="{{ route('anime.index') }}" class="btn btn-ghost">Batal</a>
 </div>
 
+<script src="@assetVersi('js/select-dropdown.js')" defer></script>
 <script src="@assetVersi('js/anime-form.js')" defer></script>
