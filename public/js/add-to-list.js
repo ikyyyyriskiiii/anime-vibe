@@ -14,6 +14,8 @@
   var episodeInput = modal.querySelector('[data-episode-input]');
   var skorInput = modal.querySelector('[data-skor-input]');
   var favToggle = modal.querySelector('[data-favorit-toggle]');
+  var catatanInput = modal.querySelector('[data-catatan-input]');
+  var pemicu = null;
   var statusRadios = modal.querySelectorAll('input[name="status"]');
   var scoreBtns = modal.querySelectorAll('[data-score]');
   var stepBtns = modal.querySelectorAll('[data-modal-step]');
@@ -97,7 +99,9 @@
 
     episodeInput.value = btn.getAttribute('data-episode') || '';
     favToggle.checked = btn.getAttribute('data-favorit') === '1';
+    if (catatanInput) catatanInput.value = btn.getAttribute('data-catatan') || '';
 
+    pemicu = btn;
     modal.hidden = false;
     document.body.classList.add('modal-open');
     episodeInput.focus({ preventScroll: true });
@@ -106,6 +110,10 @@
   function closeModal() {
     modal.hidden = true;
     document.body.classList.remove('modal-open');
+    if (pemicu) {
+      pemicu.focus({ preventScroll: true });
+      pemicu = null;
+    }
   }
 
   document.addEventListener('click', function (e) {
@@ -123,7 +131,31 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
+    if (modal.hidden) return;
+    if (e.key === 'Escape') {
+      closeModal();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+
+    var items = Array.prototype.filter.call(
+      modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea'),
+      function (el) { return el.offsetParent !== null; }
+    );
+    if (!items.length) return;
+
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (!modal.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    } else if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   });
 
   scoreBtns.forEach(function (btn) {

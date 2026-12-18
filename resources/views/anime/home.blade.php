@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'AniVibe — Track, Discover & Organize Anime')
+@section('meta-description', 'AniVibe — katalog, pencarian, dan daftar tontonan anime pribadimu dengan data dari MyAnimeList.')
 
 @push('head')
     <style>
@@ -263,8 +264,8 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/home.js') }}" defer></script>
+    <script src="@assetVersi('js/home.js')" defer></script>
     @auth
-        <script src="{{ asset('js/add-to-list.js') }}" defer></script>
+        <script src="@assetVersi('js/add-to-list.js')" defer></script>
     @endauth
 @endpush

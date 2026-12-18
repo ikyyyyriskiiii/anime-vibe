@@ -22,6 +22,7 @@
     if (slides.length > 1) {
       var idx = 0;
       var timer = null;
+      var tanpaGerak = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       var go = function (n) {
         idx = (n + slides.length) % slides.length;
@@ -29,10 +30,24 @@
         bars.forEach(function (b, i) { b.classList.toggle('is-active', i === idx); });
       };
 
-      var start = function () {
+      var stop = function () {
         clearInterval(timer);
+        timer = null;
+      };
+
+      var start = function () {
+        stop();
+        if (tanpaGerak || document.hidden) return;
         timer = setInterval(function () { go(idx + 1); }, 7000);
       };
+
+      // Berhenti saat kursor di atas hero, lanjut setelah ditinggalkan
+      hero.addEventListener('mouseenter', stop);
+      hero.addEventListener('mouseleave', start);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stop();
+        else start();
+      });
 
       bars.forEach(function (bar, i) {
         bar.parentElement.style.pointerEvents = 'auto';

@@ -40,6 +40,7 @@
                 </summary>
                 <div class="user-dropdown">
                     <a href="{{ route('my-list') }}">My List</a>
+                    <a href="{{ route('profil.edit') }}">Profil</a>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('anime.create') }}">Add Anime</a>
                         <a href="{{ route('admin.pengguna') }}">Pengguna</a>

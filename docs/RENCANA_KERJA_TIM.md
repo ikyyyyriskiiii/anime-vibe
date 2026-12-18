@@ -4,7 +4,7 @@ Dokumen ini dibuat supaya **agent milik tiap anggota tim bisa langsung memilih t
 tanpa perlu bertanya dulu ke pemilik proyek.
 
 - Kondisi terakhir dicek: 18 Desember 2026, commit `45a7ad0`
-- Test: `php artisan test` -> **102 test, 608 assertion, semua lulus**
+- Test: `php artisan test` -> **108 test, 630 assertion, semua lulus**
 - Peta teknis lengkap: `docs/ARSITEKTUR.md`
 
 ---
@@ -66,7 +66,7 @@ Angka nyata di database lokal (18 Des 2026, setelah `C-2`/`C-7`):
 | Judul kembar | 0 | 13 grup (14 baris) sudah digabung via `anime:gabung-duplikat`: Frieren #1/#16 -> #16878, FMA #6174 -> #3, NARUTO #3811 -> #16882, dll |
 | Index tabel `anime` | `id`, `mal_id` (unik), `skor`, `tahun`, `tipe`, `status_tayang`, `musim` | migration `2026_12_17_000022_add_indexes_for_catalog`; `user_anime(user_id,status)`, `ulasan(anime_id)` |
 | users / user_anime / ulasan | 2 / 7 / 0 | data demo lokal |
-| Test | 102 lulus (608 assertion) | PHPUnit, SQLite in-memory |
+| Test | 108 lulus (630 assertion) | PHPUnit, SQLite in-memory |
 | CI / E2E test | CI GitHub Actions sudah jalan (workflow `CI`: jobs `tests` + `lint` Pint); E2E test belum ada | `.github/workflows/ci.yml`; verifikasi manual + feature test |
 | Deploy online | Aktif di https://anivibe.up.railway.app | Auto-deploy tiap push ke `main`; healthcheck `/up` |
 
@@ -218,7 +218,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia, flash, konfirmasi hapus. Di kode: form & interaksi CRUD (form master admin, form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error), plus layout Blade/partial/JS/CSS dan bantuan teknis merge untuk ketua (lihat bagian 2).
 
 #### `B-1` Restyle halaman admin & ulasan (P0-04)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (halaman admin, ulasan edit, dan 403 dibungkus `.container` seperti halaman lain)
 - Depends: -
 - File: `resources/views/anime/_form.blade.php`, `resources/views/anime/create.blade.php`, `resources/views/anime/edit.blade.php`, `resources/views/admin/pengguna.blade.php`, `resources/views/ulasan/_form.blade.php`, `resources/views/ulasan/edit.blade.php`, `public/css/app.css`
 - Kerjakan: form master admin, tabel pengguna admin, dan form/edit ulasan masih memakai class lama/style generik. Samakan dengan token & komponen yang sudah ada (`.panel`, `.field`, `.btn`, `.page-head`, `.breadcrumb`).
@@ -227,7 +227,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 5 jam
 
 #### `B-2` Halaman error 404 / 419 / 500 (P0-05)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (`resources/views/errors/404.blade.php`, `419.blade.php`, `500.blade.php` berdesain AniVibe)
 - Depends: -
 - File: `resources/views/errors/404.blade.php` (baru), `419.blade.php`, `500.blade.php`; acuan `resources/views/errors/403.blade.php`
 - Kerjakan: buat halaman error berdesain AniVibe (judul Bebas Neue, pesan, tombol kembali ke Home). Jangan menampilkan stack trace di produksi.
@@ -236,7 +236,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 2 jam
 
 #### `B-3` Focus trap modal Add to List + kembalikan fokus (P1-06)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (Tab/Shift+Tab berputar di dalam modal, fokus kembali ke tombol pemicu saat ditutup)
 - Depends: -
 - File: `public/js/add-to-list.js`
 - Kerjakan: saat modal terbuka, Tab/Shift+Tab harus berputar di dalam modal (jangan keluar ke halaman); saat ditutup (Esc / Cancel / close / backdrop), fokus kembali ke tombol `[data-add-anime]` yang membukanya. Escape dan `aria-labelledby` sudah ada.
@@ -245,7 +245,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 3 jam
 
 #### `B-4` Hero slider: pause saat hover & tab tidak aktif (P1-07, sisa)
-- Status: `[~] sebagian` (reduced-motion + stagger hero sudah selesai di commit `cab6e0f`)
+- Status: `[x] SELESAI` (reduced-motion + stagger `cab6e0f`; pause hover, `visibilitychange`, dan skip autoplay saat reduced-motion ada di `public/js/home.js`)
 - Depends: -
 - File: `public/js/home.js`
 - Kerjakan: autoplay 7 detik sudah ada. Tambahkan: pause saat kursor di atas hero (mouseenter/mouseleave), pause saat `document.hidden` (visibilitychange), lanjutkan rotasi setelah hover selesai. Jangan aktifkan autoplay kalau `prefers-reduced-motion: reduce` (saat ini CSS mematikan animasi, tapi JS timer masih jalan; skip di JS juga).
@@ -254,7 +254,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 2 jam
 
 #### `B-5` Cache busting aset CSS/JS (P1-09)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (directive Blade `@assetVersi('...')` menambah `?v=<filemtime>`, dipakai di semua view)
 - Depends: -
 - File: `app/Providers/AppServiceProvider.php`, `resources/views/layouts/app.blade.php`, view lain yang memakai `asset('css/...')` / `asset('js/...')`
 - Kerjakan: `asset('css/app.css')` belum punya versi sehingga browser bisa memakai CSS/JS lama setelah deploy. Buat Blade directive/helper (mis. `@assetVersi('css/app.css')` yang menambahkan `?v=<filemtime>`) dan pakai di semua view yang memuat `public/css/app.css` dan `public/js/*.js` (cari dengan `grep -rn "asset('css\|asset('js" resources/views`).
@@ -263,7 +263,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 2 jam
 
 #### `B-6` Toast untuk aksi AJAX My List (P1-05, sisa)
-- Status: `[~] sebagian` (komponen toast & auto-dismiss sudah ada: `layouts/_toast.blade.php`, `public/css/app.css` `.toast`, `public/js/toast.js`)
+- Status: `[x] SELESAI` (`window.tampilkanToast()` di `toast.js`, dipakai `my-list.js` untuk progres & favorit, termasuk pesan gagal)
 - Depends: `A-3` (review style) — boleh mulai setelah A-3 atau kalau A-3 belum, pakai style toast existing
 - File: `public/js/my-list.js`, mungkin `public/js/toast.js` (tambahkan fungsi global `window.tampilkanToast(pesan, tipe)`)
 - Kerjakan: stepper progres & tombol favorit saat ini gagal diam-diam (`catch(function () {})`). Tambah toast "Progress tersimpan" / "Ditambahkan ke favorit" dan pesan gagal "Gagal menyimpan, coba lagi" (pakai komponen toast yang sudah ada, jangan bikin style baru).
@@ -281,7 +281,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 2 jam
 
 #### `B-8` Bersihkan CSS mati (P2-01)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (`.pill-select`, `.thumb-empty`, `.card-poster-empty`, `.auth-or` dihapus)
 - Depends: -
 - File: `public/css/app.css`
 - Kerjakan: cek selector yang sudah tidak dipakai di Blade/JS, misalnya `.pill-select`, `.thumb-empty`, `.card-poster-empty`, `.auth-or`, `.card-poster-empty`, lalu hapus. JANGAN hapus `.alert` / `.alert-error` karena masih dipakai halaman auth dan form validasi. Cek dulu dengan `grep -rn "<nama-class>" resources/views public/js` sebelum menghapus.
@@ -299,7 +299,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 3 jam
 
 #### `B-10` Meta SEO & OpenGraph (P2-05)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (meta description, canonical, OpenGraph/Twitter card di detail; tanpa `sitemap.xml`)
 - Depends: -
 - File: `resources/views/layouts/app.blade.php`, `resources/views/anime/show.blade.php`, view lain
 - Kerjakan: meta description per halaman, OpenGraph/Twitter card (di detail pakai poster + judul + skor), canonical URL, `sitemap.xml` & `robots.txt` (robots sudah ada, cek isinya).
@@ -323,13 +323,13 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & akun uji; Service class Guzzle, halaman pencarian data API, alur simpan API ke database (lihat bagian 2).
 
 #### `C-1` Gabungkan judul kembar & cegah duplikat baru (P0-01)
-- Status: `[x] SELESAI (lokal, 17 Des 2026; belum di-commit)`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: -
 - File: `app/Console/Commands/GabungDuplikatAnime.php`, `app/Http/Controllers/AnimeController.php` (`simpanKatalog`, `cariKembarTanpaMalId`), `tests/Feature/GabungDuplikatTest.php`
 - Hasil: command `php artisan anime:gabung-duplikat {--dry-run}` menggabung 13 grup duplikat (14 baris dihapus, keeper = baris ber-`mal_id`; field kosong keeper diisi dari duplikat; `user_anime`/`ulasan` dipindah, bentrok user diambil yang `updated_at` lebih baru). `simpanKatalog()` kini mencocokkan `mal_id` lalu judul/alternatif (case-insensitive, tahun sama, `mal_id` NULL) sebelum membuat baris baru. Test `GabungDuplikatTest` (4 test) lulus; total 64 test lulus. Data lokal: 14.227 anime, 0 judul kembar.
 
 #### `C-2` Command `anime:perkaya` (P0-02)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: `C-1` (disarankan selesai dulu supaya tidak menimpa baris keeper)
 - File: `app/Console/Commands/PerkayaAnimeKatalog.php`, `app/Services/AniListService.php`, `tests/Feature/PerkayaKatalogTest.php`
 - Hasil: `php artisan anime:perkaya {--limit=50} {--sleep=1}`. Strategi 2 pass: (1) crawl halaman AniList urut skor 50 anime per request (1 poin kuota per halaman), (2) sisa yang tak muncul dicari per 10 judul sekaligus (`AniListService::cariBanyak`), lalu `cari()` 8 kandidat sebagai cadangan. Hanya mengisi kolom kosong (`mal_id` 0 juga dianggap kosong), tidak menimpa data yang ada, tidak memakai `mal_id` milik baris lain. `AniListService::post()` retry setelah `Retry-After` bila kena 429 (kuota AniList 30 poin/menit). Test mock `AniListService` (6 test). Hasil lokal: 1.056 baris ber-`mal_id`, 1.107 ber-`tipe`/`status_tayang`/`musim`/`studio` (dari 49).
@@ -343,35 +343,35 @@ Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & 
 - Est: 6 jam
 
 #### `C-3` Verifikasi detail Characters + judul episode setelah C-2 (P0-03)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: `C-2` (dan `C-1` agar tidak dobel)
 - File: `app/Services/AnimeApiService.php`, `tests/Feature/FigmaDesainTest.php`
 - Hasil: `detailTambahan(52991, 28)` live dari mesin lokal: Jikan timeout -> fallback AniList -> 6 karakter (dengan `foto` URL gambar) + 28 episode berjudul (`Episode 1 - The Journey's End`), lalu panggilan kedua 6 ms dari cache `api.detail.v2.{malId}.{total}`. Fallback generate `Episode N` saat API gagal sudah tercakup test `FigmaDesainTest` (lulus).
 - Est: 2 jam
 
 #### `C-4` Index database (P1-08)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: -
 - File: `database/migrations/2026_12_17_000022_add_indexes_for_catalog.php`
 - Hasil: index `anime(skor)`, `anime(tahun)`, `anime(tipe)`, `anime(status_tayang)`, `anime(musim)`, `user_anime(user_id, status)`, `ulasan(anime_id)` (index FK `anime_id` sudah otomatis di MySQL; migration cek `Schema::hasIndex` agar aman di SQLite). `php artisan migrate --force` jalan di lokal; `EXPLAIN SELECT ... WHERE tipe='TV' ORDER BY skor` memakai `anime_tipe_index`; `WHERE tipe='TV' AND tahun=2023` memakai index merge (`anime_tipe_index` + `anime_tahun_index`). Search judul tetap `LIKE %q%` (belum FULLTEXT).
 - Est: 3 jam
 
 #### `C-5` Tangani Jikan lambat/mati dengan rapi (P1-13)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: `C-4` tidak wajib
 - File: `app/Services/AnimeApiService.php`, `config/services.php`, `.env.example`, `tests/Feature/PerkayaKatalogTest.php`
 - Hasil: default `JIKAN_TIMEOUT` diturunkan dari 10 ke 5 (`config/services.php` + `.env.example`; `halamanCepat` tetap timeout 4 dtk). `AnimeApiService::ingat()` menyimpan kegagalan (`null`) sebagai `false` di cache selama **60 detik** untuk `berjalan()` dan `cari()`, hasil sukses tetap di-cache sesuai TTL (6 jam / 10 menit); `ANILIST_FALLBACK=true` tetap fallback ke AniList. Test: mock Jikan `null` dipanggil sekali saja untuk 2 panggilan `cari()`/`berjalan()`.
 - Est: 3 jam
 
 #### `C-6` Filter API `tipe`/`tahun` + dokumentasi REST API (P1-10)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: `C-2` (supaya datanya ada)
 - File: `app/Http/Controllers/Api/AnimeApiController.php`, `tests/Feature/ApiTest.php`, `README.md`
 - Hasil: `/api/anime` menerima `?tipe=`, `?tahun=`, `?status_tayang=` (selain `q`, `genre`, `per_page`). Test baru `ApiTest`: filter tipe+tahun dan status_tayang. README: tabel endpoint diperbarui + contoh response nyata `GET /api/anime?tipe=TV&tahun=2023&per_page=1`. Dicek live: `HTTP 200` dengan data terfilter.
 - Est: 2 jam
 
 #### `C-7` Regenerasi dump katalog (P2-11)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit) oleh Muhamad Riski Wagiman`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: `C-1`, `C-2`
 - File: `database/data/anime_katalog.sql`, `README.md`, `docs/ARSITEKTUR.md`
 - Hasil: dump ditulis ulang dari database lokal: 14.224 baris, 14 kolom (termasuk `tipe,status_tayang,musim,studio`), ~10,9 MB, 4 judul seeder tidak dimasukkan. Diuji di database terpisah (`anime_vibe_cleancheck`, lalu dihapus): `migrate --seed` + `anime:import-katalog` -> 14.228 anime, 0 judul kembar, 0 `mal_id` ganda, 1.107 ber-`tipe`; 4 judul seeder tetap benar dari seeder. Angka dokumentasi diperbarui.
@@ -384,37 +384,37 @@ Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & 
 Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can, halaman 403. D juga membantu B di sisi backend untuk aturan validasi CRUD & pesan Bahasa Indonesia (lihat bagian 2).
 
 #### `D-1` Tautkan tombol Edit ulasan (P0-06)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: -
 - File: `resources/views/anime/show.blade.php`, `app/Http/Controllers/UlasanController.php`, `tests/Feature/AnimeCrudTest.php`
 - Hasil: link Edit (`route('ulasan.edit', $u)`) ditambahkan di samping tombol Hapus pada daftar ulasan (`@can('kelola-ulasan', $u)`). Validasi `store()` dan `update()` di `UlasanController` disatukan lewat helper `validasiUlasan()` dengan pesan Bahasa Indonesia konsisten. Test `test_pemilik_bisa_edit_ulasan_dan_bukan_pemilik_ditolak` lulus.
 
 #### `D-2` Test CRUD admin untuk kolom baru (P0-07)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: -
 - File: `tests/Feature/AnimeCrudTest.php`
 - Hasil: test `test_admin_bisa_simpan_dan_edit_kolom_metadata_baru` ditambahkan, memverifikasi store + update kolom `tipe`, `status_tayang`, `musim`, `studio` serta tampilannya di halaman detail anime.
 
 #### `D-3` Reset password fungsional (P1-01)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: `A-1` tidak wajib (desain form reset bisa mengikuti halaman auth existing)
 - File: `app/Http/Controllers/Auth/AuthController.php`, `routes/web.php`, `resources/views/auth/forgot-password.blade.php`, `resources/views/auth/reset-password.blade.php`, `resources/views/auth/login.blade.php`, `tests/Feature/AuthTest.php`
 - Hasil: `/lupa-sandi` (`GET`/`POST`, `throttle:5,1`) dan `/reset-sandi/{token}` (`GET`/`POST`, `throttle:5,1`) diimplementasikan dengan Laravel `Password` broker (`MAIL_MAILER=log` di `.env.example`), tampilan split auth layout, serta test `Notification::fake()` + alur ganti password dan login ulang lulus.
 
 #### `D-4` Register: throttle + validasi Terms (P1-11)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: -
 - File: `routes/web.php`, `app/Http/Controllers/Auth/AuthController.php`, `resources/views/auth/register.blade.php`, `tests/Feature/AuthTest.php`
 - Hasil: `POST /daftar` diberi `throttle:10,1`, validasi `terms => ['accepted']` dengan pesan Indonesia ditambahkan di `AuthController::register()`, `@error('terms')` ditampilkan di `register.blade.php`, serta test wajib centang terms dan 429 throttle lulus.
 
 #### `D-5` Aturan ulasan (1 ulasan per user per anime) (P1-12)
-- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
+- Status: `[x] SELESAI` (sudah di main)
 - Depends: `D-1` (biar edit ulasan sudah bisa ditautkan)
 - File: `app/Http/Controllers/UlasanController.php`, `resources/views/anime/show.blade.php`, `tests/Feature/AnimeCrudTest.php`
 - Hasil: aturan 1 ulasan per user per anime diterapkan di `UlasanController::store()` (duplikat ditolak dengan pesan error dan diarahkan untuk edit ulasan yang ada), komentar disanitasi (`trim(strip_tags(...))`), form tulis ulasan di `show.blade.php` diganti tautan edit bila user sudah mengulas, dan test `test_satu_ulasan_per_user_per_anime_dan_sanitasi_komentar` lulus.
 
 #### `D-6` Implementasi halaman Profil / Pengaturan akun (P1-02)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (`ProfilController`, `/profil` GET/PUT, `profil/edit.blade.php`, link di dropdown navbar, `ProfilTest`)
 - Depends: `A-1`
 - File: `app/Http/Controllers/ProfilController.php` (baru), `routes/web.php`, `resources/views/profil/`, `layouts/_navbar.blade.php`, `tests/Feature/`
 - Kerjakan: halaman ubah nama, ganti password (validasi password lama + konfirmasi), link di dropdown akun navbar. Ikuti desain A-1.
@@ -423,7 +423,7 @@ Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can
 - Est: 4 jam
 
 #### `D-7` Implementasi catatan pribadi di modal/detail (P1-03)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (textarea NOTES di `_modal-tambah.blade.php`, prefill `data-catatan`, disimpan `tambahKeDaftar`, tampil di detail; desain A-2 menyusul)
 - Depends: `A-2`
 - File: `resources/views/anime/_modal-tambah.blade.php`, `public/js/add-to-list.js`, `app/Http/Controllers/AnimeController.php`, `resources/views/anime/show.blade.php`, `tests/Feature/`
 - Kerjakan: kolom `catatan` masih ada di DB dan diterima `tambahKeDaftar`, tapi sudah hilang dari modal. Implementasikan keputusan A-2 (textarea Notes di modal yang terisi dari `data-catatan` / ditampilkan di detail). Pastikan atribut `data-*` pada tombol `[data-add-anime]` dilengkapi kalau perlu.
@@ -554,7 +554,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 ## 6. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
-2. `php artisan test` lulus (baseline 102 test; tambah test untuk tugas yang mengubah logika).
+2. `php artisan test` lulus (baseline 108 test; tambah test untuk tugas yang mengubah logika).
 3. Bug di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
 4. Teks/format konsisten dengan keputusan bahasa (A-4) dan desain Figma.
 5. Dokumentasi terkait diperbarui (`docs/ARSITEKTUR.md`, `README.md`, atau dokumen ini).

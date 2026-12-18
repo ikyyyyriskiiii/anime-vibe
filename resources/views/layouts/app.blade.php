@@ -5,11 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'AniVibe')</title>
+    <meta name="description" content="@yield('meta-description', 'AniVibe — katalog, pencarian, dan daftar tontonan anime pribadimu.')">
+    <link rel="canonical" href="{{ url()->current() }}">
+    @stack('meta')
     <script>document.documentElement.classList.add('js');</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bitcount:wght@300&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="@assetVersi('css/app.css')">
     @stack('head')
 </head>
 <body class="@yield('body-class')" data-jikan-search-url="{{ route('anime.cari-jikan') }}">
@@ -85,9 +88,9 @@
         @include('layouts._toast')
     @endif
 
-    <script src="{{ asset('js/dropdown.js') }}" defer></script>
-    <script src="{{ asset('js/motion.js') }}" defer></script>
-    <script src="{{ asset('js/toast.js') }}" defer></script>
+    <script src="@assetVersi('js/dropdown.js')" defer></script>
+    <script src="@assetVersi('js/motion.js')" defer></script>
+    <script src="@assetVersi('js/toast.js')" defer></script>
     @stack('scripts')
 </body>
 </html>

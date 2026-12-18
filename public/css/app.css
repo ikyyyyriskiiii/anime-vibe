@@ -1090,14 +1090,6 @@ a.chip:hover {
     transform: scale(1.04);
 }
 
-.card-poster-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-disabled);
-    font-size: 12px;
-}
-
 .card-scrim {
     position: absolute;
     inset: 0;
@@ -1149,13 +1141,6 @@ a.chip:hover {
     font-size: 12px;
     font-weight: 500;
     color: var(--text-secondary);
-}
-
-.thumb-empty {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: var(--surface-alt);
 }
 
 /* ============================ TOP ANIME ============================ */
@@ -1624,8 +1609,7 @@ a.chip:hover {
     padding: 0 18px;
 }
 
-.filter-pill:hover,
-.pill-select:hover {
+.filter-pill:hover {
     background: var(--surface-hover);
     color: var(--text);
 }
@@ -1638,39 +1622,6 @@ a.chip:hover {
 .pill-dropdown.is-active > .filter-pill {
     background: var(--primary-soft);
     color: var(--primary-text);
-}
-
-.pill-select {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 38px;
-    padding: 0 16px;
-    border-radius: var(--radius-full);
-    background: var(--surface);
-    color: var(--text-secondary);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.pill-select.is-active {
-    background: var(--primary-soft);
-    color: var(--primary-text);
-}
-
-.pill-select select {
-    appearance: none;
-    -webkit-appearance: none;
-    width: auto;
-    background: transparent;
-    border: 0;
-    outline: 0;
-    padding: 0;
-    color: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
 }
 
 .filter-tools {
@@ -3244,22 +3195,6 @@ a.chip:hover {
 
 .auth-link:hover {
     color: #fff;
-}
-
-.auth-or {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 12px;
-    color: var(--text-disabled);
-}
-
-.auth-or::before,
-.auth-or::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--border);
 }
 
 .auth-form .btn {

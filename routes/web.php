@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnimeController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\HalamanController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UlasanController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,9 @@ Route::get('/anivibe', [AnimeController::class, 'index'])->name('anime.index');
 
 Route::middleware('auth')->group(function () {
     Route::get('/my-list', [AnimeController::class, 'myList'])->name('my-list');
+
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
     Route::get('/anime/create', [AnimeController::class, 'create'])->name('anime.create');
     Route::post('/anime', [AnimeController::class, 'store'])->name('anime.store');

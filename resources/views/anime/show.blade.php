@@ -16,6 +16,18 @@
 @endphp
 
 @section('title', $anime->judul . ' — AniVibe')
+@section('meta-description', \Illuminate\Support\Str::limit(strip_tags($anime->sinopsis ?: 'Detail anime ' . $anime->judul . ' di AniVibe.'), 155))
+
+@push('meta')
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $anime->judul }} — AniVibe">
+    <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($anime->sinopsis ?: ''), 155) }}">
+    @if ($anime->poster_url)
+        <meta property="og:image" content="{{ $anime->poster_url }}">
+    @endif
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary_large_image">
+@endpush
 
 @section('content')
     <section class="detail-banner" @if ($anime->poster_url) style="--hero-bg: url('{{ $anime->poster_url }}')" @endif>
@@ -83,6 +95,7 @@
                                 data-episode="{{ $myEntry->episode_ditonton }}"
                                 data-skor="{{ $myEntry->skor }}"
                                 data-favorit="{{ $myEntry->favorit ? '1' : '' }}"
+                                data-catatan="{{ $myEntry->catatan }}"
                             @endif>
                             {{ $myEntry ? 'Edit in My List' : 'Add to My List' }}
                         </button>
@@ -269,8 +282,8 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/detail.js') }}" defer></script>
+    <script src="@assetVersi('js/detail.js')" defer></script>
     @auth
-        <script src="{{ asset('js/add-to-list.js') }}" defer></script>
+        <script src="@assetVersi('js/add-to-list.js')" defer></script>
     @endauth
 @endpush

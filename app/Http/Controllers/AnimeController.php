@@ -312,7 +312,7 @@ class AnimeController extends Controller
         }
         $entri->favorit = $request->boolean('favorit');
         if (array_key_exists('catatan', $data)) {
-            $entri->catatan = $data['catatan'];
+            $entri->catatan = filled($data['catatan'] ?? null) ? $data['catatan'] : null;
         }
         if ($anime->episode && $entri->episode_ditonton !== null && $entri->episode_ditonton >= $anime->episode) {
             $entri->status = 'Selesai';

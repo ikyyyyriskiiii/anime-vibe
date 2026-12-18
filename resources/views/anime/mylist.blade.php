@@ -135,6 +135,7 @@
                             data-episode-total="{{ $a->episode }}" data-poster="{{ $a->poster_url }}"
                             data-status="{{ $entri->status }}" data-episode="{{ $ditonton }}"
                             data-skor="{{ $entri->skor }}" data-favorit="{{ $entri->favorit ? '1' : '' }}"
+                            data-catatan="{{ $entri->catatan }}"
                             aria-label="Ubah status {{ $a->judul }}">
                             <span class="status-dot" aria-hidden="true"></span>
                             <span data-status-text>{{ $entri->status_label }}</span>
@@ -174,6 +175,6 @@
     <script>
         window.MY_LIST_LABELS = @json($statusLabels);
     </script>
-    <script src="{{ asset('js/my-list.js') }}" defer></script>
-    <script src="{{ asset('js/add-to-list.js') }}" defer></script>
+    <script src="@assetVersi('js/my-list.js')" defer></script>
+    <script src="@assetVersi('js/add-to-list.js')" defer></script>
 @endpush

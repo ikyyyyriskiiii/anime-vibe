@@ -8,6 +8,10 @@
   var base = window.location.origin;
   var timers = {};
 
+  function notif(pesan, tipe) {
+    if (typeof window.tampilkanToast === 'function') window.tampilkanToast(pesan, tipe);
+  }
+
   function request(url, method, body) {
     return fetch(url, {
       method: method,
@@ -64,9 +68,11 @@
               statusBtn.setAttribute('data-status', data.status);
               statusBtn.className = statusBtn.className.replace(/status-[a-z-]+/, statusClass(data.status));
             }
+            notif(labels.progresTersimpan || 'Progress tersimpan');
           })
           .catch(function () {
             if (countEl) countEl.textContent = String(now);
+            notif(labels.gagalSimpan || 'Gagal menyimpan, coba lagi', 'error');
           });
       }, 250);
     }
@@ -93,8 +99,11 @@
             var icon = favBtn.querySelector('svg');
             if (icon) icon.setAttribute('fill', aktif ? 'currentColor' : 'none');
             row.setAttribute('data-favorit', aktif ? '1' : '');
+            notif(aktif ? (labels.favoritDitambah || 'Ditambahkan ke favorit') : (labels.favoritDihapus || 'Dihapus dari favorit'));
           })
-          .catch(function () {});
+          .catch(function () {
+            notif(labels.gagalSimpan || 'Gagal menyimpan, coba lagi', 'error');
+          });
       });
     }
 

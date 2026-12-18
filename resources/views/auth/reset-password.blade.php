@@ -107,6 +107,6 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/auth.js') }}" defer></script>
+    <script src="@assetVersi('js/auth.js')" defer></script>
 @endpush
 

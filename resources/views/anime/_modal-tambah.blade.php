@@ -73,6 +73,11 @@
                 <input type="checkbox" name="favorit" value="1" class="switch" data-favorit-toggle>
             </label>
 
+            <div class="modal-field">
+                <label class="modal-label" for="add-modal-catatan">NOTES</label>
+                <textarea id="add-modal-catatan" name="catatan" rows="2" maxlength="500" placeholder="Catatan pribadi (opsional)" data-catatan-input></textarea>
+            </div>
+
             <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
                 <button type="submit" class="btn btn-primary">Save to List</button>

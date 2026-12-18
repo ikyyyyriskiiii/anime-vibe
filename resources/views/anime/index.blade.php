@@ -187,6 +187,6 @@
 
 @push('scripts')
     @auth
-        <script src="{{ asset('js/add-to-list.js') }}" defer></script>
+        <script src="@assetVersi('js/add-to-list.js')" defer></script>
     @endauth
 @endpush

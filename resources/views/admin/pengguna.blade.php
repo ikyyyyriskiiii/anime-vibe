@@ -3,15 +3,16 @@
 @section('title', 'Kelola Pengguna - AniVibe')
 
 @section('content')
-    <div class="page-head">
-        <div>
-            <span class="eyebrow-badge">Admin</span>
-            <h1>Kelola pengguna</h1>
-            <p class="muted">Halaman khusus admin.</p>
+    <div class="container page-form">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow-badge">Admin</span>
+                <h1>Kelola pengguna</h1>
+                <p class="muted">Halaman khusus admin.</p>
+            </div>
         </div>
-    </div>
 
-    <div class="table-panel">
+        <div class="table-panel">
         <table class="table">
             <thead>
                 <tr>
@@ -46,5 +47,6 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     </div>
 @endsection

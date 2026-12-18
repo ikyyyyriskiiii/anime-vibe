@@ -123,4 +123,4 @@
     <a href="{{ route('anime.index') }}" class="btn btn-ghost">Cancel</a>
 </div>
 
-<script src="{{ asset('js/anime-form.js') }}" defer></script>
+<script src="@assetVersi('js/anime-form.js')" defer></script>
