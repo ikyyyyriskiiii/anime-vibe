@@ -256,6 +256,32 @@ select option {
     color: var(--text);
 }
 
+/* Kontrol native (tanggal, file) mengikuti tema gelap */
+input[type="date"] {
+    color-scheme: dark;
+    min-height: 42px;
+}
+
+input[type="file"] {
+    padding: 8px 12px;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: var(--surface-hover);
+}
+
 /* ============================ LAYOUT ============================ */
 
 .site-main {
@@ -1827,12 +1853,14 @@ a.chip:hover {
 .catalog-card {
     position: relative;
     min-width: 0;
+    container-type: inline-size;
 }
 
 .catalog-add {
     position: absolute;
     right: 8px;
-    bottom: 62px;
+    /* pojok kanan bawah poster; tinggi poster = lebar kartu * 270/193 */
+    top: calc(100cqw * 270 / 193 - 38px);
     z-index: 4; /* di atas poster (z-index 1), scrim (2), dan badge (3) */
     width: 30px;
     height: 30px;
@@ -1845,7 +1873,22 @@ a.chip:hover {
     justify-content: center;
     cursor: pointer;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-    transition: background 0.15s, transform 0.15s;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s, transform 0.15s, background 0.15s, visibility 0.15s;
+}
+
+.catalog-card:hover .catalog-add,
+.catalog-card:focus-within .catalog-add {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media (hover: none) {
+    .catalog-add {
+        opacity: 1;
+        visibility: visible;
+    }
 }
 
 .catalog-add:hover {
@@ -2276,10 +2319,19 @@ a.chip:hover {
 }
 
 .ulasan-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.ulasan-form textarea {
+    min-height: 74px;
+    resize: vertical;
+}
+
+.ulasan-sudah {
     margin-bottom: 16px;
 }
 
@@ -2316,42 +2368,86 @@ a.chip:hover {
 .ulasan-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
-.ulasan-head strong {
+.ulasan-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: var(--radius-full);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.ulasan-who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.ulasan-nama {
     font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.ulasan-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
 }
 
 .ulasan-rating {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--star);
 }
 
-.ulasan-head form {
+.ulasan-aksi {
     margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.ulasan-item p {
-    margin: 8px 0 0;
+.ulasan-aksi form {
+    margin: 0;
+}
+
+.ulasan-teks {
+    margin: 12px 0 0;
     font-size: 14px;
     line-height: 1.7;
     color: #d1d5db;
     white-space: pre-line;
 }
 
-.btn-link-danger {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--danger);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+@media (max-width: 700px) {
+    .ulasan-form {
+        grid-template-columns: 1fr;
+    }
+
+    .ulasan-head {
+        flex-wrap: wrap;
+    }
+
+    .ulasan-aksi {
+        margin-left: 0;
+    }
 }
 
 .detail-related .cards-grid {
@@ -3393,6 +3489,7 @@ a.chip:hover {
 .eyebrow-badge {
     display: inline-flex;
     align-items: center;
+    margin-bottom: 16px;
     padding: 5px 10px;
     border-radius: var(--radius-full);
     background: var(--primary-soft);
@@ -3402,17 +3499,6 @@ a.chip:hover {
     line-height: 1.4;
     letter-spacing: 1.2px;
     text-transform: uppercase;
-}
-
-.back-link {
-    display: inline-block;
-    margin-bottom: 12px;
-    font-size: 13px;
-    color: var(--text-secondary);
-}
-
-.back-link:hover {
-    color: var(--text);
 }
 
 .table-panel {
@@ -3505,9 +3591,9 @@ a.chip:hover {
 }
 
 .ulasan-foto {
-    max-width: 160px;
-    border-radius: var(--radius);
-    margin-top: 8px;
+    max-width: 220px;
+    border-radius: var(--radius-md);
+    margin-top: 12px;
 }
 
 /* ============================ PROSE PAGES ============================ */

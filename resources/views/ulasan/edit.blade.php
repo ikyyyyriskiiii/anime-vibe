@@ -4,13 +4,19 @@
 
 @section('content')
     <div class="container page-narrow">
-        <div class="page-head">
-            <div>
-                <a href="{{ route('anime.show', $ulasan->anime_id) }}" class="back-link">&larr; Kembali ke detail anime</a>
-                <span class="eyebrow-badge">Ulasan</span>
-                <h1>Ubah ulasan</h1>
-            </div>
-        </div>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ route('home') }}">Beranda</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('anime.show', $ulasan->anime_id) }}">{{ $ulasan->anime->judul ?? 'Detail anime' }}</a>
+            <span aria-hidden="true">/</span>
+            <span>Ubah Ulasan</span>
+        </nav>
+
+        <header class="page-head">
+            <span class="eyebrow-badge">Ulasan</span>
+            <h1 class="page-title">Ubah Ulasan</h1>
+            <p class="page-subtitle">{{ $ulasan->anime->judul ?? '' }}</p>
+        </header>
 
         @include('ulasan._form', ['ulasan' => $ulasan, 'action' => route('ulasan.update', $ulasan), 'method' => 'PUT', 'submitLabel' => 'Perbarui'])
     </div>

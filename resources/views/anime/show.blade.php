@@ -203,67 +203,82 @@
                     @auth
                         @if ($ulasanPengguna)
                             <a class="link-arrow" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Ubah ulasanmu</a>
-                        @else
-                            <a class="link-arrow" href="{{ route('anime.show', $anime) }}#form-ulasan">Tulis ulasan</a>
                         @endif
                     @endauth
                 </div>
 
                 @auth
                     @if ($ulasanPengguna)
-                        <p class="panel panel-empty">
-                            Anda sudah menulis ulasan untuk anime ini.
+                        <p class="panel panel-empty ulasan-sudah">
+                            Kamu sudah menulis ulasan untuk anime ini.
                             <a class="auth-link" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Ubah ulasan</a>
                         </p>
                     @else
-                        <form class="ulasan-form panel" id="form-ulasan" method="POST" action="{{ route('ulasan.store', $anime) }}">
+                        <form class="panel ulasan-form" id="form-ulasan" method="POST" action="{{ route('ulasan.store', $anime) }}">
                             @csrf
-                            <label class="field">
-                                <span class="field-label">Rating</span>
-                                <select name="rating" class="input" required>
+                            <p class="field">
+                                <label for="rating">Rating</label>
+                                <select id="rating" name="rating" required>
                                     @for ($i = 10; $i >= 1; $i--)
-                                        <option value="{{ $i }}" @selected((int) old('rating', 8) === $i)>{{ $i }}</option>
+                                        <option value="{{ $i }}" @selected((int) old('rating', 8) === $i)>{{ $i }} / 10</option>
                                     @endfor
                                 </select>
                                 @error('rating')
                                     <span class="field-error">{{ $message }}</span>
                                 @enderror
-                            </label>
-                            <label class="field field-grow">
-                                <span class="field-label">Ulasan</span>
-                                <textarea name="komentar" rows="3" class="input" required placeholder="Tulis pendapatmu...">{{ old('komentar') }}</textarea>
+                            </p>
+                            <p class="field">
+                                <label for="komentar">Ulasan</label>
+                                <textarea id="komentar" name="komentar" rows="2" required placeholder="Tulis pendapatmu...">{{ old('komentar') }}</textarea>
                                 @error('komentar')
                                     <span class="field-error">{{ $message }}</span>
                                 @enderror
-                            </label>
+                            </p>
                             <button type="submit" class="btn btn-primary">Kirim</button>
                         </form>
                     @endif
                 @endauth
 
                 @forelse ($anime->ulasan as $u)
-                    <article class="ulasan-item panel">
+                    @php
+                        $namaUlasan = $u->user->name ?? 'Pengguna';
+                    @endphp
+                    <article class="panel ulasan-item">
                         <header class="ulasan-head">
-                            <strong>{{ $u->user->name ?? 'Pengguna' }}</strong>
-                            <span class="ulasan-rating">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
-                                {{ $u->rating }}/10
-                            </span>
+                            <span class="ulasan-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($namaUlasan, 0, 1)) }}</span>
+                            <div class="ulasan-who">
+                                <strong class="ulasan-nama">{{ $namaUlasan }}</strong>
+                                <span class="ulasan-meta">
+                                    @if ($u->tanggal_tonton)
+                                        Ditonton {{ $u->tanggal_tonton->translatedFormat('d M Y') }}
+                                        <span class="dot-sep" aria-hidden="true">·</span>
+                                    @endif
+                                    <span class="ulasan-rating">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+                                        {{ $u->rating }}/10
+                                    </span>
+                                </span>
+                            </div>
                             @can('kelola-ulasan', $u)
-                                <div style="margin-left: auto; display: inline-flex; align-items: center; gap: 12px;">
-                                    <a href="{{ route('ulasan.edit', $u) }}" class="auth-link" style="font-size: 12px; font-weight: 600;">Ubah</a>
-                                    <form method="POST" action="{{ route('ulasan.destroy', $u) }}" style="margin-left: 0;" onsubmit="return confirm('Hapus ulasan ini?')">
+                                <div class="ulasan-aksi">
+                                    <a href="{{ route('ulasan.edit', $u) }}" class="btn btn-sm btn-secondary">Ubah</a>
+                                    <form method="POST" action="{{ route('ulasan.destroy', $u) }}" onsubmit="return confirm('Hapus ulasan ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn-link-danger">Hapus</button>
+                                        <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
                                     </form>
                                 </div>
                             @endcan
                         </header>
-                        <p>{{ $u->komentar }}</p>
+                        @if ($u->komentar)
+                            <p class="ulasan-teks">{{ $u->komentar }}</p>
+                        @endif
+                        @if ($u->foto_hasil)
+                            <img class="ulasan-foto" src="{{ asset('storage/' . $u->foto_hasil) }}" alt="Foto ulasan {{ $namaUlasan }}" loading="lazy">
+                        @endif
                     </article>
                 @empty
-                    <p class="panel-empty">Belum ada ulasan. Jadilah yang pertama menulis ulasan.</p>
+                    <p class="panel panel-empty">Belum ada ulasan. Jadilah yang pertama menulis ulasan.</p>
                 @endforelse
             </section>
         </div>
