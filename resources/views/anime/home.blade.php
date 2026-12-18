@@ -118,56 +118,48 @@
     @endif
 
     {{-- TOP ANIME --}}
-    @if ($topWeekly->isNotEmpty())
+    @if ($topAnime->isNotEmpty())
         <section class="section section-top" data-reveal>
             <div class="container">
-                <div class="section-head section-head-tabs">
+                <div class="section-head">
                     <h2 class="section-title">Anime Teratas</h2>
-                    <div class="tabs" role="tablist" data-top-tabs>
-                        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-top-tab="weekly">Mingguan</button>
-                        <button type="button" class="tab" role="tab" aria-selected="false" data-top-tab="monthly">Bulanan</button>
-                    </div>
                 </div>
 
-                @foreach (['weekly' => $topWeekly, 'monthly' => $topMonthly] as $kunci => $daftar)
-                    <div class="top-panel {{ $kunci === 'weekly' ? 'is-active' : '' }}" data-top-panel="{{ $kunci }}">
-                        <div class="top-columns">
-                            @foreach ($daftar->values()->chunk(4) as $kolom)
-                                <div class="top-column">
-                                    @foreach ($kolom as $idx => $item)
-                                        @php
-                                            $rank = ($kunci === 'monthly' ? 0 : 0) + $loop->parent->index * 4 + $idx + 1;
-                                            $metaTop = array_filter([
-                                                $item->tipe,
-                                                $item->tahun,
-                                                $item->episode ? $item->episode . ' eps' : null,
-                                            ]);
-                                        @endphp
-                                        <a class="top-row" href="{{ route('anime.show', $item) }}">
-                                            <span class="top-rank">{{ str_pad((string) $rank, 2, '0', STR_PAD_LEFT) }}</span>
-                                            <span class="top-poster">
-                                                <span class="poster-fallback" style="--fb-hue: {{ $item->placeholder_hue }}" aria-hidden="true">{{ $item->initial }}</span>
-                                                @if ($item->poster_url)
-                                                    <img src="{{ $item->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
-                                                @endif
-                                            </span>
-                                            <span class="top-info">
-                                                <span class="top-title">{{ $item->judul }}</span>
-                                                <span class="top-meta">{{ $metaTop !== [] ? implode(' · ', $metaTop) : '-' }}</span>
-                                            </span>
-                                            @if ($item->skor !== null)
-                                                <span class="top-score">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
-                                                    {{ number_format((float) $item->skor, 2) }}
-                                                </span>
-                                            @endif
-                                        </a>
-                                    @endforeach
-                                </div>
+                <div class="top-columns">
+                    @foreach ($topAnime->values()->chunk(4) as $kolom)
+                        <div class="top-column">
+                            @foreach ($kolom as $idx => $item)
+                                @php
+                                    $rank = $loop->parent->index * 4 + $idx + 1;
+                                    $metaTop = array_filter([
+                                        $item->tipe,
+                                        $item->tahun,
+                                        $item->episode ? $item->episode . ' eps' : null,
+                                    ]);
+                                @endphp
+                                <a class="top-row" href="{{ route('anime.show', $item) }}">
+                                    <span class="top-rank">{{ str_pad((string) $rank, 2, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="top-poster">
+                                        <span class="poster-fallback" style="--fb-hue: {{ $item->placeholder_hue }}" aria-hidden="true">{{ $item->initial }}</span>
+                                        @if ($item->poster_url)
+                                            <img src="{{ $item->poster_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+                                        @endif
+                                    </span>
+                                    <span class="top-info">
+                                        <span class="top-title">{{ $item->judul }}</span>
+                                        <span class="top-meta">{{ $metaTop !== [] ? implode(' · ', $metaTop) : '-' }}</span>
+                                    </span>
+                                    @if ($item->skor !== null)
+                                        <span class="top-score">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+                                            {{ number_format((float) $item->skor, 2) }}
+                                        </span>
+                                    @endif
+                                </a>
                             @endforeach
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
         </section>
     @endif

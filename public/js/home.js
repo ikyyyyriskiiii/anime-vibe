@@ -57,24 +57,4 @@
       start();
     }
   }
-
-  // Tabs Top Anime (Weekly / Monthly)
-  var tabWrap = document.querySelector('[data-top-tabs]');
-  if (tabWrap) {
-    var tabs = tabWrap.querySelectorAll('[data-top-tab]');
-    var panels = document.querySelectorAll('[data-top-panel]');
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var target = tab.getAttribute('data-top-tab');
-        tabs.forEach(function (t) {
-          var aktif = t === tab;
-          t.classList.toggle('is-active', aktif);
-          t.setAttribute('aria-selected', aktif ? 'true' : 'false');
-        });
-        panels.forEach(function (p) {
-          p.classList.toggle('is-active', p.getAttribute('data-top-panel') === target);
-        });
-      });
-    });
-  }
 })();

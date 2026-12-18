@@ -25,8 +25,7 @@ class AnimeController extends Controller
             'inSeason' => $inSeason->take(6)->values(),
             'heroSlides' => $inSeason->take(3)->values(),
             'hero' => $inSeason->first(),
-            'topWeekly' => Anime::whereNotNull('skor')->orderByDesc('skor')->orderByDesc('id')->take(8)->get(),
-            'topMonthly' => Anime::orderByDesc('tahun')->orderByDesc('skor')->orderByDesc('id')->take(8)->get(),
+            'topAnime' => Anime::whereNotNull('skor')->orderByDesc('skor')->orderByDesc('id')->take(8)->get(),
         ];
 
         if (auth()->check()) {

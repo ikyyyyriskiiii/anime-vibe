@@ -998,10 +998,6 @@ a.chip:hover {
     margin-bottom: 18px;
 }
 
-.section-head-tabs {
-    align-items: center;
-}
-
 .section-title {
     font-family: var(--font-display);
     font-size: 34px;
@@ -1174,36 +1170,6 @@ a.chip:hover {
 }
 
 /* ============================ TOP ANIME ============================ */
-
-.tabs {
-    display: flex;
-    gap: 24px;
-}
-
-.tab {
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    padding: 6px 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
-}
-
-.tab.is-active {
-    color: var(--text);
-    border-bottom-color: var(--primary);
-}
-
-.top-panel {
-    display: none;
-}
-
-.top-panel.is-active {
-    display: block;
-}
 
 .top-columns {
     display: grid;
