@@ -1,7 +1,7 @@
 # HANDOFF — Anime Vibe, Bagian E (File & API Sendiri)
 
 Terakhir diperbarui: 2026-12-18. Branch kerja: `feat/E-file-api-sendiri` (sudah di-rebase ke `main`).
-Commit bagian E: `edf757a` (`feat(E): upload aman, kontrak REST API, test, CI, dokumentasi, persiapan deploy Railway`).
+Commit bagian E: `08d8bef` (`feat(E): upload aman, kontrak REST API, test, CI, dokumentasi, persiapan deploy Railway`).
 
 ## Status E-1 s/d E-7
 
