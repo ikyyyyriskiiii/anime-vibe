@@ -16,13 +16,13 @@
     @endif
 
     <div class="form-grid">
-        <p class="field">
+        <div class="field">
             <label for="rating">Rating (1 - 10)</label>
-            <input id="rating" type="number" name="rating" min="1" max="10" value="{{ old('rating', $ulasan->rating ?? 8) }}" required>
+            @include('ulasan._rating-dropdown', ['nilai' => (int) old('rating', $ulasan->rating ?? 8), 'id' => 'rating'])
             @error('rating')
                 <span class="field-error">{{ $message }}</span>
             @enderror
-        </p>
+        </div>
         <p class="field">
             <label for="tanggal_tonton">Tanggal tonton</label>
             <input id="tanggal_tonton" type="date" name="tanggal_tonton"

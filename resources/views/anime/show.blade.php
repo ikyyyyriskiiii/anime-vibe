@@ -216,17 +216,13 @@
                     @else
                         <form class="panel ulasan-form" id="form-ulasan" method="POST" action="{{ route('ulasan.store', $anime) }}">
                             @csrf
-                            <p class="field">
+                            <div class="field">
                                 <label for="rating">Rating</label>
-                                <select id="rating" name="rating" required>
-                                    @for ($i = 10; $i >= 1; $i--)
-                                        <option value="{{ $i }}" @selected((int) old('rating', 8) === $i)>{{ $i }} / 10</option>
-                                    @endfor
-                                </select>
+                                @include('ulasan._rating-dropdown', ['nilai' => (int) old('rating', 8), 'id' => 'rating'])
                                 @error('rating')
                                     <span class="field-error">{{ $message }}</span>
                                 @enderror
-                            </p>
+                            </div>
                             <p class="field">
                                 <label for="komentar">Ulasan</label>
                                 <textarea id="komentar" name="komentar" rows="2" required placeholder="Tulis pendapatmu...">{{ old('komentar') }}</textarea>
@@ -298,6 +294,7 @@
 
 @push('scripts')
     <script src="@assetVersi('js/detail.js')" defer></script>
+    <script src="@assetVersi('js/rating.js')" defer></script>
     @auth
         <script src="@assetVersi('js/add-to-list.js')" defer></script>
     @endauth

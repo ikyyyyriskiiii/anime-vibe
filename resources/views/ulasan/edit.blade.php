@@ -21,3 +21,7 @@
         @include('ulasan._form', ['ulasan' => $ulasan, 'action' => route('ulasan.update', $ulasan), 'method' => 'PUT', 'submitLabel' => 'Perbarui'])
     </div>
 @endsection
+
+@push('scripts')
+    <script src="@assetVersi('js/rating.js')" defer></script>
+@endpush
