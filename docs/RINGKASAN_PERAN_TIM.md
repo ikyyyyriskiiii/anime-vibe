@@ -9,10 +9,10 @@ Kondisi terakhir: 113 test lulus (696 assertion), 14.228 anime, 0 judul kembar, 
 | Kode | Nama | Peran modul | Pegang bagian web | Backlog |
 |---|---|---|---|---|
 | A | Juli | Ketua / Integrator + UI/UX | Koordinasi tim, review PR, laptop demo, desain Figma + `public/css/app.css` | `A-1` s/d `A-8` |
-| B | (isi nama) | CRUD & Validasi | Form CRUD anime/ulasan, modal Add to List, `old()`, flash/toast, konfirmasi hapus, error page, layout/partial/JS/CSS | `B-1` s/d `B-11` |
+| B | Nisa (H253600465) | CRUD & Validasi | Form CRUD anime/ulasan, modal Add to List, `old()`, flash/toast, konfirmasi hapus, error page, layout/partial/JS/CSS | `B-1` s/d `B-11` |
 | C | Muhamad Riski Wagiman (H253600459) | Database + Integrasi API | Migration/model/relasi/seeder/ERD + service Guzzle Jikan/AniList, cache, auto-sync API ke tabel `anime` | `C-1` s/d `C-7` |
-| D | (isi nama) | Keamanan | Auth login/register/logout, role, `RoleMiddleware`, Gate, 403, throttle, aturan validasi backend | `D-1` s/d `D-8` |
-| E | (isi nama) | File & API Sendiri | Upload poster & foto ulasan, `routes/api.php` + API Resource, README/docs, test, CI, deploy | `E-1` s/d `E-7` |
+| D | Nabiel sahri (H253600451) | Keamanan | Auth login/register/logout, role, `RoleMiddleware`, Gate, 403, throttle, aturan validasi backend | `D-1` s/d `D-8` |
+| E | Aril (H253600455) | File & API Sendiri | Upload poster & foto ulasan, `routes/api.php` + API Resource, README/docs, test, CI, deploy | `E-1` s/d `E-7` |
 
 Juli pegang Ketua/Integrator sekaligus UI/UX (UI/UX tidak ada di tabel peran modul); C dobel peran
 Database + Integrasi API sesuai aturan modul untuk kelompok 5 orang.
@@ -28,7 +28,7 @@ review PR (`A-7`), koordinasi ketua (`A-8`).
 
 File untuk presentasi: `public/css/app.css`, `docs/DESIGN.md`, `docs/ARSITEKTUR.md`, Figma AniVibe.
 
-## B — (nama) · CRUD & Validasi
+## B — Nisa (H253600465) · CRUD & Validasi
 
 Bagian: form master anime (`anime/_form`, `create`, `edit`), form/edit ulasan, modal Add to List,
 tombol hapus + konfirmasi, `old()`, pesan validasi Bahasa Indonesia, flash/toast, halaman error,
@@ -54,7 +54,7 @@ Characters/Episodes (`C-3`), index DB (`C-4`), tangani Jikan lambat + cache gaga
 File untuk presentasi: `database/migrations/*`, `database/seeders/DatabaseSeeder.php`, `app/Models/*`,
 `app/Services/*`, `config/services.php`, `AnimeController` (`home`, `index`, `simpanKatalog`).
 
-## D — (nama) · Keamanan
+## D — Nabiel sahri (H253600451) · Keamanan
 
 Bagian: register/login/logout, throttle login, middleware `auth`, role admin/user, `RoleMiddleware`,
 Gate `kelola-anime` & `kelola-ulasan`, `@can`, halaman 403, admin pengguna, validasi backend CRUD.
@@ -66,7 +66,7 @@ Menunggu keputusan desain/label dari A: halaman Profil (`D-6`, tunggu `A-1`), ca
 File untuk presentasi: `AuthController.php`, `RoleMiddleware.php`, `AppServiceProvider.php`,
 `UlasanController.php`, `AdminController.php`, `resources/views/errors/403.blade.php`.
 
-## E — (nama) · File & API Sendiri
+## E — Aril (H253600455) · File & API Sendiri
 
 Bagian: upload poster & foto ulasan (disk `public`, `storage:link`, hapus file lama), `routes/api.php`,
 `AnimeApiController`, `AnimeResource`, `README.md`, dokumentasi, feature test, CI, deploy Railway.

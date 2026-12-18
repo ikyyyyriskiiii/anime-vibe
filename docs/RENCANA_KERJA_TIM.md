@@ -90,13 +90,13 @@ tabel peran modul, dipakai karena tampilan web mengikuti desain Figma). Empat or
 peran modul. Sesuai aturan modul ("satu orang boleh memegang dua peran jika kelompok berisi 5 orang"),
 C memegang dua peran (Database + Integrasi API). Total 6 peran modul terbagi ke 5 orang:
 
-| Kode | Nama (isi di sini) | Peran modul | Materi acuan | Alasan berdasarkan kondisi web sekarang |
+| Kode | Nama | Peran modul | Materi acuan | Alasan berdasarkan kondisi web sekarang |
 |---|---|---|---|---|
 | **A** | **Juli** | **Ketua / Integrator** + UI/UX Designer | P1-P3 | Sebagai ketua: koordinasi pembagian tugas, memantau status di dokumen ini, review & approve semua PR (khusus tampilan wajib approve Juli), memimpin latihan demo dan menyiapkan laptop demo. Sebagai UI/UX: desain Figma seluruh halaman dan review visual. Teknis layout Blade & merge dibantu B |
-| **B** | (nama anggota B) | **CRUD & Validasi** | P6-P7 | Semua form & interaksi CRUD ada di Blade/JS miliknya: form master admin (`_form`, create/edit), form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error. Layout Blade/partial/JS/CSS juga di tangan B (bantuan teknis untuk ketua) |
+| **B** | **Nisa** (H253600465) | **CRUD & Validasi** | P6-P7 | Semua form & interaksi CRUD ada di Blade/JS miliknya: form master admin (`_form`, create/edit), form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error. Layout Blade/partial/JS/CSS juga di tangan B (bantuan teknis untuk ketua) |
 | **C** | **Muhamad Riski Wagiman** (H253600459) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.228 anime, 0 judul kembar, 1.056 ber-`mal_id`/1.107 ber-metadata hasil `anime:perkaya`, index sudah ditambah. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
-| **D** | Nabiel sahri | **Keamanan** | P9-P10 | Login/register/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, halaman 403 sudah jalan; sisanya reset password, throttle register, validasi terms, aturan ulasan. D juga membantu B di sisi backend untuk validasi CRUD (pesan Bahasa Indonesia, aturan validasi) |
-| **E** | (nama anggota E) | **File & API Sendiri** | P11-P12 | Upload poster + foto ulasan, `storage:link`, endpoint `/api/anime` + `/api/anime/{anime}` + `AnimeResource` sudah ada; README, dokumentasi endpoint, test/deploy (bonus) = tanggung jawab E |
+| **D** | **Nabiel sahri** (H253600451) | **Keamanan** | P9-P10 | Login/register/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, halaman 403 sudah jalan; sisanya reset password, throttle register, validasi terms, aturan ulasan. D juga membantu B di sisi backend untuk validasi CRUD (pesan Bahasa Indonesia, aturan validasi) |
+| **E** | **Aril** (H253600455) | **File & API Sendiri** | P11-P12 | Upload poster + foto ulasan, `storage:link`, endpoint `/api/anime` + `/api/anime/{anime}` + `AnimeResource` sudah ada; README, dokumentasi endpoint, test/deploy (bonus) = tanggung jawab E |
 
 ### Yang harus dijelaskan tiap orang saat presentasi / tanya jawab
 
@@ -213,7 +213,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 
 ---
 
-### B — Frontend Developer (Blade / CSS / JS) — peran modul: CRUD & Validasi (P6-P7)
+### B — Nisa (H253600465) · Frontend Developer (Blade / CSS / JS) — peran modul: CRUD & Validasi (P6-P7)
 
 Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia, flash, konfirmasi hapus. Di kode: form & interaksi CRUD (form master admin, form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error), plus layout Blade/partial/JS/CSS dan bantuan teknis merge untuk ketua (lihat bagian 2).
 
@@ -379,7 +379,7 @@ Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & 
 
 ---
 
-### D — Backend Auth, Admin & Ulasan — peran modul: Keamanan (P9-P10)
+### D — Nabiel sahri (H253600451) · Backend Auth, Admin & Ulasan — peran modul: Keamanan (P9-P10)
 
 Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can, halaman 403. D juga membantu B di sisi backend untuk aturan validasi CRUD & pesan Bahasa Indonesia (lihat bagian 2).
 
@@ -442,7 +442,7 @@ Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can
 
 ---
 
-### E — QA, DevOps & Dokumentasi — peran modul: File & API Sendiri (P11-P12)
+### E — Aril (H253600455) · QA, DevOps & Dokumentasi — peran modul: File & API Sendiri (P11-P12)
 
 Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resource, README; ditambah QA/test/CI/deploy bonus (lihat bagian 2).
 
