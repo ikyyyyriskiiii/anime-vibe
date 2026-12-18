@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Anime;
 use App\Models\UserAnime;
 use App\Services\AnimeApiService;
+use App\Support\BerkasPublik;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -237,8 +238,8 @@ class AnimeController extends Controller
         Gate::authorize('kelola-anime', new Anime);
         $data = $this->validatedData($request);
         if ($request->hasFile('poster_file')) {
-            $path = $request->file('poster_file')->store('posters', 'public');
-            $data['poster_url'] = asset('storage/' . $path);
+            $path = BerkasPublik::simpan($request->file('poster_file'), BerkasPublik::FOLDER_POSTER);
+            $data['poster_url'] = BerkasPublik::url($path);
         }
         Anime::create($data);
         Cache::forget('anime.genres');
@@ -257,30 +258,26 @@ class AnimeController extends Controller
     {
         Gate::authorize('kelola-anime', $anime);
         $data = $this->validatedData($request);
+        $posterLama = $anime->poster_url;
+        $posterBaru = null;
         if ($request->hasFile('poster_file')) {
-            $this->hapusPosterLama($anime);
-            $path = $request->file('poster_file')->store('posters', 'public');
-            $data['poster_url'] = asset('storage/' . $path);
+            // Simpan file baru dulu; file lama baru dihapus setelah update sukses.
+            $posterBaru = BerkasPublik::simpan($request->file('poster_file'), BerkasPublik::FOLDER_POSTER);
+            $data['poster_url'] = BerkasPublik::url($posterBaru);
         }
         $anime->update($data);
+        if ($posterBaru !== null) {
+            BerkasPublik::hapusUrl($posterLama, BerkasPublik::FOLDER_POSTER);
+        }
         Cache::forget('anime.genres');
 
         return redirect()->route('anime.index')->with('success', 'Anime berhasil diperbarui.');
     }
 
-    private function hapusPosterLama(Anime $anime): void
-    {
-        $url = (string) $anime->poster_url;
-        $prefix = asset('storage/');
-        if ($url !== '' && str_starts_with($url, $prefix)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete(substr($url, strlen($prefix)));
-        }
-    }
-
     public function destroy(Anime $anime): RedirectResponse
     {
         Gate::authorize('kelola-anime', $anime);
-        $this->hapusPosterLama($anime);
+        BerkasPublik::hapusUrl($anime->poster_url, BerkasPublik::FOLDER_POSTER);
         $anime->delete();
         Cache::forget('anime.genres');
 
@@ -522,9 +519,10 @@ class AnimeController extends Controller
             'episode' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'sinopsis' => ['nullable', 'string'],
             'poster_url' => ['nullable', 'url', 'max:500'],
-            'poster_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'poster_file' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', $this->fileTidakKosong('File poster kosong atau tidak terbaca.')],
             'trailer_youtube_id' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9_-]*$/'],
         ], [
+            'poster_file.file' => 'Poster harus berupa file yang valid.',
             'poster_file.image' => 'File poster harus berupa gambar.',
             'poster_file.mimes' => 'Format poster harus jpg, jpeg, png, atau webp.',
             'poster_file.max' => 'Ukuran poster maksimal 2 MB.',
@@ -540,5 +538,17 @@ class AnimeController extends Controller
         ]);
 
         return $data;
+    }
+
+    /**
+     * Tolak file kosong (0 byte) walau ekstensi/MIME-nya tampak sesuai.
+     */
+    private function fileTidakKosong(string $pesan): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($pesan): void {
+            if ($value instanceof \Illuminate\Http\UploadedFile && $value->getSize() === 0) {
+                $fail($pesan);
+            }
+        };
     }
 }

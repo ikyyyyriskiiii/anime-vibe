@@ -9,9 +9,9 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
 
 ---
 
-## 1. Kondisi Terakhir (per 17 Desember 2026)
+## 1. Kondisi Terakhir (per 18 Desember 2026)
 
-- Baseline test: `php artisan test` -> **72 test, 360 assertion, semua lulus** (PHPUnit, SQLite
+- Test: `php artisan test` -> **102 test, 608 assertion, semua lulus** (PHPUnit, SQLite
   in-memory, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` di `phpunit.xml`).
 - Database lokal: 14.228 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
 - Data katalog: 1.056 baris punya `mal_id` (> 0), 1.107 baris punya `tipe`/`status_tayang`/`musim`/`studio`
@@ -87,24 +87,31 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
 
 Aplikasi berjalan di: **https://anivibe.up.railway.app**
 
+Panduan lengkap terbaru ada di `docs/DEPLOY_RAILWAY.md`.
+
 Repo berisi `Dockerfile`, `docker/entrypoint.sh`, dan `railway.json` (PHP 8.3 Apache + MySQL, healthcheck
-`/up`). Setiap `git push` ke branch `main` otomatis memicu build dan deploy lewat deployment trigger GitHub
-repo ini. Saat container start, `entrypoint.sh` menjalankan migrasi (dengan retry), seeder opsional
-(`SEED_DEMO=true`), impor katalog anime, `config/route/view:cache`, lalu menjalankan Apache di port `PORT`.
+`/up`). Setiap `git push` ke branch `main` memicu build dan deploy lewat deployment trigger GitHub
+repo ini. Saat container start, `entrypoint.sh` memetakan variabel `MYSQL*` ke `DB_*`, mewajibkan
+`APP_KEY` dari Railway Variables (tidak lagi membuat kunci acak tiap start), menyesuaikan port Apache
+ke `PORT`, menjalankan `migrate --force` (retry 10x), `storage:link --force`, lalu `config:cache`,
+`route:cache`, `view:cache`. Entrypoint **tidak** lagi menjalankan seeder demo (`SEED_DEMO`) maupun
+`anime:import-katalog` otomatis; keduanya manual bila diperlukan (risiko di `docs/DEPLOY_RAILWAY.md`).
 
 Langkah setup dari nol:
 
 1. Buka https://railway.com -> login dengan GitHub -> **New Project -> Deploy from GitHub repo** -> pilih
    repo ini.
-2. Di service web: **Variables** -> `APP_KEY` (isi dengan hasil `php artisan key:generate --show` dari lokal;
-   bila kosong container membuat kunci baru setiap restart sehingga sesi login ikut reset), `SEED_DEMO=true`,
-   `ADMIN_PASSWORD=<sandi admin>` dan `DEMO_PASSWORD=<sandi user demo>` bila ingin akun uji
+2. Di service web: **Variables** -> `APP_KEY` (wajib; isi dengan hasil `php artisan key:generate --show`
+   dari lokal — container berhenti bila kosong), `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domain>`,
+   `FILESYSTEM_DISK=public`, `LOG_LEVEL=warning`. Opsional: `ADMIN_PASSWORD` dan `DEMO_PASSWORD` hanya
+   bila ingin menjalankan seeder manual (`php artisan db:seed --force`) untuk akun uji
    `admin@animevibe.test` / `user@animevibe.test`. Jangan pakai `password` untuk admin di production.
 3. **+ New -> Database -> MySQL**. Service web otomatis membaca variabel `MYSQLHOST`, `MYSQLPORT`,
-   `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` dari service MySQL.
-4. **Settings -> Networking -> Generate Domain** -> buka URL publiknya.
+   `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` dari service MySQL (atau tambahkan sebagai Variables
+   reference).
+4. **Settings -> Networking -> Generate Domain** -> buka URL publiknya; samakan dengan `APP_URL`.
 5. Tambahkan volume di service web dengan mount path `/var/www/html/storage/app/public` agar upload poster
-   dan foto ulasan tidak hilang saat redeploy (di production sudah terpasang volume `web-volume`, 500 MB).
+   dan foto ulasan tidak hilang saat redeploy.
 
 Deploy manual bila perlu: `railway redeploy --from-source -s web -y` (atau cukup push ke `main`).
 

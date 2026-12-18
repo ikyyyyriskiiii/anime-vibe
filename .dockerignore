@@ -1,10 +1,12 @@
 .git
+.github
 .env
 .env.*
 vendor
 node_modules
 public/storage
 database/*.sqlite*
+database/data
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*

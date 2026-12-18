@@ -3,6 +3,7 @@ set -e
 
 cd /var/www/html
 
+# Variabel service MySQL Railway -> variabel DB_* Laravel (hanya bila DB_HOST belum diset).
 if [ -z "$DB_HOST" ] && [ -n "$MYSQLHOST" ]; then
   export DB_CONNECTION=mysql
   export DB_HOST="$MYSQLHOST"
@@ -12,14 +13,20 @@ if [ -z "$DB_HOST" ] && [ -n "$MYSQLHOST" ]; then
   export DB_PASSWORD="${MYSQLPASSWORD:-}"
 fi
 
+# APP_KEY wajib berasal dari Railway Variables. Jangan dibuat ulang saat start:
+# kunci baru tiap restart membatalkan sesi/secret terenkripsi dan beda antar replika.
 if [ -z "$APP_KEY" ]; then
-  export APP_KEY="$(php artisan key:generate --show)"
+  echo "APP_KEY belum diset di Railway Variables. Buat di lokal: php artisan key:generate --show" >&2
+  exit 1
 fi
 
 PORT="${PORT:-8080}"
 sed -ri "s/^Listen 80$/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -ri "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
+# Migrasi non-destruktif saja (tanpa migrate:fresh/db:wipe). Seeder demo dan impor
+# katalog TIDAK dijalankan otomatis saat startup; jalankan manual bila perlu.
+# Risiko: beberapa replika start bersamaan bisa berebut lock migrasi; pakai 1 replika saat deploy.
 tries=0
 until php artisan migrate --force; do
   tries=$((tries + 1))
@@ -30,13 +37,9 @@ until php artisan migrate --force; do
   sleep 2
 done
 
-if [ "$SEED_DEMO" = "true" ]; then
-  php artisan db:seed --force
-fi
-
-php artisan anime:import-katalog
-
+# Symlink public/storage -> storage/app/public agar file upload bisa diakses publik.
 php artisan storage:link --force >/dev/null 2>&1 || true
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

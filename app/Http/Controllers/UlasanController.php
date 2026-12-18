@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Anime;
 use App\Models\Ulasan;
+use App\Support\BerkasPublik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class UlasanController extends Controller
@@ -22,7 +22,7 @@ class UlasanController extends Controller
         $data = $this->validasiUlasan($request);
 
         if ($request->hasFile('foto_hasil')) {
-            $data['foto_hasil'] = $request->file('foto_hasil')->store('ulasan', 'public');
+            $data['foto_hasil'] = BerkasPublik::simpan($request->file('foto_hasil'), BerkasPublik::FOLDER_ULASAN);
         }
 
         $anime->ulasan()->create($data + ['user_id' => $request->user()->id]);
@@ -43,14 +43,18 @@ class UlasanController extends Controller
 
         $data = $this->validasiUlasan($request);
 
+        $fotoLama = $ulasan->foto_hasil;
+        $fotoBaru = null;
         if ($request->hasFile('foto_hasil')) {
-            if ($ulasan->foto_hasil) {
-                Storage::disk('public')->delete($ulasan->foto_hasil);
-            }
-            $data['foto_hasil'] = $request->file('foto_hasil')->store('ulasan', 'public');
+            // Simpan file baru dulu; file lama baru dihapus setelah update sukses.
+            $fotoBaru = BerkasPublik::simpan($request->file('foto_hasil'), BerkasPublik::FOLDER_ULASAN);
+            $data['foto_hasil'] = $fotoBaru;
         }
 
         $ulasan->update($data);
+        if ($fotoBaru !== null) {
+            BerkasPublik::hapusPath($fotoLama, BerkasPublik::FOLDER_ULASAN);
+        }
 
         return redirect()->route('anime.show', $ulasan->anime_id)->with('success', 'Ulasan berhasil diperbarui.');
     }
@@ -62,7 +66,7 @@ class UlasanController extends Controller
             'rating' => ['required', 'integer', 'min:1', 'max:10'],
             'tanggal_tonton' => ['nullable', 'date'],
             'komentar' => ['nullable', 'string', 'max:1000'],
-            'foto_hasil' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_hasil' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', $this->fileTidakKosong('File foto kosong atau tidak terbaca.')],
         ], [
             'rating.required' => 'Rating wajib diisi.',
             'rating.integer' => 'Rating harus berupa angka.',
@@ -70,6 +74,7 @@ class UlasanController extends Controller
             'rating.max' => 'Rating maksimal 10.',
             'tanggal_tonton.date' => 'Format tanggal tonton tidak valid.',
             'komentar.max' => 'Komentar maksimal 1000 karakter.',
+            'foto_hasil.file' => 'Foto harus berupa file yang valid.',
             'foto_hasil.image' => 'Foto harus berupa gambar.',
             'foto_hasil.mimes' => 'Format foto harus jpg, jpeg, png, atau webp.',
             'foto_hasil.max' => 'Ukuran foto maksimal 2 MB.',
@@ -87,11 +92,19 @@ class UlasanController extends Controller
         Gate::authorize('kelola-ulasan', $ulasan);
 
         $animeId = $ulasan->anime_id;
-        if ($ulasan->foto_hasil) {
-            Storage::disk('public')->delete($ulasan->foto_hasil);
-        }
+        BerkasPublik::hapusPath($ulasan->foto_hasil, BerkasPublik::FOLDER_ULASAN);
         $ulasan->delete();
 
         return redirect()->route('anime.show', $animeId)->with('success', 'Ulasan berhasil dihapus.');
+    }
+
+    /** Tolak file kosong (0 byte) walau ekstensi/MIME-nya tampak sesuai. */
+    private function fileTidakKosong(string $pesan): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($pesan): void {
+            if ($value instanceof \Illuminate\Http\UploadedFile && $value->getSize() === 0) {
+                $fail($pesan);
+            }
+        };
     }
 }

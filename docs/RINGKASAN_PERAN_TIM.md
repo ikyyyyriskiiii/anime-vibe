@@ -2,7 +2,7 @@
 
 Bacaan cepat sebelum ambil tugas. Detail lengkap per task ada di `docs/RENCANA_KERJA_TIM.md` bagian 3.
 
-Kondisi terakhir: 72 test lulus (360 assertion), 14.228 anime, 0 judul kembar, 1.056 ber-`mal_id`
+Kondisi terakhir: 102 test lulus (608 assertion), 14.228 anime, 0 judul kembar, 1.056 ber-`mal_id`
 (1.107 sudah punya `tipe`/`studio`/`status_tayang`/`musim` lewat `anime:perkaya`).
 `.env` lokal `ANILIST_FALLBACK` tidak diset (default aktif / `true`).
 

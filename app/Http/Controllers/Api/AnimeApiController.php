@@ -5,14 +5,21 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AnimeResource;
 use App\Models\Anime;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AnimeApiController extends Controller
 {
+    /**
+     * Daftar anime master (paginasi).
+     *
+     * Query: q, genre, per_page (1-100, default 20), page.
+     * Relasi ulasan tidak dimuat di daftar agar payload ringan.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Anime::with(['ulasan.user']);
+        $query = Anime::query();
 
         if ($q = trim((string) $request->query('q', ''))) {
             $query->where(function ($w) use ($q) {
@@ -21,7 +28,7 @@ class AnimeApiController extends Controller
             });
         }
 
-        if ($genre = (string) $request->query('genre', '')) {
+        if ($genre = trim((string) $request->query('genre', ''))) {
             $query->where('genre', 'like', "%{$genre}%");
         }
 
@@ -37,17 +44,26 @@ class AnimeApiController extends Controller
             $query->where('status_tayang', $statusTayang);
         }
 
-        $perPage = max(1, min(100, (int) $request->query('per_page', 20)));
+        $perPage = $request->query('per_page', 20);
+        $perPage = is_numeric($perPage) ? (int) $perPage : 20;
+        $perPage = max(1, min(100, $perPage));
 
         return AnimeResource::collection(
             $query->orderBy('judul')->paginate($perPage)->withQueryString()
         );
     }
 
-    public function show(Anime $anime): AnimeResource
+    /**
+     * Detail satu anime beserta daftar ulasan (nama pengguna + URL foto).
+     */
+    public function show(int|string $anime): AnimeResource|JsonResponse
     {
-        $anime->load(['ulasan.user']);
+        $model = Anime::with(['ulasan.user'])->find($anime);
 
-        return new AnimeResource($anime);
+        if ($model === null) {
+            return response()->json(['message' => 'Anime tidak ditemukan.'], 404);
+        }
+
+        return new AnimeResource($model);
     }
 }

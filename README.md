@@ -9,6 +9,8 @@ login/role, dan REST API milik sendiri.
 
 Aplikasi online: https://anivibe.up.railway.app
 
+Panduan lengkap deploy: `docs/DEPLOY_RAILWAY.md`.
+
 ---
 
 ## 1. Anggota Kelompok dan Peran
@@ -45,8 +47,12 @@ Pembagian tugas teknis di kode:
   `app/Providers/AppServiceProvider.php`, halaman 403 (`resources/views/errors/403.blade.php`), halaman admin
   pengguna (`AdminController`, `resources/views/admin/pengguna.blade.php`), aturan validasi backend CRUD.
 - **Anggota 5 — File & API Sendiri**: upload poster anime dan foto ulasan ke disk `public`
-  (`storage:link`, validasi tipe & ukuran, hapus file lama), endpoint `routes/api.php`, API Resource
-  (`app/Http/Resources/`), `README.md`, dokumen `docs/`, feature test, deploy online.
+  (`app/Support/BerkasPublik.php`, `storage:link`, validasi tipe/ukuran/kosong, nama hash acak, hapus
+  file lama hanya setelah file baru tersimpan dan hanya file milik aplikasi), endpoint `routes/api.php`
+  (throttle 60/menit), API Resource (`app/Http/Resources/`), `README.md`, `docs/API.md`,
+  `docs/DEPLOY_RAILWAY.md`, feature test (`tests/Feature/UploadBerkasTest.php`, `ApiTest.php`,
+  `tests/Unit/BerkasPublikTest.php`), CI GitHub Actions (`.github/workflows/ci.yml`), persiapan deploy
+  Railway.
 
 ---
 
@@ -71,8 +77,11 @@ Pembagian tugas teknis di kode:
 
 ## 3. Langkah Instalasi
 
-Prasyarat: PHP 8.2 atau lebih baru (ekstensi `curl`, `intl`, `pdo_mysql`, `mbstring`, `openssl`),
-Composer, MySQL/MariaDB.
+Prasyarat: PHP 8.2 atau lebih baru* (ekstensi `curl`, `intl`, `pdo_mysql`, `mbstring`, `openssl`, dan
+`pdo_sqlite` + `sqlite3` untuk menjalankan test), Composer, MySQL/MariaDB. Aset CSS/JS sudah tersedia
+di `public/` sehingga tidak wajib menjalankan `npm install`/`npm run build`.
+
+\* `composer.json` mengunci `config.platform.php = 8.3.0`; gunakan PHP 8.3 (sama dengan image Docker).
 
 ```bash
 # 1. Install dependency
@@ -95,6 +104,9 @@ php artisan storage:link
 
 # 7. Jalankan server
 php artisan serve
+
+# 8. Jalankan test (SQLite in-memory + Storage::fake, tidak menyentuh DB/storage asli)
+php artisan test
 ```
 
 Buka `http://127.0.0.1:8000`.
@@ -125,6 +137,31 @@ Catatan instalasi:
   untuk impor ulang). Data pribadi setiap user (status, progres, skor, favorit, catatan) disimpan di tabel
   `user_anime`; entri katalog hanya bisa diedit/dihapus admin (Gate `kelola-anime`).
 - Masalah umum, catatan operasional tim, dan troubleshooting ada di `docs/CATATAN_TIM.md`.
+
+### 3.1 Upload file (poster anime & foto ulasan) — bagian E-1
+
+| Aspek | Implementasi |
+|---|---|
+| Disk | `public` (`storage/app/public`), diakses lewat symlink `public/storage` -> `storage/app/public` (`php artisan storage:link`). |
+| Tanpa symlink | URL `/storage/...` 404 walau file ada. Jalankan `php artisan storage:link` (Windows butuh Git Bash/admin bila symlink gagal; alternatif: `mklink /J public\storage storage\app\public` di Command Prompt admin). |
+| Poster anime | Field form `poster_file`; disimpan di `posters/`; DB `anime.poster_url` berisi **URL absolut** `asset('storage/posters/<hash>.<ext>')`. |
+| Foto ulasan | Field form `foto_hasil`; disimpan di `ulasan/`; DB `ulasan.foto_hasil` berisi **path relatif** `ulasan/<hash>.<ext>`; API Resource mengubahnya menjadi `foto_hasil_url`. |
+| Format diterima | `jpg`, `jpeg`, `png`, `webp` (divalidasi aturan `file` + `image` + `mimes`, bukan sekadar ekstensi). |
+| Ukuran maksimum | 2 MB (`max:2048` KB); file 0 byte ditolak. |
+| Nama file | Hash acak 40 karakter dari `store()`; nama asli dari pengguna tidak dipakai sebagai path. |
+| Binary di DB | Tidak ada; hanya path/URL. |
+| Ganti file | File baru disimpan dulu, model di-update, **baru** file lama dihapus. Jika update gagal, file lama tetap utuh. |
+| Hapus file | Hanya file di folder `posters/`/`ulasan/` yang URL/ path-nya milik storage aplikasi. URL remote (host lain, mis. `https://cdn.example.com/...`) tidak pernah dihapus. Logika terpusat di `app/Support/BerkasPublik.php`. |
+| Schema | Tidak perlu migrasi baru; kolom `anime.poster_url` dan `ulasan.foto_hasil` sudah ada. |
+| Hak akses | Poster: hanya admin (`Gate kelola-anime`, termasuk `create`/`store`). Foto ulasan: user login (pemilik ulasan atau admin untuk edit/hapus). |
+| Layanan eksternal | Tidak ada upload ke layanan pihak ketiga; file hanya di disk `public` server aplikasi. |
+
+Uji cepat setelah setup:
+
+```bash
+php artisan storage:link
+ls -l public/storage          # harus menunjuk storage/app/public
+```
 
 ---
 
@@ -183,10 +220,12 @@ tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
   terlindungi middleware `auth`.
 - [x] **Otorisasi** — 2 role (`admin`, `user`), middleware `role`, Gate `kelola-anime` (khusus admin) dan
   `kelola-ulasan` (pemilik/admin), halaman 403 khusus.
-- [x] **File & storage** — upload poster anime dan foto ulasan (validasi tipe `jpg,jpeg,png,webp` dan ukuran
-  maks 2 MB), disimpan di disk `public`; file lama dihapus saat diganti.
-- [x] **RESTful API milik sendiri** — endpoint GET daftar + detail di `routes/api.php` dengan API Resource
-  dan status 200/404 yang benar.
+- [x] **File & storage** — upload poster anime (`posters/`) dan foto ulasan (`ulasan/`) ke disk `public`;
+  validasi `file`+`image`+`mimes:jpg,jpeg,png,webp` dan ukuran maks 2 MB, file 0 byte ditolak; nama file
+  hash acak; ganti file menyimpan file baru dulu lalu menghapus file lama; URL remote tidak ikut dihapus
+  (`app/Support/BerkasPublik.php`). Detail: bagian 3.1.
+- [x] **RESTful API milik sendiri** — endpoint GET daftar + detail di `routes/api.php` (throttle 60/menit
+  per IP), `AnimeResource`/`UlasanResource`, status 200/404/429 JSON. Detail: bagian 6 dan `docs/API.md`.
 - [x] **Konsumsi API publik** — Guzzle di `JikanService` (utama) dan `AniListService` (cadangan) via
   `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`,
   pesan ramah saat API gagal; item bergenre `Hentai`/`Ecchi` disaring.
@@ -195,22 +234,44 @@ tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
   untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
 - [x] **Bonus — Cache** — `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
   (karakter + episode) 6 jam, genre 10 menit.
-- [x] **Bonus — Feature test** — 81 test, 429 assertion, lulus semua (`php artisan test`).
+- [x] **Bonus — Feature test** — 102 test, 608 assertion, lulus semua (`php artisan test`), termasuk test
+  bagian E (upload, kontrak API, helper storage). Detail: bagian 7.
+- [x] **Bonus — CI** — GitHub Actions `.github/workflows/ci.yml` (job `tests` + `lint` Pint file bagian E).
 - [x] **Bonus — Deploy online** — Railway: https://anivibe.up.railway.app (langkah deploy di
-  `docs/CATATAN_TIM.md`).
+  `docs/DEPLOY_RAILWAY.md`).
 
 ---
 
-## 6. Alamat Endpoint API Milik Sendiri
+## 6. REST API Milik Sendiri
 
-Semua endpoint mengembalikan JSON dengan API Resource; buka di browser setelah `php artisan serve`.
+API ini milik aplikasi (read-only, publik, tanpa token) dan berbeda dari API eksternal Jikan/AniList
+yang dipanggil di sisi server. Semua respons memakai API Resource. Dokumentasi lengkap (contoh JSON
+sukses/kosong/404/429, tabel field, contoh curl): **`docs/API.md`**.
 
-| Method | Alamat | Keterangan |
-|--------|--------|------------|
-| GET | `/api/anime` | Daftar anime master (paginasi). Filter opsional: `?q=`, `?genre=`, `?tipe=` (TV/Movie/OVA/ONA/Special/Music), `?tahun=` (mis. 2023), `?status_tayang=` (Airing/Finished/Upcoming), `?per_page=` (default 20, maks 100). |
-| GET | `/api/anime/{id}` | Detail satu anime beserta ulasan. Mengembalikan JSON 404 jika tidak ada. |
+| Method | URL | Auth | Parameter | Response | Status |
+|---|---|---|---|---|---|
+| GET | `/api/anime` | Tidak ada (publik) | Query: `q` (cari judul/judul_alternatif), `genre` (LIKE), `tipe` (TV/Movie/OVA/ONA/Special/Music), `tahun` (mis. 2023), `status_tayang` (Airing/Finished/Upcoming), `per_page` (1-100, default 20; non-angka -> 20), `page` (default 1) | `{data: [AnimeResource], links: {...}, meta: {...}}`; item daftar **tanpa** `ulasan` | 200, 429 (60 req/menit/IP) |
+| GET | `/api/anime/{anime}` | Tidak ada (publik) | Path: `anime` = id numerik | `{data: AnimeResource + ulasan: [UlasanResource]}` | 200, 404, 429 |
 
-Contoh uji: `/api/anime` (200), `/api/anime?q=naruto` (200), `/api/anime?tipe=TV&tahun=2023` (200), `/api/anime/999999` (404 JSON).
+- `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, status_tayang, musim, studio,
+  genre, genre_list, skor, episode, sinopsis, poster_url, trailer_youtube_id, created_at`, plus
+  `ulasan[]` khusus detail.
+- `UlasanResource`: `id, rating, tanggal_tonton, komentar, foto_hasil_url, pengguna` (nama), `created_at`.
+- Tidak ada field sensitif yang diekspos (`password`, `remember_token`, `email`, `user_id` tidak ada).
+- 404 detail: `{"message":"Anime tidak ditemukan."}`. 429: `{"message":"Too Many Requests"}` + header
+  `Retry-After`.
+
+```bash
+# daftar + filter
+curl -s "http://127.0.0.1:8000/api/anime?q=frieren&genre=Adventure&per_page=5"
+curl -s "http://127.0.0.1:8000/api/anime?tipe=TV&tahun=2023&per_page=1"
+
+# detail
+curl -s http://127.0.0.1:8000/api/anime/1
+
+# 404 JSON
+curl -s -i http://127.0.0.1:8000/api/anime/999999
+```
 
 Contoh response `GET /api/anime?tipe=TV&tahun=2023&per_page=1`:
 
@@ -234,7 +295,6 @@ Contoh response `GET /api/anime?tipe=TV&tahun=2023&per_page=1`:
       "sinopsis": "Penyihir elf Frieren ...",
       "poster_url": "https://s4.anilist.co/...",
       "trailer_youtube_id": "tR8YH0G67Rk",
-      "ulasan": [],
       "created_at": "2026-12-15T00:00:00.000000Z"
     }
   ],
@@ -243,10 +303,94 @@ Contoh response `GET /api/anime?tipe=TV&tahun=2023&per_page=1`:
 }
 ```
 
+Contoh respons lengkap (daftar/detail/404/429) ada di `docs/API.md` — disalin dari respons nyata
+`php artisan serve` (SQLite scratch), bukan karangan.
+
 ---
 
-## 7. Dokumentasi Lain
+## 7. Pengujian & CI
 
+### 7.1 Menjalankan test lokal
+
+```bash
+php artisan test
+# file bagian E saja:
+php artisan test tests/Feature/ApiTest.php tests/Feature/UploadBerkasTest.php tests/Unit/BerkasPublikTest.php
+```
+
+- `phpunit.xml`: `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, `CACHE_STORE=array`,
+  `SESSION_DRIVER=array`, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true`, `FILESYSTEM_DISK=local`.
+  Test memakai `RefreshDatabase` + `Storage::fake('public')`, jadi tidak menulis ke DB MySQL lokal
+  maupun ke `storage/app/public` asli; tidak ada panggilan internet.
+- Test bagian E:
+  - `tests/Feature/UploadBerkasTest.php` (11 test): upload poster sukses (nama hash, disk, URL), WebP,
+    terlalu besar, file kosong, tipe salah, ganti poster (file lama terhapus), URL remote tidak
+    dihapus, hapus anime dengan URL remote, tamu/user biasa tidak bisa upload, ganti & hapus foto
+    ulasan.
+  - `tests/Feature/ApiTest.php` (12 test): index/show 200, 404 (id tidak ada & bukan angka), filter
+    `q`/`genre`, hasil kosong, pagination meta/links, clamp `per_page`, index tanpa `ulasan`/tanpa
+    field sensitif, detail dengan ulasan + `foto_hasil_url`, rate limit 60/menit -> 429.
+  - `tests/Unit/BerkasPublikTest.php` (3 test): parsing URL storage aplikasi, penolakan host remote/
+    folder lain/path traversal.
+- Status terakhir: **102 test, 608 assertion, semua lulus** (`php artisan test`, exit 0).
+
+### 7.2 CI GitHub Actions
+
+Workflow: `.github/workflows/ci.yml` (`name: CI`), pemicu `push` ke `main`, semua `pull_request`, dan
+`workflow_dispatch`.
+
+| Job | Isi |
+|---|---|
+| `tests` | Ubuntu, PHP 8.3 (`shivammathur/setup-php`), ekstensi `mbstring, intl, pdo_sqlite, sqlite3, curl, gd, bcmath, fileinfo, xml, openssl`; `composer install`; `php artisan test`. |
+| `lint` | Ubuntu, PHP 8.3; `vendor/bin/pint --test` untuk file bagian E (`app/Http/Controllers/Api`, `app/Http/Resources`, `app/Support`, `routes/api.php`, `tests/Feature/ApiTest.php`, `tests/Feature/UploadBerkasTest.php`, `tests/Unit/BerkasPublikTest.php`). File anggota lain belum bersih total di Pint sehingga tidak ikut dijob ini. |
+
+Tidak ada secret, `.env`, token, atau kredensial di YAML; test memakai environment dari `phpunit.xml`.
+Workflow ini **tidak** melakukan deploy otomatis ke Railway.
+
+---
+
+## 8. Deploy Railway
+
+Repo sudah deployment-ready: `Dockerfile` (PHP 8.3 Apache, document root `public`, port dari `$PORT`),
+`docker/entrypoint.sh`, `railway.json` (healthcheck `/up`). Panduan lengkap langkah dashboard,
+variables, volume, migrasi manual, verifikasi URL, dan troubleshooting: **`docs/DEPLOY_RAILWAY.md`**.
+
+Ringkasan:
+
+- Variables yang disetel di Railway (jangan di repo): `APP_KEY` (wajib, container berhenti bila
+  kosong), `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domain>`, `FILESYSTEM_DISK=public`;
+  kredensial DB dari service MySQL Railway (`MYSQLHOST/MYSQLPORT/MYSQLDATABASE/MYSQLUSER/MYSQLPASSWORD`
+  dipetakan entrypoint ke `DB_*`) atau isi `DB_*` eksplisit. Opsional: `LOG_LEVEL`, `CACHE_STORE`,
+  `SESSION_DRIVER`, `QUEUE_CONNECTION`, `AUTO_CATALOG`, `ANILIST_FALLBACK`, `JIKAN_*`, `ANILIST_*`.
+- Volume persistent: mount `/var/www/html/storage/app/public` (agar poster/foto tidak hilang saat redeploy).
+- Entrypoint saat start: `migrate --force` (retry 10x, non-destruktif), `storage:link --force`,
+  `config:cache`, `route:cache`, `view:cache`, chown storage, Apache di `$PORT`. **Tidak** ada
+  `migrate:fresh`/`db:wipe`, seeder demo otomatis, impor katalog otomatis, atau generate `APP_KEY`.
+- Seeder (`php artisan db:seed --force`) dan impor katalog dijalankan manual bila perlu; risikonya
+  dijelaskan di `docs/DEPLOY_RAILWAY.md` bagian 5. Agent tidak menjalankan deploy publik tanpa izin.
+
+---
+
+## 9. Troubleshooting Dasar
+
+| Masalah | Penyebab & solusi |
+|---|---|
+| Poster/foto 404 setelah upload | `public/storage` belum ada: jalankan `php artisan storage:link` (atau buat volume di Railway). |
+| Upload ditolak "Format poster harus jpg, jpeg, png, atau webp" / "maksimal 2 MB" | Tipe/ukuran tidak sesuai aturan bagian 3.1; kompres gambar atau ubah format. |
+| Upload poster 403 | Hanya admin; login dengan akun role `admin`. |
+| `/api/anime` 429 | Batas 60 permintaan/menit per IP; tunggu sesuai `Retry-After`. |
+| `/api/anime/abc` 404 | Parameter harus id numerik. |
+| Test gagal `could not find driver` | Aktifkan ekstensi `pdo_sqlite` (dan `sqlite3`) di PHP yang dipakai. |
+| `php artisan` gagal setelah config di-cache | Hapus cache: `php artisan optimize:clear`. |
+| Aset CSS/JS lama setelah deploy | Hard refresh browser. |
+| Masalah lain (vhost Laragon, cURL SSL, dll.) | Lihat `docs/CATATAN_TIM.md`. |
+
+---
+
+## 10. Dokumentasi Lain
+
+- API sendiri: `docs/API.md`
+- Deploy Railway: `docs/DEPLOY_RAILWAY.md`
 - ERD: `docs/erd.png` (sumber SVG `docs/erd.svg`)
 - Screenshot halaman: `docs/screenshots/` (screenshot lama sudah dihapus; daftar yang perlu diisi ulang ada di `docs/screenshots/README.md`)
 - Laporan: `docs/laporan.pdf` (sumber `docs/laporan.html`)
@@ -256,3 +400,4 @@ Contoh response `GET /api/anime?tipe=TV&tahun=2023&per_page=1`:
 - Penjelasan peran C (Database + Integrasi API) + tanya jawab presentasi: `docs/PENJELASAN_PERAN_C.md` (versi PDF: `docs/PENJELASAN_PERAN_C.pdf`)
 - Penjelasan kode peran C baris per baris: `docs/PENJELASAN_KODE_PERAN_C.md` (versi PDF: `docs/PENJELASAN_KODE_PERAN_C.pdf`)
 - Catatan tim, operasional, deploy, dan troubleshooting: `docs/CATATAN_TIM.md`
+- Handoff status pengerjaan: `HANDOFF_CLAUDE.md`

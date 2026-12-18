@@ -237,13 +237,13 @@ Eager loading: `AnimeController::myList` & `home` (`with('anime')` di UserAnime)
 | GET | `/admin/pengguna` | `admin.pengguna` | `AdminController@pengguna` |
 | DELETE | `/admin/pengguna/{user}` | `admin.pengguna.hapus` | `AdminController@hapusPengguna` |
 
-### REST API (prefix `/api`, tanpa login)
-| Method | URI | Handler | Keterangan |
-|---|---|---|---|
-| GET | `/api/anime` | `AnimeApiController@index` | JSON `AnimeResource::collection`, paginasi. Query: `q` (judul/judul_alternatif LIKE), `genre` (LIKE `%genre%`), `per_page` (default 20, clamp 1-100). Urut `judul` ASC. |
-| GET | `/api/anime/{anime}` | `AnimeApiController@show` | Satu anime + `ulasan.user`; tidak ada -> 404 JSON |
+### REST API (prefix `/api`, tanpa login, read-only, throttle 60/menit per IP)
+| Method | URI | Name | Handler | Keterangan |
+|---|---|---|---|---|
+| GET | `/api/anime` | `api.anime.index` | `AnimeApiController@index` | JSON `AnimeResource::collection`, paginasi. Query: `q` (judul/judul_alternatif LIKE), `genre` (LIKE `%genre%`), `tipe`, `tahun`, `status_tayang`, `per_page` (default 20, clamp 1-100; non-angka -> 20), `page`. Urut `judul` ASC. Relasi `ulasan` tidak dimuat di daftar. |
+| GET | `/api/anime/{anime}` | `api.anime.show` | `AnimeApiController@show` | Satu anime + `ulasan.user`; `{anime}` harus angka (`whereNumber`); tidak ada -> 404 JSON `{"message":"Anime tidak ditemukan."}` |
 
-Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, status_tayang, musim, studio, genre, genre_list, skor (float|null), episode, sinopsis, poster_url, trailer_youtube_id, ulasan[], created_at`. `UlasanResource`: `id, rating, tanggal_tonton, komentar, foto_hasil_url, pengguna (nama), created_at`.
+Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, status_tayang, musim, studio, genre, genre_list, skor (float|null), episode, sinopsis, poster_url, trailer_youtube_id, created_at`, plus `ulasan[]` hanya saat relasi dimuat (endpoint detail). `UlasanResource`: `id, rating, tanggal_tonton, komentar, foto_hasil_url, pengguna (nama), created_at`. Detail kontrak & contoh JSON: `docs/API.md`.
 
 **Urutan route penting**: `/my-list`, `/anime/create`, `/anime/cari-jikan`, `/anime/{anime}/edit` harus tetap di atas `/anime/{anime}`.
 
@@ -256,9 +256,8 @@ Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, 
 - `index(Request, AnimeApiService $api)`: Catalog. Bila `config('services.auto_catalog')` true: dengan `q` -> `$api->cari($q)` lalu `simpanKatalog()` (jika API gagal `null`, set `$apiError` untuk pesan ramah); tanpa `q` -> `katalogMusimBerjalan($api)` auto-sync. Query master: filter `q` (LIKE judul/judul_alternatif), `genre` (4 pola LIKE string koma), `tipe`, `status_tayang`, `musim`, `tahun`; sort `skor` (default), `judul`, `tahun`, `baru`; paginasi 24. Pilihan filter (`optsTipe`, `optsStatus`, `optsTahun`, `optsMusim`) dari distinct DB. `genres` di-cache `anime.genres` 600 detik dari semua genre master. `daftarIds` = anime_id yang sudah ada di `user_anime` user login (untuk status tombol +).
 - `show(Anime $anime, AnimeApiService $api)`: `load(['ulasan.user'])`; `myEntry` = entri `user_anime` milik user login (null bagi guest); `rank` = posisi skor global (`Anime::where('skor','>',...)->count()+1`); `detail` = `$api->detailTambahan($anime->mal_id, $anime->episode)` bila `auto_catalog` true (karakter + daftar episode, cache 6 jam; gagal total cache 10 menit), selain itu episode dibangkitkan dari `episode`; `related` = 4 anime lain bergenre sama (fallback skor tertinggi).
 - `myList(Request)`: entri `UserAnime` milik user login (`with('anime')`), filter `?status=` (salah satu `UserAnime::STATUSES`), pencarian `?q=` (judul anime LIKE), sort `?sort=` (`skor` default, `judul`, `progres`, `baru`), paginasi 18; 8 stat: total, sedang, selesai, belum, ditunda, dibatalkan, rata-rata skor pribadi, total episode ditonton; kirim juga `statusLabels`.
-- `create()`: form master (view `anime.create`, `_form`).
-- `store()`: validasi master (`judul` wajib dst.), upload poster ke `posters/` disk public lalu `poster_url = asset('storage/'.$path)`, `Anime::create`, `Cache::forget('anime.genres')`, redirect `/anivibe` flash sukses.
-- `edit/update/destroy`: `Gate::authorize('kelola-anime', $anime)` (hanya admin). Update menghapus file poster lama bila URL diawali `asset('storage/')`, `Cache::forget('anime.genres')`. Destroy menghapus file poster + record (ulasan & user_anime ikut terhapus cascade).
+- `create/store`: `Gate::authorize('kelola-anime', new Anime)` (hanya admin, sama seperti edit/update/destroy). `create()` menampilkan form master (view `anime.create`, `_form`). `store()`: validasi master (`judul` wajib dst.), upload poster diproses `App\Support\BerkasPublik::simpan(..., 'posters')` lalu `poster_url = BerkasPublik::url($path)` (= `asset('storage/posters/<hash>.<ext>')`), `Anime::create`, `Cache::forget('anime.genres')`, redirect `/anivibe` flash sukses.
+- `edit/update/destroy`: `Gate::authorize('kelola-anime', $anime)` (hanya admin). `update()` menyimpan poster baru dulu, `Anime::update`, lalu `BerkasPublik::hapusUrl($posterLama, 'posters')` (hanya bila URL menunjuk storage aplikasi: host cocok + path `/storage/posters/...`; URL remote tidak disentuh). `Cache::forget('anime.genres')`. `destroy()` memakai `BerkasPublik::hapusUrl()` sebelum menghapus record (ulasan & user_anime ikut terhapus cascade). Helper: `app/Support/BerkasPublik.php`.
 - `tambahKeDaftar(Request, Anime $anime)`: validasi `status` (in STATUSES), `episode_ditonton` 0-10000 nullable, `skor` 0-10 nullable, `favorit` boolean, `catatan` nullable; `UserAnime::firstOrNew(user_id, anime_id)`; clamp episode ke `$anime->episode`; auto status: penuh -> `Selesai`, progres > 0 dari `Belum ditonton` -> `Sedang ditonton`; simpan; redirect back flash sukses.
 - `hapusDariDaftar(Request, Anime $anime)`: hapus baris `user_anime` milik user untuk anime tsb; flash sukses/gagal; data master `anime` tidak tersentuh.
 - `toggleFavorit(Anime $anime)`: `UserAnime::firstOrNew(user_id, anime_id)`; balik `favorit` (baris baru default status `Belum ditonton`); JSON `{favorit}`.
@@ -270,8 +269,8 @@ Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, 
   - `validatedData()`: aturan + pesan Bahasa Indonesia (judul, judul_alternatif, tahun, genre, skor, episode, sinopsis, poster_url, poster_file image mimes jpg/jpeg/png/webp max 2048, trailer_youtube_id regex `^[A-Za-z0-9_-]*$`).
 
 ### UlasanController
-- `store(Request, Anime $anime)`: rating 1-10 wajib, tanggal opsional, komentar maks 1000, foto jpg/jpeg/png/webp maks 2 MB -> simpan ke `ulasan/` disk public (path relatif). Redirect `anime.show`.
-- `edit/update/destroy`: Gate `kelola-ulasan` (pemilik atau admin). Ganti/hapus foto menghapus file lama dari disk `public`.
+- `store(Request, Anime $anime)`: rating 1-10 wajib, tanggal opsional, komentar maks 1000, foto `file`+`image`+mimes jpg/jpeg/png/webp maks 2 MB (0 byte ditolak) -> simpan ke `ulasan/` disk public via `BerkasPublik::simpan()` (path relatif). Redirect `anime.show`.
+- `edit/update/destroy`: Gate `kelola-ulasan` (pemilik atau admin). `update()` menyimpan foto baru dulu, update model, lalu `BerkasPublik::hapusPath($fotoLama, 'ulasan')`; `destroy()` memakai helper yang sama.
 
 ### AuthController
 - `register`: validasi name, email unik, password min 8 + confirmed; role selalu `user`; langsung login.
@@ -283,7 +282,9 @@ Format item `AnimeResource`: `id, mal_id, judul, judul_alternatif, tahun, tipe, 
 - `hapusPengguna`: tidak boleh hapus diri sendiri (flash error); user dihapus -> `user_anime` & `ulasan` ikut terhapus cascade; data master `anime` tetap.
 
 ### AnimeApiController (`app/Http/Controllers/Api/`)
-- Read-only, tanpa auth. Query `q`, `genre`, `tipe`, `tahun`, `status_tayang`, `per_page`; `show` memuat `ulasan.user`.
+- Read-only, tanpa auth, di bawah middleware `throttle:60,1` (60 req/menit per IP; lewat batas -> 429 JSON + `Retry-After`).
+- `index`: query `q`, `genre`, `tipe`, `tahun`, `status_tayang`, `per_page` (clamp 1-100, non-angka -> 20); tidak eager-load `ulasan` sehingga item daftar tanpa relasi itu.
+- `show(int|string $anime)`: `Anime::with(['ulasan.user'])->find($anime)`; null -> `{"message":"Anime tidak ditemukan."}` 404. Route memakai `whereNumber('anime')`.
 
 ---
 
@@ -412,7 +413,7 @@ Konfigurasi di `.env` -> `config/services.php`: `JIKAN_URL` (default `https://ap
 | `/admin/pengguna` + hapus pengguna | tidak (403) | ya |
 
 - Di view: tombol Edit/Hapus master di detail hanya dirender dalam `@can('kelola-anime', $anime)`; tombol Edit/Hapus ulasan dalam `@can('kelola-ulasan', $u)`; bagian personal Home hanya di `@auth`; menu My List & tombol `+` Catalog hanya untuk `@auth`.
-- Catatan: halaman `GET /anime/create` dibuka untuk semua user login (hanya form, tidak mengubah data); `POST /anime` memanggil `Gate::authorize('kelola-anime')` sehingga user biasa mendapat 403.
+- Catatan: `GET /anime/create` dan `POST /anime` memanggil `Gate::authorize('kelola-anime')`, jadi user biasa dan tamu mendapat 403/redirect.
 
 ---
 
@@ -440,7 +441,7 @@ DEMO_PASSWORD=
 ```
 - `config/services.php` punya key `jikan`, `anilist`, `auto_catalog` (`env('AUTO_CATALOG', true)`).
 - `.env` lokal tidak perlu `AUTO_CATALOG` (default true). Di `phpunit.xml` diset `AUTO_CATALOG=false`.
-- `AnimeController::hapusPosterLama()` mencocokkan prefix `asset('storage/')`; jika `APP_URL` berubah setelah poster diupload, file lama mungkin tidak terhapus (perilaku kode saat ini).
+- `App\Support\BerkasPublik` (pengganti `AnimeController::hapusPosterLama()` lama): penghapusan hanya menyentuh file di folder `posters/` atau `ulasan/` yang URL/path-nya milik storage aplikasi (host cocok dengan `APP_URL`/host request); URL remote dan path traversal diabaikan.
 - Production (Railway) memakai variabel yang sama + `MYSQLHOST/MYSQLPORT/MYSQLDATABASE/MYSQLUSER/MYSQLPASSWORD`, `PORT`, `APP_KEY`. `.env` tidak di-commit (repo public).
 
 ---
@@ -454,7 +455,7 @@ DEMO_PASSWORD=
 
 ### Deploy Docker & Railway (`Dockerfile`, `docker/entrypoint.sh`, `railway.json`)
 - Multi-stage: `composer:2` install `--no-dev`, lalu `php:8.3-apache` + ekstensi `pdo_mysql`, `mbstring`, `curl`; Apache `mpm_prefork`, docroot `/var/www/html/public`.
-- `docker/entrypoint.sh`: petakan `MYSQL*` -> `DB_*`; generate `APP_KEY` bila kosong; set port Apache; `migrate --force` retry 10x; seed bila `SEED_DEMO=true`; `anime:import-katalog` (skip bila katalog ada); `storage:link`, cache config/route/view, chown; `exec apache2-foreground`.
+- `docker/entrypoint.sh`: petakan `MYSQL*` -> `DB_*`; wajibkan `APP_KEY` dari Railway Variables (exit 1 bila kosong, tidak generate ulang); set port Apache; `migrate --force` retry 10x; `storage:link --force`; cache config/route/view; chown; `exec apache2-foreground`. Tidak ada seeder demo otomatis, `anime:import-katalog`, atau `migrate:fresh`. Volume disarankan di `/var/www/html/storage/app/public`. Panduan lengkap: `docs/DEPLOY_RAILWAY.md`.
 - `railway.json`: builder `DOCKERFILE`, healthcheck `/up`, restart on failure (maks 3). Auto-deploy tiap push ke `main`.
 - Disarankan volume di `/var/www/html/storage/app/public` agar upload tidak hilang saat redeploy.
 - URL production: `https://anivibe.up.railway.app`.
@@ -464,13 +465,15 @@ DEMO_PASSWORD=
 
 ## 12. Test
 
-`php artisan test` (PHPUnit 11; `phpunit.xml`: SQLite `:memory:`, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `SESSION_DRIVER=array`, `FILESYSTEM_DISK=local`). Total **72 test, 360 assertion — semua lulus**.
+`php artisan test` (PHPUnit 11; `phpunit.xml`: SQLite `:memory:`, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `SESSION_DRIVER=array`, `FILESYSTEM_DISK=local`). Total **102 test, 608 assertion — semua lulus**. CI: `.github/workflows/ci.yml` job `tests` + `lint` (Pint file bagian E).
 
 | File | Isi |
 |---|---|
 | `tests/Feature/FigmaDesainTest.php` (8) | komponen Home Figma (hero slider, In Season, Top Anime, CTA, footer), filter + urutan katalog, detail (Episodes/Related), My List label Inggris + filter q/status, `detailTambahan` Jikan/AniList/generate + cache, normalisasi metadata baru, halaman statis + auth baru + field resource API baru |
 | `tests/Feature/AnimeCrudTest.php` (9) | index katalog, admin tambah anime, validasi judul/skor, admin edit+hapus, upload poster (sukses & bukan gambar), tulis ulasan + foto, validasi rating, detail menampilkan ulasan |
-| `tests/Feature/ApiTest.php` (5) | API index 200 + data, show 200, show 404, filter `q`, filter `genre` |
+| `tests/Feature/ApiTest.php` (12) | API index 200 + data, show 200, show 404 pesan Indonesia, id bukan angka 404, filter `q`, filter `genre`, hasil kosong 200, pagination meta/links, clamp `per_page` (1-100, non-angka default 20), index tanpa `ulasan` & tanpa field sensitif, detail dengan ulasan + `foto_hasil_url` tanpa field sensitif, throttle 60/menit -> 429 |
+| `tests/Feature/UploadBerkasTest.php` (11) | upload poster (nama hash 40 char, disk public, WebP, terlalu besar, file kosong), tipe salah, ganti poster menghapus file lama, URL remote tidak dihapus, hapus anime URL remote, tamu/user biasa 403, ganti & hapus foto ulasan, foto terlalu besar/tipe salah |
+| `tests/Unit/BerkasPublikTest.php` (3) | parsing URL storage aplikasi, tolak host remote/folder lain/traversal, validasi path (backslash, folder salah) |
 | `tests/Feature/AuthTest.php` (7) | register, validasi email duplikat/password, login+logout, kredensial salah, tamu diarahkan ke login, error validasi & split layout halaman auth, pesan kredensial salah di login |
 | `tests/Feature/BugFixTest.php` (3) | hapus anime menghapus file poster, cache genre diperbarui setelah tambah/edit, phpunit memakai cache array |
 | `tests/Feature/JikanTest.php` (9) | normalisasi Jikan, tolak item tanpa mal_id/judul, tolak Hentai/Ecchi, 502 saat API gagal, cari Jikan hasil, fallback AniList, Jikan utama tidak memanggil AniList, normalisasi AniList, tolak item AniList tanpa judul |
