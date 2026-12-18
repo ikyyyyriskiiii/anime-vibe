@@ -6,7 +6,7 @@
       if (!input) return;
       var tampil = input.type === 'password';
       input.type = tampil ? 'text' : 'password';
-      btn.setAttribute('aria-label', tampil ? 'Hide password' : 'Show password');
+      btn.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
       btn.classList.toggle('is-open', tampil);
     });
   });

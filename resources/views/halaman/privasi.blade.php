@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy Policy — AniVibe')
+@section('title', 'Kebijakan Privasi — AniVibe')
 
 @section('content')
     <div class="container page-narrow">
         <header class="page-head" data-reveal>
-            <h1 class="page-title">Privacy Policy</h1>
+            <h1 class="page-title">Kebijakan Privasi</h1>
             <p class="page-subtitle">Bagaimana AniVibe menangani datamu.</p>
         </header>
 
@@ -17,9 +17,9 @@
             <p>Data pribadi hanya digunakan untuk menampilkan daftar dan progresmu di AniVibe. Data katalog anime bersumber dari Jikan API (MyAnimeList) dengan cadangan AniList dan disimpan sebagai cache lokal.</p>
 
             <h2>Keamanan</h2>
-            <p>Kata sandi di-hash dan tidak pernah ditampilkan dalam bentuk asli. Kamu dapat menghapus anime dari My List kapan saja.</p>
+            <p>Kata sandi di-hash dan tidak pernah ditampilkan dalam bentuk asli. Kamu dapat menghapus anime dari Daftar Saya kapan saja.</p>
 
-            <a class="btn btn-secondary" href="{{ route('home') }}">Back to Home</a>
+            <a class="btn btn-secondary" href="{{ route('home') }}">Kembali ke Beranda</a>
         </div>
     </div>
 @endsection

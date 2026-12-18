@@ -178,7 +178,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 - Est: 1 jam
 
 #### `A-4` Tetapkan daftar label bahasa UI final (P1-04)
-- Status: `[x] SELESAI` — keputusan: semua teks UI bahasa Inggris; tabel label lengkap ada di bagian 8 dan `docs/SPESIFIKASI_DESAIN_A.md`
+- Status: `[x] SELESAI` — revisi: semua teks UI bahasa Indonesia (istilah teknis seperti format/musim/genre tetap Inggris); tabel label di bagian 8 dan `docs/SPESIFIKASI_DESAIN_A.md`
 - Depends: -
 - File / output: tabel label final ditulis di dokumen ini (bagian bawah) atau Figma
 - Kerjakan: desain memakai bahasa Inggris (Watching, Episodes, Synopsis), tapi masih ada teks Indonesia: "Ulasan", "Lanjut menonton", "Favorit", "Catatan", "Tidak ada anime ditemukan", flash "Berhasil masuk.", "Berhasil keluar.", "Disimpan ke My List.", dll. Tentukan label final untuk tiap teks (Inggris semua, atau Indonesia semua untuk halaman tertentu).
@@ -272,7 +272,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 2 jam
 
 #### `B-7` Terapkan label bahasa UI final (P1-04)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (semua label view, JS, dan teks terkait sudah bahasa Indonesia; istilah teknis tetap Inggris)
 - Depends: `A-4`
 - File: semua `resources/views/` yang terdampak, `tests/Feature/` yang mengecek teks
 - Kerjakan: ikuti tabel label final dari A-4. Jangan ubah nilai DB / konstanta status di PHP; ini hanya teks tampilan.
@@ -432,7 +432,7 @@ Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can
 - Est: 3 jam
 
 #### `D-8` Terapkan label bahasa di controller/flash (P1-04)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (flash & pesan validasi controller sudah bahasa Indonesia)
 - Depends: `A-4`
 - File: `app/Http/Controllers/` (pesan flash & validasi), `tests/Feature/`
 - Kerjakan: sesuaikan pesan flash/pesan validasi yang terdampak keputusan label A-4. Status DB tetap Bahasa Indonesia; `UserAnime::STATUS_LABELS` tetap sumber label Inggris.
@@ -594,18 +594,23 @@ Kalau tim memakai GitHub Issues: judul issue `[ID] Judul task` (mis. `[C-1] Gabu
 
 ### Tabel label bahasa final (diisi oleh A-4)
 
-Keputusan A-4: **semua teks tampilan memakai bahasa Inggris** (mengikuti Figma & `docs/DESIGN.md`).
-Nilai status di database tidak diubah; hanya label tampilannya. Daftar lengkap (termasuk flash & pesan
-validasi) ada di `docs/SPESIFIKASI_DESAIN_A.md` bagian A-4.
+Revisi keputusan A-4 (18 Des 2026): **semua teks tampilan memakai bahasa Indonesia**, istilah teknis
+(user/role, genre, format TV/Movie/ONA/OVA/Special, musim Winter/Spring/Summer/Fall, episode, nama API)
+tetap bahasa Inggris. Status tayang tampil sebagai Sedang Tayang / Selesai / Akan Datang.
+Daftar lengkap ada di `docs/SPESIFIKASI_DESAIN_A.md` bagian A-4.
 
-| Lokasi | Teks sekarang | Keputusan final |
+| Lokasi | Teks lama | Keputusan final |
 |---|---|---|
-| Halaman detail, judul seksi ulasan | Ulasan | Reviews |
-| Beranda auth, judul panel | Lanjut menonton / Favorit | Continue Watching / Favorites |
-| Detail, seksi catatan | Catatan | Notes |
-| Flash login/logout | Berhasil masuk. / Berhasil keluar. | Signed in. / Signed out. |
-| Flash My List | Disimpan ke My List. / Anime dihapus dari My List. | Saved to My List. / Removed from My List. |
-| Empty state catalog | Tidak ada anime ditemukan | No anime found |
-| Halaman statis (`/privasi`, `/ketentuan`, `/lupa-sandi`) | campur Indonesia/Inggris | Isi diterjemahkan ke Inggris; judul sudah Inggris |
-| Form & tombol (Simpan, Batal, Hapus, dll.) | Indonesia | Save, Cancel, Delete, dst. (lihat tabel lengkap) |
-| Pesan validasi & flash controller | Indonesia | Inggris (lihat tabel lengkap) |
+| Navigasi | Popular / Seasonal / Upcoming / Top Airing / My List | Populer / Musim / Akan Datang / Sedang Tayang / Daftar Saya |
+| Menu akun | Profile / Add Anime / Sign out | Profil / Tambah Anime / Keluar |
+| Halaman detail | Synopsis / Characters / Episodes / Reviews / Related Anime | Sinopsis / Karakter / Episode / Ulasan / Anime Terkait |
+| Beranda (user login) | Continue Watching / Favorites | Lanjut Menonton / Favorit |
+| Status daftar | Watching / Completed / Planning / On Hold / Dropped | Sedang ditonton / Selesai / Belum ditonton / Ditunda / Dibatalkan |
+| Status tayang | Airing / Finished / Upcoming | Sedang Tayang / Selesai / Akan Datang (nilai DB tidak berubah) |
+| Modal Add to List | Add to My List / Save to List / Cancel / Mark as favorite | Tambah ke Daftar Saya / Simpan ke Daftar / Batal / Tandai sebagai favorit |
+| Halaman auth | Welcome back / Sign in / Create account / Remember me / Forgot password? | Selamat datang kembali / Masuk / Buat akun / Ingat saya / Lupa kata sandi? |
+| Label sort | Sort: Popularity / Title / Year / Newest | Urutkan: Populer / Judul / Tahun / Terbaru |
+| Flash login/logout | Berhasil masuk. / Berhasil keluar. | tetap (sudah Indonesia) |
+| Flash My List | Disimpan ke My List. | Disimpan ke Daftar Saya. |
+| Empty state & error | - | Seluruh halaman error, empty state, `/privasi`, `/ketentuan` berbahasa Indonesia |
+| Pesan validasi | - | Bahasa Indonesia di semua controller |

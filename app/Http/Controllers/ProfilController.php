@@ -21,11 +21,11 @@ class ProfilController extends Controller
             'password_lama' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
-            'name.required' => 'Name is required.',
-            'password_lama.required_with' => 'Enter your current password to set a new one.',
-            'password_lama.current_password' => 'Current password is incorrect.',
-            'password.min' => 'New password must be at least 8 characters.',
-            'password.confirmed' => 'New password confirmation does not match.',
+            'name.required' => 'Nama wajib diisi.',
+            'password_lama.required_with' => 'Kata sandi lama wajib diisi untuk mengganti kata sandi.',
+            'password_lama.current_password' => 'Kata sandi lama tidak cocok.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
         $user = $request->user();
@@ -35,6 +35,6 @@ class ProfilController extends Controller
         }
         $user->save();
 
-        return back()->with('success', 'Profile updated.');
+        return back()->with('success', 'Profil diperbarui.');
     }
 }

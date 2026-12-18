@@ -56,10 +56,10 @@
                     <button type="submit" class="btn btn-primary btn-block">Kirim Tautan Reset</button>
                 </form>
 
-                <p class="auth-foot">Ingat kata sandi? <a class="auth-link" href="{{ route('login') }}">Sign in</a></p>
+                <p class="auth-foot">Ingat kata sandi? <a class="auth-link" href="{{ route('login') }}">Masuk</a></p>
             </div>
 
-            <p class="auth-copyright">&copy; {{ date('Y') }} AniVibe. All rights reserved.</p>
+            <p class="auth-copyright">&copy; {{ date('Y') }} AniVibe. Hak cipta dilindungi.</p>
         </section>
 
         <aside class="auth-visual" aria-hidden="true">
@@ -72,12 +72,12 @@
             @endforeach
 
             <div class="auth-quote">
-                <p class="auth-quote-eyebrow">ACCOUNT RECOVERY</p>
-                <p class="auth-quote-title">Reset your password,<br>get back to your list</p>
+                <p class="auth-quote-eyebrow">PEMULIHAN AKUN</p>
+                <p class="auth-quote-title">Atur ulang kata sandimu,<br>kembali ke daftarmu</p>
                 <div class="auth-stats">
                     <div><strong>{{ number_format($totalAnime) }}</strong><span>ANIME</span></div>
-                    <div><strong>{{ number_format($totalGenre) }}</strong><span>GENRES</span></div>
-                    <div><strong>100%</strong><span>FREE</span></div>
+                    <div><strong>{{ number_format($totalGenre) }}</strong><span>GENRE</span></div>
+                    <div><strong>100%</strong><span>GRATIS</span></div>
                 </div>
             </div>
         </aside>

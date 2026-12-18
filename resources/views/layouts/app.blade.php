@@ -40,31 +40,31 @@
             <div class="footer-top">
                 <div class="footer-brand">
                     <a class="brand-wordmark" href="{{ route('home') }}">AniVibe</a>
-                    <p>Your personal space to track, organize, and discover anime. Keep control of everything you watch.</p>
+                    <p>Ruang pribadimu untuk mencatat, mengatur, dan menemukan anime. Kendalikan semua yang kamu tonton.</p>
                 </div>
                 <div class="footer-columns">
                     <div class="footer-col">
-                        <h3>Browse</h3>
-                        <a href="{{ route('home') }}">Home</a>
-                        <a href="{{ route('anime.index') }}">Most Popular</a>
-                        <a href="{{ route('anime.index', ['musim' => $musimSekarang]) }}">Seasonal Anime</a>
-                        <a href="{{ route('anime.index', ['status_tayang' => 'Upcoming']) }}">Upcoming Anime</a>
-                        <a href="{{ route('anime.index', ['status_tayang' => 'Airing']) }}">Top Airing</a>
+                        <h3>Jelajahi</h3>
+                        <a href="{{ route('home') }}">Beranda</a>
+                        <a href="{{ route('anime.index') }}">Paling Populer</a>
+                        <a href="{{ route('anime.index', ['musim' => $musimSekarang]) }}">Anime Musim Ini</a>
+                        <a href="{{ route('anime.index', ['status_tayang' => 'Upcoming']) }}">Anime Akan Datang</a>
+                        <a href="{{ route('anime.index', ['status_tayang' => 'Airing']) }}">Sedang Tayang</a>
                     </div>
                     <div class="footer-col">
-                        <h3>Genres</h3>
+                        <h3>Genre</h3>
                         @foreach (['Action', 'Romance', 'Shounen', 'Sci-Fi', 'Fantasy'] as $g)
                             <a href="{{ route('anime.index', ['genre' => $g]) }}">{{ $g }}</a>
                         @endforeach
                     </div>
                     <div class="footer-col">
-                        <h3>Season {{ date('Y') }}</h3>
+                        <h3>Musim {{ date('Y') }}</h3>
                         @foreach (['winter' => 'Winter', 'spring' => 'Spring', 'summer' => 'Summer', 'fall' => 'Fall'] as $k => $v)
                             <a href="{{ route('anime.index', ['musim' => $k]) }}">{{ $v }}</a>
                         @endforeach
                     </div>
                     <div class="footer-col">
-                        <h3>Formats</h3>
+                        <h3>Format</h3>
                         @foreach (['ONA' => 'ONAs', 'OVA' => 'OVAs', 'Special' => 'Specials', 'Movie' => 'Movies'] as $k => $v)
                             <a href="{{ route('anime.index', ['tipe' => $k]) }}">{{ $v }}</a>
                         @endforeach
@@ -73,11 +73,11 @@
             </div>
             <div class="footer-divider"></div>
             <div class="footer-bottom">
-                <p>&copy; {{ date('Y') }} AniVibe. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} AniVibe. Hak cipta dilindungi.</p>
                 <div class="footer-legal">
                     <a href="https://docs.api.jikan.moe/" target="_blank" rel="noopener">Powered by Jikan API</a>
-                    <a href="{{ route('privasi') }}">Privacy Policy</a>
-                    <a href="{{ route('ketentuan') }}">Terms of Use</a>
+                    <a href="{{ route('privasi') }}">Kebijakan Privasi</a>
+                    <a href="{{ route('ketentuan') }}">Ketentuan Penggunaan</a>
                 </div>
             </div>
         </footer>

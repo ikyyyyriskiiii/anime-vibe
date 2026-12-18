@@ -68,22 +68,22 @@ class FigmaDesainTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('data-hero', false)
-            ->assertSee('IN SEASON')
+            ->assertSee('MUSIM INI')
             ->assertSee('Hero Pertama')
-            ->assertSee('Add to My List')
-            ->assertSee('View Detail')
-            ->assertSee('In Season')
-            ->assertSee('Top Anime')
-            ->assertSee('Weekly')
-            ->assertSee('Monthly')
+            ->assertSee('Tambah ke Daftar Saya')
+            ->assertSee('Lihat Detail')
+            ->assertSee('Musim Ini')
+            ->assertSee('Anime Teratas')
+            ->assertSee('Mingguan')
+            ->assertSee('Bulanan')
             ->assertSee('Top Satu')
-            ->assertSee('COMPLETELY FREE')
-            ->assertSee('Create free account')
-            ->assertSee('Most Popular')
+            ->assertSee('GRATIS SEPENUHNYA')
+            ->assertSee('Buat akun gratis')
+            ->assertSee('Paling Populer')
             ->assertSee('Powered by Jikan API')
-            ->assertSee('Privacy Policy')
-            ->assertSee('Terms of Use')
-            ->assertDontSee('Lanjut menonton')
+            ->assertSee('Kebijakan Privasi')
+            ->assertSee('Ketentuan Penggunaan')
+            ->assertDontSee('Lanjut Menonton')
             ->assertDontSee('Favorit');
     }
 
@@ -94,11 +94,11 @@ class FigmaDesainTest extends TestCase
 
         $this->get('/anivibe')
             ->assertOk()
-            ->assertSee('Most Popular')
+            ->assertSee('Paling Populer')
             ->assertSeeInOrder(['Skor Tinggi', 'Skor Rendah'])
-            ->assertSee('Showing 1&ndash;2 of 2 anime', false)
-            ->assertSee('Sort: Popularity')
-            ->assertSee('Updated from Jikan');
+            ->assertSee('Menampilkan 1&ndash;2 dari 2 anime', false)
+            ->assertSee('Urutkan: Populer')
+            ->assertSee('Diperbarui dari Jikan');
 
         $this->get('/anivibe?tipe=Movie')
             ->assertOk()
@@ -123,16 +123,16 @@ class FigmaDesainTest extends TestCase
         $this->get("/anime/{$anime->id}")
             ->assertOk()
             ->assertSee('Detail Uji')
-            ->assertSee('Synopsis')
-            ->assertSee('Episodes')
-            ->assertSee('View all episodes (8)')
+            ->assertSee('Sinopsis')
+            ->assertSee('Episode')
+            ->assertSee('Lihat semua episode (8)')
             ->assertSee('Episode 8')
-            ->assertSee('Related Anime')
+            ->assertSee('Anime Terkait')
             ->assertSee('Related Uji')
-            ->assertSee('Add to My List');
+            ->assertSee('Tambah ke Daftar Saya');
     }
 
-    public function test_my_list_menampilkan_label_inggris_dan_filter_pencarian(): void
+    public function test_my_list_menampilkan_label_indonesia_dan_filter_pencarian(): void
     {
         $user = $this->buatUser();
         $anime = $this->buatAnime(['judul' => 'Daftar Satu', 'skor' => 8.5, 'episode' => 12]);
@@ -156,16 +156,16 @@ class FigmaDesainTest extends TestCase
 
         $this->actingAs($user)->get('/my-list')
             ->assertOk()
-            ->assertSee('My List')
-            ->assertSee('Track everything you watch, your scores, and your progress.')
-            ->assertSee('Add Anime')
-            ->assertSee('WATCHING')
-            ->assertSee('Watching')
-            ->assertSee('Completed')
-            ->assertSee('Planning')
-            ->assertSee('EPISODES')
-            ->assertSee('Update progress')
-            ->assertSee('Showing 1&ndash;2 of 2 anime in your list', false)
+            ->assertSee('Daftar Saya')
+            ->assertSee('Lacak semua yang kamu tonton, skor, dan progresmu.')
+            ->assertSee('Tambah Anime')
+            ->assertSee('SEDANG DITONTON')
+            ->assertSee('Sedang ditonton')
+            ->assertSee('Selesai')
+            ->assertSee('Belum ditonton')
+            ->assertSee('EPISODE')
+            ->assertSee('Perbarui progres')
+            ->assertSee('Menampilkan 1&ndash;2 dari 2 anime di daftar kamu', false)
             ->assertSee('Daftar Satu')
             ->assertSee('Daftar Dua');
 
@@ -324,22 +324,22 @@ class FigmaDesainTest extends TestCase
 
     public function test_halaman_statis_auth_dan_resource_api_baru(): void
     {
-        $this->get('/privasi')->assertOk()->assertSee('Privacy Policy');
-        $this->get('/ketentuan')->assertOk()->assertSee('Terms of Use');
+        $this->get('/privasi')->assertOk()->assertSee('Kebijakan Privasi');
+        $this->get('/ketentuan')->assertOk()->assertSee('Ketentuan Penggunaan');
         $this->get('/lupa-sandi')->assertOk()->assertSee('Lupa Kata Sandi');
 
         $this->get('/masuk')
             ->assertOk()
-            ->assertSee('Welcome back')
-            ->assertSee('Forgot password?')
+            ->assertSee('Selamat datang kembali')
+            ->assertSee('Lupa kata sandi?')
             ->assertDontSee('Continue with Google');
 
         $this->get('/daftar')
             ->assertOk()
-            ->assertSee('Create account')
-            ->assertSee('Minimum 8 characters')
-            ->assertSee('Terms of Use')
-            ->assertSee('Privacy Policy');
+            ->assertSee('Buat akun')
+            ->assertSee('Minimal 8 karakter')
+            ->assertSee('Ketentuan Penggunaan')
+            ->assertSee('Kebijakan Privasi');
 
         $anime = $this->buatAnime(['judul' => 'Resource Uji', 'tipe' => 'Movie', 'studio' => 'Studio API']);
 

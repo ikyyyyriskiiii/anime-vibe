@@ -1,35 +1,35 @@
 @extends('layouts.app')
 
-@section('title', 'My List — AniVibe')
+@section('title', 'Daftar Saya — AniVibe')
 
 @section('content')
     <div class="container page-mylist">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}">Home</a>
+            <a href="{{ route('home') }}">Beranda</a>
             <span aria-hidden="true">/</span>
-            <span>My List</span>
+            <span>Daftar Saya</span>
         </nav>
 
         <header class="page-head page-head-row" data-reveal>
             <div>
-                <h1 class="page-title">My List</h1>
-                <p class="page-subtitle">Track everything you watch, your scores, and your progress.</p>
+                <h1 class="page-title">Daftar Saya</h1>
+                <p class="page-subtitle">Lacak semua yang kamu tonton, skor, dan progresmu.</p>
             </div>
             <a class="btn btn-primary" href="{{ route('anime.index') }}">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Add Anime
+                Tambah Anime
             </a>
         </header>
 
         <div class="ml-stats" data-reveal>
             <div class="ml-stat"><strong>{{ $stats['total'] }}</strong><span>TOTAL</span></div>
-            <div class="ml-stat"><strong>{{ $stats['sedang'] }}</strong><span>WATCHING</span></div>
-            <div class="ml-stat"><strong>{{ $stats['selesai'] }}</strong><span>COMPLETED</span></div>
-            <div class="ml-stat"><strong>{{ $stats['belum'] }}</strong><span>PLANNING</span></div>
-            <div class="ml-stat"><strong>{{ $stats['ditunda'] }}</strong><span>ON HOLD</span></div>
-            <div class="ml-stat"><strong>{{ $stats['dibatalkan'] }}</strong><span>DROPPED</span></div>
-            <div class="ml-stat"><strong>{{ $stats['skor'] !== null ? number_format((float) $stats['skor'], 2) : '-' }}</strong><span>MEAN SCORE</span></div>
-            <div class="ml-stat"><strong>{{ $stats['episode'] }}</strong><span>EPISODES</span></div>
+            <div class="ml-stat"><strong>{{ $stats['sedang'] }}</strong><span>SEDANG DITONTON</span></div>
+            <div class="ml-stat"><strong>{{ $stats['selesai'] }}</strong><span>SELESAI</span></div>
+            <div class="ml-stat"><strong>{{ $stats['belum'] }}</strong><span>BELUM DITONTON</span></div>
+            <div class="ml-stat"><strong>{{ $stats['ditunda'] }}</strong><span>DITUNDA</span></div>
+            <div class="ml-stat"><strong>{{ $stats['dibatalkan'] }}</strong><span>DIBATALKAN</span></div>
+            <div class="ml-stat"><strong>{{ $stats['skor'] !== null ? number_format((float) $stats['skor'], 2) : '-' }}</strong><span>RATA-RATA SKOR</span></div>
+            <div class="ml-stat"><strong>{{ $stats['episode'] }}</strong><span>EPISODE</span></div>
         </div>
 
         @php
@@ -43,12 +43,12 @@
                 }
                 return route('my-list', $params);
             };
-            $labelSort = ['skor' => 'Sort: Score', 'judul' => 'Sort: Title', 'progres' => 'Sort: Progress', 'baru' => 'Sort: Updated'][$sort] ?? 'Sort: Score';
+            $labelSort = ['skor' => 'Urutkan: Skor', 'judul' => 'Urutkan: Judul', 'progres' => 'Urutkan: Progres', 'baru' => 'Urutkan: Terbaru'][$sort] ?? 'Urutkan: Skor';
         @endphp
 
         <div class="ml-toolbar" data-reveal>
             <div class="ml-tabs">
-                <a class="ml-tab {{ $status === '' ? 'is-active' : '' }}" href="{{ route('my-list', array_filter(['q' => $q, 'sort' => $sort])) }}">All</a>
+                <a class="ml-tab {{ $status === '' ? 'is-active' : '' }}" href="{{ route('my-list', array_filter(['q' => $q, 'sort' => $sort])) }}">Semua</a>
                 @foreach (['Sedang ditonton', 'Selesai', 'Belum ditonton', 'Ditunda', 'Dibatalkan'] as $s)
                     <a class="ml-tab {{ $status === $s ? 'is-active' : '' }}" href="{{ route('my-list', array_filter(['status' => $s, 'q' => $q, 'sort' => $sort])) }}">{{ $statusLabels[$s] ?? $s }}</a>
                 @endforeach
@@ -56,7 +56,7 @@
             <div class="ml-tools">
                 <form class="toolbar-search toolbar-search-sm" role="search" method="GET" action="{{ route('my-list') }}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="search" name="q" value="{{ $q }}" placeholder="Search my list..." aria-label="Cari di My List">
+                    <input type="search" name="q" value="{{ $q }}" placeholder="Cari di daftar saya..." aria-label="Cari di Daftar Saya">
                     @if ($status !== '')
                         <input type="hidden" name="status" value="{{ $status }}">
                     @endif
@@ -70,7 +70,7 @@
                         <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </summary>
                     <div class="dropdown-menu dropdown-menu-right" role="menu">
-                        @foreach (['skor' => 'Sort: Score', 'judul' => 'Sort: Title', 'progres' => 'Sort: Progress', 'baru' => 'Sort: Updated'] as $val => $label)
+                        @foreach (['skor' => 'Urutkan: Skor', 'judul' => 'Urutkan: Judul', 'progres' => 'Urutkan: Progres', 'baru' => 'Urutkan: Terbaru'] as $val => $label)
                             <a class="dropdown-item {{ $sort === $val ? 'is-selected' : '' }}" href="{{ $urlList('sort', $val) }}">{{ $label }}</a>
                         @endforeach
                     </div>
@@ -80,9 +80,9 @@
 
         @if ($daftar->isEmpty())
             <div class="empty-panel" data-reveal>
-                <h2>My List masih kosong</h2>
-                <p>Tambahkan anime dari Catalog untuk mulai melacak progresmu.</p>
-                <a class="btn btn-primary" href="{{ route('anime.index') }}">Browse Anime</a>
+                <h2>Daftar Saya masih kosong</h2>
+                <p>Tambahkan anime dari Katalog untuk mulai melacak progresmu.</p>
+                <a class="btn btn-primary" href="{{ route('anime.index') }}">Jelajahi Anime</a>
             </div>
         @else
             <div class="ml-rows" data-reveal>
@@ -119,14 +119,14 @@
 
                         <div class="ml-progress">
                             <div class="ml-progress-top">
-                                <span class="ml-label">EPISODES</span>
+                                <span class="ml-label">EPISODE</span>
                                 <span class="ml-count"><span data-progress-text>{{ $ditonton }}</span> / {{ $totalEpisode > 0 ? $totalEpisode : '?' }}</span>
                             </div>
                             <div class="ml-bar"><span class="ml-fill" data-progress-fill style="width: {{ $persen }}%"></span></div>
                             <div class="ml-stepper">
                                 <button type="button" class="step-btn" data-step="-1" aria-label="Kurangi episode">-</button>
                                 <button type="button" class="step-btn" data-step="1" aria-label="Tambah episode">+</button>
-                                <span class="step-hint">Update progress</span>
+                                <span class="step-hint">Perbarui progres</span>
                             </div>
                         </div>
 
@@ -147,14 +147,14 @@
                             <span data-score-text>{{ $entri->skor !== null ? (int) round((float) $entri->skor) : '-' }}</span>
                         </div>
 
-                        <button type="button" class="ml-fav {{ $entri->favorit ? 'is-fav' : '' }}" data-fav aria-pressed="{{ $entri->favorit ? 'true' : 'false' }}" aria-label="Toggle favorit">
+                        <button type="button" class="ml-fav {{ $entri->favorit ? 'is-fav' : '' }}" data-fav aria-pressed="{{ $entri->favorit ? 'true' : 'false' }}" aria-label="Tandai favorit">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="{{ $entri->favorit ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                         </button>
 
-                        <form class="ml-remove" method="POST" action="{{ route('anime.daftar.hapus', $a) }}" onsubmit="return confirm('Remove {{ addslashes($a->judul) }} from My List?')">
+                        <form class="ml-remove" method="POST" action="{{ route('anime.daftar.hapus', $a) }}" onsubmit="return confirm('Hapus {{ addslashes($a->judul) }} dari Daftar Saya?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="ml-del" aria-label="Remove from My List" title="Remove from My List">
+                            <button type="submit" class="ml-del" aria-label="Hapus dari Daftar Saya" title="Hapus dari Daftar Saya">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                             </button>
                         </form>
@@ -165,7 +165,7 @@
             {{ $daftar->links() }}
 
             <p class="ml-footer-note">
-                Showing {{ $daftar->firstItem() ?? 0 }}&ndash;{{ $daftar->lastItem() ?? 0 }} of {{ $daftar->total() }} anime in your list
+                Menampilkan {{ $daftar->firstItem() ?? 0 }}&ndash;{{ $daftar->lastItem() ?? 0 }} dari {{ $daftar->total() }} anime di daftar kamu
             </p>
         @endif
     </div>

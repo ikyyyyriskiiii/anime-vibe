@@ -5,7 +5,7 @@
     $metaDetail = array_values(array_filter([
         $anime->studio,
         $anime->tahun,
-        $anime->episode ? $anime->episode . ' episodes' : null,
+        $anime->episode ? $anime->episode . ' episode' : null,
     ]));
     $episodes = $detail['episodes'] ?? [];
     $characters = $detail['characters'] ?? [];
@@ -44,13 +44,13 @@
             <div class="detail-info">
                 <div class="detail-badges">
                     @if ($rank)
-                        <span class="badge-rank">#{{ number_format($rank) }} RANKING</span>
+                        <span class="badge-rank">#{{ number_format($rank) }} PERINGKAT</span>
                     @endif
                     @if ($anime->tipe)
                         <span class="badge-format">{{ strtoupper($anime->tipe) }}</span>
                     @endif
                     @if ($anime->status_tayang)
-                        <span class="badge-status status-{{ strtolower($anime->status_tayang) }}">{{ strtoupper($anime->status_tayang) }}</span>
+                        <span class="badge-status status-{{ strtolower($anime->status_tayang) }}">{{ strtoupper(['Airing' => 'Sedang Tayang', 'Finished' => 'Selesai', 'Upcoming' => 'Akan Datang'][$anime->status_tayang] ?? $anime->status_tayang) }}</span>
                     @endif
                 </div>
 
@@ -97,20 +97,20 @@
                                 data-favorit="{{ $myEntry->favorit ? '1' : '' }}"
                                 data-catatan="{{ $myEntry->catatan }}"
                             @endif>
-                            {{ $myEntry ? 'Edit in My List' : 'Add to My List' }}
+                            {{ $myEntry ? 'Ubah di Daftar Saya' : 'Tambah ke Daftar Saya' }}
                         </button>
                     @else
-                        <a class="btn btn-primary" href="{{ route('login') }}">Add to My List</a>
+                        <a class="btn btn-primary" href="{{ route('login') }}">Tambah ke Daftar Saya</a>
                     @endauth
                     @if ($trailerTersedia)
-                        <a class="btn btn-secondary" href="#trailer">Watch Trailer</a>
+                        <a class="btn btn-secondary" href="#trailer">Tonton Trailer</a>
                     @endif
                     @can('kelola-anime', $anime)
-                        <a class="btn btn-ghost" href="{{ route('anime.edit', $anime) }}">Edit</a>
+                        <a class="btn btn-ghost" href="{{ route('anime.edit', $anime) }}">Ubah</a>
                         <form method="POST" action="{{ route('anime.destroy', $anime) }}" class="inline-form" onsubmit="return confirm('Hapus anime ini dari database?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Delete</button>
+                            <button type="submit" class="btn btn-danger">Hapus</button>
                         </form>
                     @endcan
                 </div>
@@ -122,14 +122,14 @@
         <div class="detail-main">
             @if ($anime->sinopsis)
                 <section class="detail-section" data-reveal>
-                    <h2 class="block-title">Synopsis</h2>
+                    <h2 class="block-title">Sinopsis</h2>
                     <p class="synopsis-text">{{ $anime->sinopsis }}</p>
                 </section>
             @endif
 
             @if ($characters !== [])
                 <section class="detail-section" data-reveal>
-                    <h2 class="block-title">Characters</h2>
+                    <h2 class="block-title">Karakter</h2>
                     <div class="char-grid">
                         @foreach ($characters as $karakter)
                             <div class="char-card">
@@ -152,10 +152,10 @@
             @if ($characters !== [] || $episodes !== [])
                 <section class="detail-section" data-reveal id="episodes">
                     <div class="block-head">
-                        <h2 class="block-title">Episodes</h2>
+                        <h2 class="block-title">Episode</h2>
                         @if (count($episodes) > 6)
                             <button type="button" class="link-arrow" data-episodes-toggle data-total="{{ count($episodes) }}">
-                                View all episodes ({{ count($episodes) }})
+                                Lihat semua episode ({{ count($episodes) }})
                             </button>
                         @endif
                     </div>
@@ -202,7 +202,7 @@
                     <h2 class="block-title">Ulasan ({{ $anime->ulasan->count() }})</h2>
                     @auth
                         @if ($ulasanPengguna)
-                            <a class="link-arrow" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Edit ulasanmu</a>
+                            <a class="link-arrow" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Ubah ulasanmu</a>
                         @else
                             <a class="link-arrow" href="{{ route('anime.show', $anime) }}#form-ulasan">Tulis ulasan</a>
                         @endif
@@ -213,7 +213,7 @@
                     @if ($ulasanPengguna)
                         <p class="panel panel-empty">
                             Anda sudah menulis ulasan untuk anime ini.
-                            <a class="auth-link" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Edit ulasan</a>
+                            <a class="auth-link" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Ubah ulasan</a>
                         </p>
                     @else
                         <form class="ulasan-form panel" id="form-ulasan" method="POST" action="{{ route('ulasan.store', $anime) }}">
@@ -251,7 +251,7 @@
                             </span>
                             @can('kelola-ulasan', $u)
                                 <div style="margin-left: auto; display: inline-flex; align-items: center; gap: 12px;">
-                                    <a href="{{ route('ulasan.edit', $u) }}" class="auth-link" style="font-size: 12px; font-weight: 600;">Edit</a>
+                                    <a href="{{ route('ulasan.edit', $u) }}" class="auth-link" style="font-size: 12px; font-weight: 600;">Ubah</a>
                                     <form method="POST" action="{{ route('ulasan.destroy', $u) }}" style="margin-left: 0;" onsubmit="return confirm('Hapus ulasan ini?')">
                                         @csrf
                                         @method('DELETE')
@@ -270,7 +270,7 @@
 
         @if ($related->isNotEmpty())
             <section class="detail-section detail-related" data-reveal>
-                <h2 class="block-title">Related Anime</h2>
+                <h2 class="block-title">Anime Terkait</h2>
                 <div class="cards-grid cards-grid-4">
                     @foreach ($related as $item)
                         @include('anime._card', ['item' => $item])

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Ulasan - AniVibe')
+@section('title', 'Ubah Ulasan - AniVibe')
 
 @section('content')
     <div class="container page-narrow">
@@ -8,7 +8,7 @@
             <div>
                 <a href="{{ route('anime.show', $ulasan->anime_id) }}" class="back-link">&larr; Kembali ke detail anime</a>
                 <span class="eyebrow-badge">Ulasan</span>
-                <h1>Edit ulasan</h1>
+                <h1>Ubah ulasan</h1>
             </div>
         </div>
 

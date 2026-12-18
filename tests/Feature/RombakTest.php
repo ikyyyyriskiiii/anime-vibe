@@ -29,7 +29,7 @@ class RombakTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertDontSee('Lanjut menonton')
+            ->assertDontSee('Lanjut Menonton')
             ->assertDontSee('Sedang ditonton')
             ->assertDontSee('Anime Pribadi')
             ->assertDontSee('Favorit');
@@ -47,7 +47,7 @@ class RombakTest extends TestCase
 
         $this->actingAs($a)->get('/')
             ->assertOk()
-            ->assertSee('Lanjut menonton')
+            ->assertSee('Lanjut Menonton')
             ->assertSee('Milik A')
             ->assertDontSee('Milik B');
     }

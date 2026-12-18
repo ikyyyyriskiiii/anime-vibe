@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'AniVibe — Track, Discover & Organize Anime')
+@section('title', 'AniVibe — Lacak, Temukan & Atur Anime')
 @section('meta-description', 'AniVibe — katalog, pencarian, dan daftar tontonan anime pribadimu dengan data dari MyAnimeList.')
 
 @push('head')
@@ -25,7 +25,7 @@
                     <div class="hero-grad-bottom" aria-hidden="true"></div>
                     <div class="hero-content">
                         <div class="hero-eyebrow">
-                            <span class="badge-soft">IN SEASON</span>
+                            <span class="badge-soft">MUSIM INI</span>
                             @if ($slide->skor !== null)
                                 <span class="hero-score">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--star)" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
@@ -43,7 +43,7 @@
                                 $metaHero = array_values(array_filter([
                                     $slide->studio,
                                     $slide->tahun,
-                                    $slide->episode ? $slide->episode . ' episodes' : null,
+                                    $slide->episode ? $slide->episode . ' episode' : null,
                                     $slide->tipe,
                                 ]));
                             @endphp
@@ -67,11 +67,11 @@
                                 <button type="button" class="btn btn-primary" data-add-anime
                                     data-id="{{ $slide->id }}" data-judul="{{ $slide->judul }}"
                                     data-tipe="{{ $slide->tipe }}" data-tahun="{{ $slide->tahun }}"
-                                    data-episode-total="{{ $slide->episode }}" data-poster="{{ $slide->poster_url }}">Add to My List</button>
+                                    data-episode-total="{{ $slide->episode }}" data-poster="{{ $slide->poster_url }}">Tambah ke Daftar Saya</button>
                             @else
-                                <a class="btn btn-primary" href="{{ route('login') }}">Add to My List</a>
+                                <a class="btn btn-primary" href="{{ route('login') }}">Tambah ke Daftar Saya</a>
                             @endauth
-                            <a class="btn btn-secondary" href="{{ route('anime.show', $slide) }}">View Detail</a>
+                            <a class="btn btn-secondary" href="{{ route('anime.show', $slide) }}">Lihat Detail</a>
                         </div>
                     </div>
                 </div>
@@ -87,11 +87,11 @@
     @else
         <section class="hero hero-kosong">
             <div class="hero-content">
-                <div class="hero-eyebrow"><span class="badge-soft">IN SEASON</span></div>
+                <div class="hero-eyebrow"><span class="badge-soft">MUSIM INI</span></div>
                 <h1 class="hero-title">AniVibe</h1>
-                <p class="hero-synopsis">Belum ada data anime musim berjalan. Coba buka Catalog atau muat ulang nanti.</p>
+                <p class="hero-synopsis">Belum ada data anime musim berjalan. Coba buka Katalog atau muat ulang nanti.</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="{{ route('anime.index') }}">Browse Catalog</a>
+                    <a class="btn btn-primary" href="{{ route('anime.index') }}">Jelajahi Katalog</a>
                 </div>
             </div>
         </section>
@@ -102,9 +102,9 @@
         <section class="section" data-reveal>
             <div class="container">
                 <div class="section-head">
-                    <h2 class="section-title">In Season</h2>
+                    <h2 class="section-title">Musim Ini</h2>
                     <a class="link-arrow" href="{{ route('anime.index', ['status_tayang' => 'Airing']) }}">
-                        View all
+                        Lihat semua
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                     </a>
                 </div>
@@ -122,10 +122,10 @@
         <section class="section section-top" data-reveal>
             <div class="container">
                 <div class="section-head section-head-tabs">
-                    <h2 class="section-title">Top Anime</h2>
+                    <h2 class="section-title">Anime Teratas</h2>
                     <div class="tabs" role="tablist" data-top-tabs>
-                        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-top-tab="weekly">Weekly</button>
-                        <button type="button" class="tab" role="tab" aria-selected="false" data-top-tab="monthly">Monthly</button>
+                        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-top-tab="weekly">Mingguan</button>
+                        <button type="button" class="tab" role="tab" aria-selected="false" data-top-tab="monthly">Bulanan</button>
                     </div>
                 </div>
 
@@ -177,25 +177,25 @@
         <section class="section section-personal" data-reveal>
             <div class="container">
                 <div class="section-head">
-                    <h2 class="section-title">My List</h2>
+                    <h2 class="section-title">Daftar Saya</h2>
                     <a class="link-arrow" href="{{ route('my-list') }}">
-                        My List
+                        Daftar Saya
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
                     </a>
                 </div>
 
                 <div class="stat-strip">
                     <div class="stat-cell"><strong>{{ $stats['total'] }}</strong><span>TOTAL</span></div>
-                    <div class="stat-cell"><strong>{{ $stats['sedang'] }}</strong><span>WATCHING</span></div>
-                    <div class="stat-cell"><strong>{{ $stats['selesai'] }}</strong><span>COMPLETED</span></div>
-                    <div class="stat-cell"><strong>{{ $stats['favorit'] }}</strong><span>FAVORITES</span></div>
-                    <div class="stat-cell"><strong>{{ $stats['episode'] }}</strong><span>EPISODES</span></div>
-                    <div class="stat-cell"><strong>{{ $stats['skor'] !== null ? number_format((float) $stats['skor'], 2) : '-' }}</strong><span>MEAN SCORE</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['sedang'] }}</strong><span>SEDANG DITONTON</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['selesai'] }}</strong><span>SELESAI</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['favorit'] }}</strong><span>FAVORIT</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['episode'] }}</strong><span>EPISODE</span></div>
+                    <div class="stat-cell"><strong>{{ $stats['skor'] !== null ? number_format((float) $stats['skor'], 2) : '-' }}</strong><span>RATA-RATA SKOR</span></div>
                 </div>
 
                 <div class="personal-grid">
                     <div class="panel">
-                        <h3 class="panel-title">Lanjut menonton</h3>
+                        <h3 class="panel-title">Lanjut Menonton</h3>
                         @if ($lanjut->isNotEmpty())
                             <div class="mini-list">
                                 @foreach ($lanjut as $entri)
@@ -250,12 +250,12 @@
         <section class="cta-section" data-reveal>
             <div class="container">
                 <div class="cta-card">
-                    <p class="cta-eyebrow">COMPLETELY FREE</p>
-                    <h2 class="cta-title">Track your progress,<br>organize your anime list</h2>
-                    <p class="cta-text">Keep track of everything you watch, your scores, and much more.</p>
+                    <p class="cta-eyebrow">GRATIS SEPENUHNYA</p>
+                    <h2 class="cta-title">Lacak progresmu,<br>atur daftar animemu</h2>
+                    <p class="cta-text">Catat semua yang kamu tonton, skormu, dan masih banyak lagi.</p>
                     <div class="cta-actions">
-                        <a class="btn btn-primary" href="{{ route('register') }}">Create free account</a>
-                        <a class="btn btn-secondary" href="{{ route('login') }}">Sign in</a>
+                        <a class="btn btn-primary" href="{{ route('register') }}">Buat akun gratis</a>
+                        <a class="btn btn-secondary" href="{{ route('login') }}">Masuk</a>
                     </div>
                 </div>
             </div>

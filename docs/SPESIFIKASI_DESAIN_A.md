@@ -113,73 +113,37 @@ catatan saat menandai anime tanpa pindah halaman.
 
 ## A-4 — Daftar label bahasa UI final (P1-04)
 
-### Keputusan
-**Bahasa Inggris untuk semua teks tampilan** (judul, tombol, label, empty state, flash/toast, pesan validasi),
-mengikuti layar Figma dan `docs/DESIGN.md` (label caps & tombol sudah Inggris). Bahasa Indonesia hanya tersisa
-di dokumen internal (README/docs) dan komentar kode. Status di database tidak diubah (nilai `Sedang ditonton`
-dst. tetap seperti di DB; yang diterjemahkan hanya label tampilan lewat `UserAnime::STATUS_LABELS`).
+### Keputusan (revisi 18 Des 2026)
+**Semua teks tampilan memakai bahasa Indonesia.** Istilah teknis tetap bahasa Inggris:
+- istilah "user" / "role", nama genre (Action, Romance, Shounen, Sci-Fi, Fantasy),
+  format (TV, Movie, OVA, ONA, Special), musim (Winter, Spring, Summer, Fall),
+  istilah episode, nama brand/API (AniVibe, Jikan, AniList, YouTube Trailer ID).
 
-### Peta label (dipakai `B-7` dan `D-8`)
-| Lokasi | Sekarang | Final |
-|---|---|---|
-| Detail — judul seksi ulasan | Ulasan (n) | Reviews (n) |
-| Detail — label form ulasan | Ulasan | Review |
-| Detail — placeholder komentar | Tulis pendapatmu... | Write your review... |
-| Detail — tombol kirim ulasan | Kirim | Post review |
-| Detail — link edit ulasan | Edit ulasanmu / Edit ulasan | Edit your review |
-| Detail — empty ulasan | Belum ada ulasan. Jadilah yang pertama menulis ulasan. | No reviews yet. Be the first to write one. |
-| Detail — fallback nama penulis | Pengguna | User |
-| Detail — judul seksi catatan | Catatan | Notes |
-| Detail — tombol hapus anime | Hapus | Delete |
-| Detail — tombol daftar/ubah | Add to My List / Edit in My List | (tetap, sudah Inggris) |
-| Detail — konfirmasi hapus | Hapus anime ini dari database? / Hapus ulasan ini? | Delete this anime from the database? / Delete this review? |
-| Beranda — panel user | Lanjut menonton | Continue Watching |
-| Beranda — panel user | Favorit | Favorites |
-| Beranda — empty panel | Belum ada yang sedang ditonton. / Belum ada favorit. | Nothing in progress yet. / No favorites yet. |
-| Beranda — hero kosong | Belum ada data anime musim berjalan. Coba buka Catalog atau muat ulang nanti. | No seasonal anime data yet. Try the Catalog or refresh later. |
-| Modal Add to List | Catatan pribadi (opsional) | Personal note (optional) |
-| Modal Add to List — label | NOTES | NOTES (tetap) |
-| My List — empty state | My List masih kosong | Your My List is empty |
-| My List — sub empty state | Tambahkan anime dari Catalog untuk mulai melacak progresmu. | Add anime from the Catalog to start tracking your progress. |
-| My List — aria search | Cari di My List | Search my list |
-| Katalog — empty state | Tidak ada anime ditemukan / Coba kata kunci lain atau reset filter. / Lihat semua anime | No anime found / Try another keyword or reset the filters. / Browse all anime |
-| Katalog — aria search | Cari anime di katalog | Search anime in catalog |
-| Katalog — sumber data | Updated from Jikan | (tetap) |
-| Navbar — aria search | Cari anime | Search anime |
-| Navbar — menu akun | My List / Profil / Add Anime / Pengguna / Sign out | My List / Profile / Add Anime / Users / Sign out |
-| Profil — judul & subjudul | Profil / Ubah nama tampilan dan kata sandi akun AniVibe kamu. | Profile / Update your display name and password. |
-| Profil — field | Nama / Kata sandi lama / Kata sandi baru / Ulangi kata sandi baru | Name / Current password / New password / Confirm new password |
-| Profil — tombol | Simpan / Batal | Save / Cancel |
-| Profil — eyebrow | Akun | ACCOUNT |
-| Profil — placeholder | Isi hanya jika ingin mengganti kata sandi / Minimal 8 karakter | Leave blank to keep your current password / Minimum 8 characters |
-| Form master anime | Tambah Anime / Edit Anime / Tambah data master anime baru ke katalog. / Simpan / Simpan Perubahan / Batal / Cari | Add Anime / Edit Anime / Add a new anime master record to the catalog. / Save / Save Changes / Cancel / Search |
-| Form master anime — label | Cari dari Jikan / MyAnimeList (cadangan AniList, isi otomatis) | Search from Jikan / MyAnimeList (AniList fallback, auto-fill) |
-| Form ulasan | Rating (1 - 10) / Tanggal tonton / Komentar / Foto hasil tonton (jpg/png/webp, maks 2 MB) / Batal / Perbarui | Rating (1 - 10) / Watch date / Comment / Watch photo (jpg/png/webp, max 2 MB) / Cancel / Update |
-| Halaman edit ulasan | Edit ulasan / Kembali ke detail anime / Ulasan / Perbarui | Edit review / Back to anime detail / REVIEW / Update |
-| Admin pengguna | Kelola pengguna / Halaman khusus admin. / Nama / Email / Role / My List / Ulasan / Aksi / Hapus / Akun Anda / Hapus pengguna ini? | Manage users / Admin only page. / Name / Email / Role / My List / Reviews / Actions / Delete / You / Delete this user? |
-| Auth — lupa sandi | Lupa Kata Sandi / Masukkan email akunmu untuk menerima tautan reset kata sandi. | Forgot Password / Enter your account email to receive a reset link. |
-| Auth — reset sandi | Reset Kata Sandi / Buat kata sandi baru untuk akun AniVibe kamu. / Simpan Kata Sandi | Reset Password / Create a new password for your AniVibe account. / Save Password |
-| Halaman statis | judul & isi campur Indonesia/Inggris | Terjemahkan isi `/privasi` dan `/ketentuan` ke Inggris; judul sudah Inggris (Privacy Policy, Terms of Use) |
-| Flash — login/logout | Berhasil masuk. / Berhasil keluar. | Signed in. / Signed out. |
-| Flash — register | Akun berhasil dibuat. Selamat datang! | Account created. Welcome! |
-| Flash — login gagal | Email atau kata sandi salah. | Wrong email or password. |
-| Flash — reset sandi | Kata sandi berhasil diperbarui. Silakan masuk. | Password updated. Please sign in. |
-| Flash — lupa sandi (email tak ada) | Kami tidak dapat menemukan pengguna dengan alamat email tersebut. | We can't find a user with that email address. |
-| Flash — token reset | Token reset kata sandi tidak valid atau sudah kedaluwarsa. | This password reset token is invalid or has expired. |
-| Flash — My List | Disimpan ke My List. / Anime dihapus dari My List. | Saved to My List. / Removed from My List. |
-| Flash — ulasan | Ulasan berhasil disimpan/diperbarui/dihapus. | Review saved/updated/deleted. |
-| Flash — ulasan ganda | Anda sudah menulis ulasan untuk anime ini. Silakan edit ulasan yang ada. | You have already reviewed this anime. Edit your existing review. |
-| Flash — master anime | Anime berhasil ditambahkan/diperbarui/dihapus. | Anime added/updated/deleted. |
-| Flash — admin | Pengguna berhasil dihapus. / Tidak dapat menghapus akun sendiri. | User deleted. / You can't delete your own account. |
-| Flash — profil | Profil diperbarui. | Profile updated. |
-| Pesan validasi (semua controller) | Nama wajib diisi. / Kata sandi minimal 8 karakter. / dst. | Required. / Password must be at least 8 characters. / dst. (pola sama, terjemahkan seluruh pesan di `AuthController`, `AnimeController`, `UlasanController`, `ProfilController`) |
-| Download gambar/sampul | (tidak ada) | (tidak ada) |
+Status tayang ditampilkan dalam bahasa Indonesia: `Airing` -> **Sedang Tayang**, `Finished` -> **Selesai**,
+`Upcoming` -> **Akan Datang** (nilai di database tetap `Airing`/`Finished`/`Upcoming`).
+Status daftar pribadi di database (`Sedang ditonton`, `Selesai`, `Belum ditonton`, `Ditunda`, `Dibatalkan`)
+langsung dipakai sebagai label tampilan.
 
-Catatan untuk B-7/D-8: jangan ubah nilai status DB (`Sedang ditonton`, `Selesai`, dst.), hanya teks tampilan.
-`resources/views/halaman/lupa-sandi.blade.php` tampaknya view lama yang tidak dipakai route (`/lupa-sandi`
-memakai `auth/forgot-password.blade.php`); boleh dihapus saat B-7 mengecek.
+### Label yang sudah diterapkan (B-7 + D-8)
+| Lokasi | Final |
+|---|---|
+| Navigasi utama | Populer, Musim, Akan Datang, Sedang Tayang, Daftar Saya |
+| Menu akun | Daftar Saya, Profil, Tambah Anime, Pengguna, Keluar; tamu: Masuk, Daftar |
+| Footer | Jelajahi, Genre, Musim {tahun}, Format, Kebijakan Privasi, Ketentuan Penggunaan, Hak cipta dilindungi |
+| Beranda | Musim Ini, Anime Teratas, Mingguan/Bulanan, Daftar Saya, Lanjut Menonton, Favorit, Tambah ke Daftar Saya, Lihat Detail, Jelajahi Katalog, GRATIS SEPENUHNYA, Buat akun gratis, Masuk |
+| Katalog | Paling Populer, Hasil Pencarian, Musim, Sedang Tayang, Akan Datang, Semua, Semua genre/tipe/status/musim/tahun, Tipe, Tahun, Urutkan: Populer/Judul/Tahun/Terbaru, Menampilkan X–Y dari Z anime, Diperbarui dari Jikan |
+| Detail | Sinopsis, Karakter, Episode, Lihat semua episode (n), Trailer, Catatan, Ulasan (n), Ubah ulasanmu, Tulis ulasan, Kirim, Anime Terkait, Tonton Trailer, Ubah/Hapus (admin), Tambah ke Daftar Saya / Ubah di Daftar Saya |
+| Daftar Saya | Daftar Saya, Tambah Anime, tab Semua + 5 status Indonesia, EPISODE, Perbarui progres, tandai favorit, hapus dari daftar, Menampilkan X–Y dari Z anime di daftar kamu |
+| Modal Add to List | Tambah ke Daftar Saya, STATUS, SKOR KAMU, EPISODE DITONTON, FAVORIT, CATATAN, Batal, Simpan ke Daftar |
+| Profil | Profil, Data Akun, Ganti Kata Sandi, Nama, Email tidak dapat diubah., Kata sandi lama, Kata sandi baru, Ulangi kata sandi baru, Simpan, Batal |
+| Form master anime | Tambah/Ubah Anime, Simpan, Simpan Perubahan, Batal, Cari, label lain tetap Indonesia |
+| Halaman auth | Selamat datang kembali, Belum punya akun? Daftar, Masuk, Daftar, Buat akun, Ingat saya, Lupa kata sandi?, KATA SANDI / NAMA LENGKAP / KONFIRMASI KATA SANDI, Saya setuju dengan Ketentuan Penggunaan dan Kebijakan Privasi, Simpan Kata Sandi, Kembali ke Masuk |
+| Halaman statis | Kebijakan Privasi, Ketentuan Penggunaan, Kembali ke Beranda |
+| Flash & validasi controller | Bahasa Indonesia (AuthController, AnimeController, UlasanController, AdminController, ProfilController) |
+| Label sort | Urutkan: Populer / Judul / Tahun / Terbaru (katalog); Urutkan: Skor / Judul / Progres / Terbaru (Daftar Saya) |
 
----
+Catatan: `resources/views/halaman/lupa-sandi.blade.php` tidak dipakai route (`/lupa-sandi` memakai
+`auth/forgot-password.blade.php`) dan teksnya sudah diselaraskan.
 
 ## A-5 — Audit aksesibilitas tampilan (P2-04)
 

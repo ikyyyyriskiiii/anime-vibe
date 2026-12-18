@@ -19,7 +19,7 @@
                     <th>Nama</th>
                     <th>Email</th>
                     <th>Role</th>
-                    <th>My List</th>
+                    <th>Daftar Saya</th>
                     <th>Ulasan</th>
                     <th>Aksi</th>
                 </tr>
@@ -40,7 +40,7 @@
                                     <button type="submit" class="btn btn-danger">Hapus</button>
                                 </form>
                             @else
-                                <span class="muted small">Akun Anda</span>
+                                <span class="muted small">Akun kamu</span>
                             @endif
                         </td>
                     </tr>

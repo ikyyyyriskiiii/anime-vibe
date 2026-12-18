@@ -161,33 +161,35 @@ class AnimeController extends Controller
     private function judulKatalog(string $q, string $status, string $musim, string $tipe, string $genre, string $tahun): array
     {
         if ($q !== '') {
-            return ['Search results', 'Results for "'.$q.'"'];
+            return ['Hasil Pencarian', 'Hasil untuk "'.$q.'"'];
         }
         if ($status === 'Airing') {
-            return ['Top Airing', 'Anime currently airing'];
+            return ['Sedang Tayang', 'Anime yang sedang tayang'];
         }
         if ($status === 'Upcoming') {
-            return ['Upcoming', 'Anime that have not aired yet'];
+            return ['Akan Datang', 'Anime yang belum tayang'];
         }
         if ($status !== '') {
-            return [$status, 'Anime with status '.$status];
+            $label = ['Finished' => 'Selesai'][$status] ?? $status;
+
+            return [$label, 'Anime berstatus '.$label];
         }
         if ($musim !== '') {
             $label = ucfirst($musim);
 
-            return ['Seasonal', $label.' season anime'];
+            return ['Musim', 'Anime musim '.$label];
         }
         if ($tipe !== '') {
-            return [$tipe.' Anime', 'Anime format '.$tipe];
+            return [$tipe.' Anime', 'Anime dengan format '.$tipe];
         }
         if ($genre !== '') {
-            return [$genre.' Anime', 'Anime with genre '.$genre];
+            return [$genre.' Anime', 'Anime bergenre '.$genre];
         }
         if ($tahun !== '') {
-            return ['Anime '.$tahun, 'Anime released in '.$tahun];
+            return ['Anime '.$tahun, 'Anime rilis tahun '.$tahun];
         }
 
-        return ['Most Popular', 'Most popular anime of all time'];
+        return ['Paling Populer', 'Anime paling populer sepanjang masa'];
     }
 
     public function show(Anime $anime, AnimeApiService $api): View
@@ -371,7 +373,7 @@ class AnimeController extends Controller
         }
         $entri->save();
 
-        return back()->with('success', 'Disimpan ke My List.');
+        return back()->with('success', 'Disimpan ke Daftar Saya.');
     }
 
     public function toggleFavorit(Anime $anime): JsonResponse
@@ -428,7 +430,7 @@ class AnimeController extends Controller
             ->where('anime_id', $anime->id)
             ->delete();
 
-        return back()->with($dihapus ? 'success' : 'error', $dihapus ? 'Anime dihapus dari My List.' : 'Anime tidak ada di My List.');
+        return back()->with($dihapus ? 'success' : 'error', $dihapus ? 'Anime dihapus dari Daftar Saya.' : 'Anime tidak ada di Daftar Saya.');
     }
 
     private function pesanApiGagal(): string

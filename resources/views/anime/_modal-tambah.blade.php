@@ -1,17 +1,17 @@
 @php
     $opsiStatus = [
-        'Sedang ditonton' => 'Watching',
-        'Selesai' => 'Completed',
-        'Belum ditonton' => 'Planning',
-        'Ditunda' => 'On Hold',
-        'Dibatalkan' => 'Dropped',
+        'Sedang ditonton' => 'Sedang ditonton',
+        'Selesai' => 'Selesai',
+        'Belum ditonton' => 'Belum ditonton',
+        'Ditunda' => 'Ditunda',
+        'Dibatalkan' => 'Dibatalkan',
     ];
 @endphp
 
 <div class="modal-overlay" id="add-modal" data-base="{{ url('/anime') }}" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
         <div class="modal-head">
-            <h2 class="modal-title" id="add-modal-title" data-modal-title>Add to My List</h2>
+            <h2 class="modal-title" id="add-modal-title" data-modal-title>Tambah ke Daftar Saya</h2>
             <button type="button" class="modal-close" data-modal-close aria-label="Tutup">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
@@ -46,7 +46,7 @@
             </div>
 
             <div class="modal-field">
-                <span class="modal-label">YOUR SCORE</span>
+                <span class="modal-label">SKOR KAMU</span>
                 <div class="score-grid" data-score-group>
                     @for ($i = 1; $i <= 10; $i++)
                         <button type="button" class="score-btn" data-score="{{ $i }}" aria-label="Skor {{ $i }}">{{ $i }}</button>
@@ -56,31 +56,31 @@
             </div>
 
             <div class="modal-field">
-                <span class="modal-label">EPISODES WATCHED</span>
+                <span class="modal-label">EPISODE DITONTON</span>
                 <div class="episode-stepper">
                     <button type="button" class="step-btn step-lg" data-modal-step="-1" aria-label="Kurangi episode">-</button>
                     <button type="button" class="step-btn step-lg" data-modal-step="1" aria-label="Tambah episode">+</button>
                     <input type="number" name="episode_ditonton" class="episode-input" min="0" value="" placeholder="0" data-episode-input aria-label="Episode ditonton">
-                    <span class="episode-total">/ <span data-modal-total>0</span> episodes</span>
+                    <span class="episode-total">/ <span data-modal-total>0</span> episode</span>
                 </div>
             </div>
 
             <label class="modal-toggle-row">
                 <span>
-                    <span class="modal-label">FAVORITE</span>
-                    <span class="modal-toggle-sub">Mark as favorite</span>
+                    <span class="modal-label">FAVORIT</span>
+                    <span class="modal-toggle-sub">Tandai sebagai favorit</span>
                 </span>
                 <input type="checkbox" name="favorit" value="1" class="switch" data-favorit-toggle>
             </label>
 
             <div class="modal-field">
-                <label class="modal-label" for="add-modal-catatan">NOTES</label>
+                <label class="modal-label" for="add-modal-catatan">CATATAN</label>
                 <textarea id="add-modal-catatan" name="catatan" rows="2" maxlength="500" placeholder="Catatan pribadi (opsional)" data-catatan-input></textarea>
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
-                <button type="submit" class="btn btn-primary">Save to List</button>
+                <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan ke Daftar</button>
             </div>
         </form>
     </div>

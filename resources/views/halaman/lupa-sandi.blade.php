@@ -11,8 +11,8 @@
 
         <div class="panel prose-panel" data-reveal>
             <p>Fitur reset otomatis lewat email belum tersedia di AniVibe. Untuk mengatur ulang kata sandi, hubungi admin melalui email <a class="auth-link" href="mailto:admin@animevibe.test">admin@animevibe.test</a> dan sertakan email akunmu.</p>
-            <p>Admin akan mengatur ulang kata sandi akunmu, lalu kamu bisa langsung masuk di halaman <a class="auth-link" href="{{ route('login') }}">Sign in</a>.</p>
-            <a class="btn btn-secondary" href="{{ route('login') }}">Back to Sign in</a>
+            <p>Admin akan mengatur ulang kata sandi akunmu, lalu kamu bisa langsung masuk di halaman <a class="auth-link" href="{{ route('login') }}">Masuk</a>.</p>
+            <a class="btn btn-secondary" href="{{ route('login') }}">Kembali ke Masuk</a>
         </div>
     </div>
 @endsection

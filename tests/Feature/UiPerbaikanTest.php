@@ -48,13 +48,13 @@ class UiPerbaikanTest extends TestCase
         Anime::create(['judul' => 'Upcoming Show', 'status_tayang' => null, 'tahun' => $tahunDepan, 'skor' => 8]);
         Anime::create(['judul' => 'Old Show', 'status_tayang' => null, 'tahun' => 2010, 'skor' => 7]);
 
-        $this->get('/anivibe')->assertOk()->assertSee('Most Popular')->assertSee('Old Show');
+        $this->get('/anivibe')->assertOk()->assertSee('Paling Populer')->assertSee('Old Show');
 
-        $this->get('/anivibe?musim=fall')->assertOk()->assertSee('Seasonal')->assertSee('Fall season anime')->assertSee('Airing Show')->assertDontSee('Old Show');
+        $this->get('/anivibe?musim=fall')->assertOk()->assertSee('Musim')->assertSee('Anime musim Fall')->assertSee('Airing Show')->assertDontSee('Old Show');
 
-        $this->get('/anivibe?status_tayang=Airing')->assertOk()->assertSee('Top Airing')->assertSee('Airing Show')->assertDontSee('Upcoming Show');
+        $this->get('/anivibe?status_tayang=Airing')->assertOk()->assertSee('Sedang Tayang')->assertSee('Airing Show')->assertDontSee('Upcoming Show');
 
-        $this->get('/anivibe?status_tayang=Upcoming')->assertOk()->assertSee('Upcoming')->assertSee('Upcoming Show')->assertDontSee('Airing Show')->assertDontSee('Old Show');
+        $this->get('/anivibe?status_tayang=Upcoming')->assertOk()->assertSee('Akan Datang')->assertSee('Upcoming Show')->assertDontSee('Airing Show')->assertDontSee('Old Show');
     }
 
     public function test_katalog_seasonal_dan_airing_urut_anime_terbaru(): void

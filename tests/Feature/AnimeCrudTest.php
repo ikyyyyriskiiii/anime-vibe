@@ -152,7 +152,7 @@ class AnimeCrudTest extends TestCase
         $this->get("/anime/{$anime->id}")
             ->assertOk()
             ->assertSee('TV')
-            ->assertSee('FINISHED')
+            ->assertSee('SELESAI')
             ->assertSee('Madhouse');
 
         $this->actingAs($admin)->put("/anime/{$anime->id}", $this->dataDasar([
@@ -173,7 +173,7 @@ class AnimeCrudTest extends TestCase
         $this->get("/anime/{$anime->id}")
             ->assertOk()
             ->assertSee('MOVIE')
-            ->assertSee('AIRING')
+            ->assertSee('SEDANG TAYANG')
             ->assertSee('Bones');
     }
 

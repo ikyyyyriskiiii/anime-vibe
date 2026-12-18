@@ -58,7 +58,7 @@
         <label for="status_tayang">Status tayang</label>
         <select id="status_tayang" name="status_tayang">
             <option value="">-</option>
-            @foreach (['Airing' => 'Airing', 'Finished' => 'Finished', 'Upcoming' => 'Upcoming'] as $val => $label)
+            @foreach (['Airing' => 'Sedang Tayang', 'Finished' => 'Selesai', 'Upcoming' => 'Akan Datang'] as $val => $label)
                 <option value="{{ $val }}" @selected(old('status_tayang', $anime->status_tayang ?? '') === $val)>{{ $label }}</option>
             @endforeach
         </select>
@@ -120,7 +120,7 @@
 
 <div class="form-actions">
     <button type="submit" class="btn btn-primary">{{ $submitLabel }}</button>
-    <a href="{{ route('anime.index') }}" class="btn btn-ghost">Cancel</a>
+    <a href="{{ route('anime.index') }}" class="btn btn-ghost">Batal</a>
 </div>
 
 <script src="@assetVersi('js/anime-form.js')" defer></script>

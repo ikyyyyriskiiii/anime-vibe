@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Terms of Use — AniVibe')
+@section('title', 'Ketentuan Penggunaan — AniVibe')
 
 @section('content')
     <div class="container page-narrow">
         <header class="page-head" data-reveal>
-            <h1 class="page-title">Terms of Use</h1>
+            <h1 class="page-title">Ketentuan Penggunaan</h1>
             <p class="page-subtitle">Ketentuan penggunaan AniVibe.</p>
         </header>
 
@@ -19,7 +19,7 @@
             <h2>Akun</h2>
             <p>Kamu bertanggung jawab menjaga kerahasiaan kata sandi akunmu. Ulasan yang melanggar ketentuan dapat dihapus oleh admin.</p>
 
-            <a class="btn btn-secondary" href="{{ route('home') }}">Back to Home</a>
+            <a class="btn btn-secondary" href="{{ route('home') }}">Kembali ke Beranda</a>
         </div>
     </div>
 @endsection

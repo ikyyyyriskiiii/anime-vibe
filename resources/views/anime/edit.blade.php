@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Anime — AniVibe')
+@section('title', 'Ubah Anime — AniVibe')
 
 @section('content')
     <div class="container page-form">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}">Home</a>
+            <a href="{{ route('home') }}">Beranda</a>
             <span aria-hidden="true">/</span>
-            <a href="{{ route('anime.index') }}">Catalog</a>
+            <a href="{{ route('anime.index') }}">Katalog</a>
             <span aria-hidden="true">/</span>
-            <span>Edit {{ $anime->judul }}</span>
+            <span>Ubah {{ $anime->judul }}</span>
         </nav>
 
         <header class="page-head">
-            <h1 class="page-title">Edit Anime</h1>
+            <h1 class="page-title">Ubah Anime</h1>
             <p class="page-subtitle">{{ $anime->judul }}</p>
         </header>
 

@@ -49,7 +49,7 @@
 
     form.action = base + '/' + id + '/tambah';
     var isEdit = !!btn.getAttribute('data-status');
-    titleEl.textContent = isEdit ? 'Edit My List' : 'Add to My List';
+    titleEl.textContent = isEdit ? 'Ubah Daftar Saya' : 'Tambah ke Daftar Saya';
 
     judulEl.textContent = btn.getAttribute('data-judul') || '-';
     var meta = [];

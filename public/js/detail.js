@@ -8,7 +8,7 @@
   toggle.addEventListener('click', function () {
     var tampilSemua = list.classList.toggle('is-expanded');
     toggle.textContent = tampilSemua
-      ? 'Show less'
-      : 'View all episodes (' + total + ')';
+      ? 'Tampilkan lebih sedikit'
+      : 'Lihat semua episode (' + total + ')';
   });
 })();

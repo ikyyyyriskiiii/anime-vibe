@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Sign In — AniVibe')
+@section('title', 'Masuk — AniVibe')
 @section('body-class', 'auth-body')
 
 @section('auth-layout', '1')
@@ -23,8 +23,8 @@
 
             <div class="auth-form-wrap">
                 <div class="auth-heading">
-                    <h1>Welcome back</h1>
-                    <p>Sign in to continue tracking your anime</p>
+                    <h1>Selamat datang kembali</h1>
+                    <p>Masuk untuk lanjut melacak animemu</p>
                 </div>
 
                 @if (session('success'))
@@ -58,11 +58,11 @@
                     </label>
 
                     <label class="auth-field">
-                        <span class="field-label">PASSWORD</span>
+                        <span class="field-label">KATA SANDI</span>
                         <span class="input-wrap">
                             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                            <input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password" data-password @error('password') aria-invalid="true" @enderror>
-                            <button type="button" class="pw-toggle" data-toggle-password aria-label="Show password">
+                            <input type="password" name="password" placeholder="Masukkan kata sandi" required autocomplete="current-password" data-password @error('password') aria-invalid="true" @enderror>
+                            <button type="button" class="pw-toggle" data-toggle-password aria-label="Tampilkan kata sandi">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
                         </span>
@@ -75,18 +75,18 @@
                         <label class="check-wrap">
                             <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
                             <span class="check-box" aria-hidden="true"></span>
-                            <span>Remember me</span>
+                            <span>Ingat saya</span>
                         </label>
-                        <a class="auth-link" href="{{ route('lupa-sandi') }}">Forgot password?</a>
+                        <a class="auth-link" href="{{ route('lupa-sandi') }}">Lupa kata sandi?</a>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+                    <button type="submit" class="btn btn-primary btn-block">Masuk</button>
                 </form>
 
-                <p class="auth-foot">Don't have an account? <a class="auth-link" href="{{ route('register') }}">Sign up</a></p>
+                <p class="auth-foot">Belum punya akun? <a class="auth-link" href="{{ route('register') }}">Daftar</a></p>
             </div>
 
-            <p class="auth-copyright">&copy; {{ date('Y') }} AniVibe. All rights reserved.</p>
+            <p class="auth-copyright">&copy; {{ date('Y') }} AniVibe. Hak cipta dilindungi.</p>
         </section>
 
         <aside class="auth-visual" aria-hidden="true">
@@ -99,12 +99,12 @@
             @endforeach
 
             <div class="auth-quote">
-                <p class="auth-quote-eyebrow">COMPLETELY FREE</p>
-                <p class="auth-quote-title">Track your progress,<br>organize your anime list</p>
+                <p class="auth-quote-eyebrow">GRATIS SEPENUHNYA</p>
+                <p class="auth-quote-title">Lacak progresmu,<br>atur daftar animemu</p>
                 <div class="auth-stats">
                     <div><strong>{{ number_format($totalAnime) }}</strong><span>ANIME</span></div>
-                    <div><strong>{{ number_format($totalGenre) }}</strong><span>GENRES</span></div>
-                    <div><strong>100%</strong><span>FREE</span></div>
+                    <div><strong>{{ number_format($totalGenre) }}</strong><span>GENRE</span></div>
+                    <div><strong>100%</strong><span>GRATIS</span></div>
                 </div>
             </div>
         </aside>
