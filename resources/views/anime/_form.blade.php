@@ -11,9 +11,10 @@
 
 <div class="anilist-search">
     <label for="anilist-q">Cari dari Jikan / MyAnimeList (cadangan AniList, isi otomatis)</label>
-    <div class="anilist-row">
-        <input id="anilist-q" type="search" placeholder="contoh: Frieren" autocomplete="off">
-        <button type="button" id="anilist-btn" class="btn">Cari</button>
+    <div class="field-search">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="anilist-q" type="search" placeholder="Cari anime..." autocomplete="off" aria-label="Cari anime di Jikan / MyAnimeList">
+        <button type="button" id="anilist-btn" class="visually-hidden" tabindex="-1" aria-hidden="true">Cari</button>
     </div>
     <p id="anilist-status" class="small muted" hidden></p>
     <ul id="anilist-results" class="anilist-results"></ul>

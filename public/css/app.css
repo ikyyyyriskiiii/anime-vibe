@@ -3515,8 +3515,7 @@ button.dropdown-item {
 }
 
 .form-panel .field > input,
-.form-panel .field > textarea,
-.form-panel .anilist-row input {
+.form-panel .field > textarea {
     height: 48px;
     padding: 0 14px;
 }
@@ -3726,15 +3725,13 @@ button.dropdown-item {
 
 .anilist-search {
     margin-bottom: 20px;
-    padding: 16px;
-    background: var(--bg);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .anilist-search > label {
     display: block;
-    margin-bottom: 10px;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.2px;
@@ -3742,20 +3739,43 @@ button.dropdown-item {
     color: var(--text-secondary);
 }
 
-.anilist-row {
+/* Kotak cari form: disamakan dengan search anime di navbar/katalog */
+.field-search {
     display: flex;
-    align-items: stretch;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 14px;
+    background: var(--input);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    transition: box-shadow var(--dur-fast) ease;
 }
 
-.anilist-row .btn {
-    height: 48px;
-    flex: none;
+.field-search:focus-within {
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
+.field-search input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: auto;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.field-search input::placeholder {
+    color: var(--text-secondary);
 }
 
 .anilist-results {
     list-style: none;
-    margin: 12px 0 0;
+    margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
@@ -3763,6 +3783,9 @@ button.dropdown-item {
 }
 
 .anilist-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     width: 100%;
     text-align: left;
     padding: 10px 12px;
@@ -3776,6 +3799,26 @@ button.dropdown-item {
 
 .anilist-item:hover {
     background: var(--surface-hover);
+}
+
+.anilist-item img {
+    flex: none;
+    width: 40px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .small {
