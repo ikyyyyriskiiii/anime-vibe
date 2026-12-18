@@ -22,13 +22,13 @@ class BugFixTest extends TestCase
         $this->actingAs($admin)->post('/anime', [
             'judul' => 'Frieren',
             'poster_file' => UploadedFile::fake()->image('poster.jpg'),
-        ])->assertRedirect('/anime');
+        ])->assertRedirect('/anivibe');
 
         $anime = Anime::first();
         $path = 'posters/' . basename(parse_url($anime->poster_url, PHP_URL_PATH));
         Storage::disk('public')->assertExists($path);
 
-        $this->actingAs($admin)->delete("/anime/{$anime->id}")->assertRedirect('/anime');
+        $this->actingAs($admin)->delete("/anime/{$anime->id}")->assertRedirect('/anivibe');
 
         Storage::disk('public')->assertMissing($path);
     }
@@ -41,7 +41,7 @@ class BugFixTest extends TestCase
         $this->actingAs($admin)->post('/anime', [
             'judul' => 'Baru',
             'genre' => 'Mecha',
-        ])->assertRedirect('/anime');
+        ])->assertRedirect('/anivibe');
 
         $this->assertNull(Cache::get('anime.genres'));
 
@@ -51,7 +51,7 @@ class BugFixTest extends TestCase
         $this->actingAs($admin)->put("/anime/{$anime->id}", [
             'judul' => 'Baru',
             'genre' => 'Slice of Life',
-        ])->assertRedirect('/anime');
+        ])->assertRedirect('/anivibe');
 
         $this->assertNull(Cache::get('anime.genres'));
     }

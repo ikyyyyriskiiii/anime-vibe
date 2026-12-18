@@ -144,7 +144,7 @@ class GabungDuplikatTest extends TestCase
             ]]);
         });
 
-        $this->get('/anime?q=Fullmetal')->assertOk();
+        $this->get('/anivibe?q=Fullmetal')->assertOk();
 
         $this->assertDatabaseCount('anime', 1);
         $this->assertDatabaseHas('anime', [

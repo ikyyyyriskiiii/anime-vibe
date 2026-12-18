@@ -1,6 +1,6 @@
 # Anime Vibe
 
-Proyek akhir Pemrograman Web Lanjut (K43PWL) — TRPL Politani Samarinda.
+Proyek akhir Pemrograman Web Lanjut (K43PWL) â€” TRPL Politani Samarinda.
 
 Aplikasi web katalog anime ala MyAnimeList: database anime master diisi otomatis dari API publik
 Jikan (MyAnimeList) dengan cadangan AniList + cache, setiap user punya daftar pribadi (status
@@ -23,28 +23,28 @@ Aplikasi online: https://web-production-0fb21c05.up.railway.app
 
 Pembagian tugas teknis di kode:
 
-- **Juli — Ketua / Integrator + UI/UX Designer**: koordinasi tim, review & approve PR, menyiapkan laptop
+- **Juli â€” Ketua / Integrator + UI/UX Designer**: koordinasi tim, review & approve PR, menyiapkan laptop
   demo, desain tampilan (Figma AniVibe, token & komponen di `public/css/app.css`, `docs/DESIGN.md`), serta
   memastikan layout Blade (`resources/views/layouts/app.blade.php`, `_navbar.blade.php`) dan penggabungan
   kode semua anggota berjalan.
-- **Anggota 2 — CRUD & Validasi**: form & interaksi CRUD — form master anime
+- **Anggota 2 â€” CRUD & Validasi**: form & interaksi CRUD â€” form master anime
   (`resources/views/anime/_form.blade.php`, `create.blade.php`, `edit.blade.php`), form/edit ulasan
   (`resources/views/ulasan/`), modal Add to List (`anime/_modal-tambah.blade.php`), tombol hapus +
   konfirmasi, `old()`, pesan validasi Bahasa Indonesia, flash/toast (`layouts/_toast.blade.php`,
   `public/js/toast.js`), halaman error (`resources/views/errors/`), layout/partial/JS/CSS (`public/js/`,
   `public/css/app.css`).
-- **Anggota 3 — Muhamad Riski Wagiman (H253600459) — Database + Integrasi API** (dua peran karena kelompok 5 orang):
+- **Anggota 3 â€” Muhamad Riski Wagiman (H253600459) â€” Database + Integrasi API** (dua peran karena kelompok 5 orang):
   - Database: migration (`database/migrations/`), model & relasi (`app/Models/User.php`, `Anime.php`,
     `UserAnime.php`, `Ulasan.php`), seeder data contoh & akun uji (`database/seeders/DatabaseSeeder.php`),
     ERD (`docs/erd.png`).
   - Integrasi API: service Guzzle `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php`
     lewat `AnimeApiService` (cache musim berjalan 6 jam, pencarian 10 menit, detail 6 jam), auto-sync hasil
     API ke tabel `anime` (`AnimeController::index`, `home`, `simpanKatalog`), switch `ANILIST_FALLBACK`.
-- **Anggota 4 — Keamanan**: login/register/logout (`app/Http/Controllers/Auth/AuthController.php`),
+- **Anggota 4 â€” Keamanan**: login/register/logout (`app/Http/Controllers/Auth/AuthController.php`),
   `RoleMiddleware`, role admin/user, Gate `kelola-anime` & `kelola-ulasan` di
   `app/Providers/AppServiceProvider.php`, halaman 403 (`resources/views/errors/403.blade.php`), halaman admin
   pengguna (`AdminController`, `resources/views/admin/pengguna.blade.php`), aturan validasi backend CRUD.
-- **Anggota 5 — File & API Sendiri**: upload poster anime dan foto ulasan ke disk `public`
+- **Anggota 5 â€” File & API Sendiri**: upload poster anime dan foto ulasan ke disk `public`
   (`storage:link`, validasi tipe & ukuran, hapus file lama), endpoint `routes/api.php`, API Resource
   (`app/Http/Resources/`), `README.md`, dokumen `docs/`, feature test, deploy online.
 
@@ -52,9 +52,9 @@ Pembagian tugas teknis di kode:
 
 ## 2. API Publik yang Dipakai
 
-- **API utama**: [Jikan v4](https://docs.api.jikan.moe/) — Anime & Manga (sumber data MyAnimeList), gratis,
+- **API utama**: [Jikan v4](https://docs.api.jikan.moe/) â€” Anime & Manga (sumber data MyAnimeList), gratis,
   tanpa API key.
-- **API cadangan**: [AniList GraphQL](https://docs.anilist.co/) — dipanggil otomatis saat Jikan
+- **API cadangan**: [AniList GraphQL](https://docs.anilist.co/) â€” dipanggil otomatis saat Jikan
   gagal/timeout (bisa dimatikan dengan `ANILIST_FALLBACK=false`).
 - **Tautan dokumentasi**: https://docs.api.jikan.moe/ dan https://docs.anilist.co/
 - **Contoh endpoint**: `https://api.jikan.moe/v4/anime?q=naruto&limit=5` dan `https://graphql.anilist.co`
@@ -157,7 +157,7 @@ Catatan instalasi:
 
 Aturan teknisnya: middleware `role:admin` untuk rute `/admin/*`, Gate `kelola-anime` (khusus admin, untuk
 `anime`) serta `kelola-ulasan` (pemilik ulasan atau admin) di `app/Providers/AppServiceProvider.php`. Semua
-rute selain halaman publik (`/`, `/anime`, `/anime/{anime}`, `/api/*`, `/masuk`, `/daftar`) wajib login
+rute selain halaman publik (`/`, `/anivibe`, `/anime/{anime}`, `/api/*`, `/masuk`, `/daftar`) wajib login
 (`auth`). Data pribadi tiap user dipisah di tabel `user_anime` (unik per `user_id` + `anime_id`), sehingga
 tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
 
@@ -165,38 +165,38 @@ tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
 
 ## 5. Daftar Fitur
 
-- [x] **Struktur MVC, routing, named route** — semua halaman lewat controller, memakai `route()`.
-- [x] **Blade layout & partial** — satu layout utama dengan `@yield`, navbar partial
+- [x] **Struktur MVC, routing, named route** â€” semua halaman lewat controller, memakai `route()`.
+- [x] **Blade layout & partial** â€” satu layout utama dengan `@yield`, navbar partial
   `layouts/_navbar.blade.php`, footer, toast, form dipakai ulang lewat `_form.blade.php` (anime & ulasan),
   kartu `anime/_card.blade.php`, modal Add to List `_modal-tambah.blade.php`.
-- [x] **Migration & seeder** — tabel `users`, `anime`, `user_anime`, `ulasan` (4 tabel, 4 foreign key:
+- [x] **Migration & seeder** â€” tabel `users`, `anime`, `user_anime`, `ulasan` (4 tabel, 4 foreign key:
   `user_anime.user_id`, `user_anime.anime_id`, `ulasan.user_id`, `ulasan.anime_id`); seeder mengisi 4 anime
   master contoh, entri My List untuk akun admin & user demo.
-- [x] **Model & relasi Eloquent** — `User hasMany UserAnime/Ulasan`, `Anime hasMany UserAnime/Ulasan`,
+- [x] **Model & relasi Eloquent** â€” `User hasMany UserAnime/Ulasan`, `Anime hasMany UserAnime/Ulasan`,
   `UserAnime belongsTo User/Anime`, `Ulasan belongsTo Anime/User`; daftar relasi memakai `with()`/`load()`
   (bebas N+1).
-- [x] **CRUD + validasi + flash** — CRUD lengkap untuk 3 entitas: **Anime master** (admin: create/edit/delete
+- [x] **CRUD + validasi + flash** â€” CRUD lengkap untuk 3 entitas: **Anime master** (admin: create/edit/delete
   + upload poster), **My List** (`user_anime`: tambah/edit lewat modal Add to List, hapus dengan konfirmasi,
   validasi status/progres/skor), dan **Ulasan** (tulis/edit/hapus + foto); validasi pesan Bahasa Indonesia,
   `old()`, flash sukses/gagal.
-- [x] **Autentikasi** — register, login, logout; semua halaman olah data (My List, form, modal, ulasan)
+- [x] **Autentikasi** â€” register, login, logout; semua halaman olah data (My List, form, modal, ulasan)
   terlindungi middleware `auth`.
-- [x] **Otorisasi** — 2 role (`admin`, `user`), middleware `role`, Gate `kelola-anime` (khusus admin) dan
+- [x] **Otorisasi** â€” 2 role (`admin`, `user`), middleware `role`, Gate `kelola-anime` (khusus admin) dan
   `kelola-ulasan` (pemilik/admin), halaman 403 khusus.
-- [x] **File & storage** — upload poster anime dan foto ulasan (validasi tipe `jpg,jpeg,png,webp` dan ukuran
+- [x] **File & storage** â€” upload poster anime dan foto ulasan (validasi tipe `jpg,jpeg,png,webp` dan ukuran
   maks 2 MB), disimpan di disk `public`; file lama dihapus saat diganti.
-- [x] **RESTful API milik sendiri** — endpoint GET daftar + detail di `routes/api.php` dengan API Resource
+- [x] **RESTful API milik sendiri** â€” endpoint GET daftar + detail di `routes/api.php` dengan API Resource
   dan status 200/404 yang benar.
-- [x] **Konsumsi API publik** — Guzzle di `JikanService` (utama) dan `AniListService` (cadangan) via
+- [x] **Konsumsi API publik** â€” Guzzle di `JikanService` (utama) dan `AniListService` (cadangan) via
   `AnimeApiService`, URL dari `.env` + `config/services.php`, opsi timeout, `try/catch GuzzleException`,
   pesan ramah saat API gagal; item bergenre `Hentai`/`Ecchi` disaring.
-- [x] **Alur "API ke database"** — saat Home/Catalog dibuka atau dicari, data diambil dari Jikan/AniList lalu
+- [x] **Alur "API ke database"** â€” saat Home/Catalog dibuka atau dicari, data diambil dari Jikan/AniList lalu
   otomatis di-upsert ke tabel `anime` master (berdasarkan `mal_id`) dan di-cache; user menekan + pada kartu
   untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
-- [x] **Bonus — Cache** — `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
+- [x] **Bonus â€” Cache** â€” `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
   (karakter + episode) 6 jam, genre 10 menit.
-- [x] **Bonus — Feature test** — 72 test, 360 assertion, lulus semua (`php artisan test`).
-- [x] **Bonus — Deploy online** — Railway: https://web-production-0fb21c05.up.railway.app (langkah deploy di
+- [x] **Bonus â€” Feature test** â€” 72 test, 360 assertion, lulus semua (`php artisan test`).
+- [x] **Bonus â€” Deploy online** â€” Railway: https://web-production-0fb21c05.up.railway.app (langkah deploy di
   `docs/CATATAN_TIM.md`).
 
 ---

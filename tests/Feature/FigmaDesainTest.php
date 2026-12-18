@@ -92,7 +92,7 @@ class FigmaDesainTest extends TestCase
         $this->buatAnime(['judul' => 'Skor Tinggi', 'skor' => 9.2, 'tipe' => 'Movie', 'tahun' => 2024]);
         $this->buatAnime(['judul' => 'Skor Rendah', 'skor' => 7.1, 'tipe' => 'TV', 'tahun' => 2023]);
 
-        $this->get('/anime')
+        $this->get('/anivibe')
             ->assertOk()
             ->assertSee('Most Popular')
             ->assertSeeInOrder(['Skor Tinggi', 'Skor Rendah'])
@@ -100,17 +100,17 @@ class FigmaDesainTest extends TestCase
             ->assertSee('Sort: Popularity')
             ->assertSee('Updated from Jikan');
 
-        $this->get('/anime?tipe=Movie')
+        $this->get('/anivibe?tipe=Movie')
             ->assertOk()
             ->assertSee('Skor Tinggi')
             ->assertDontSee('Skor Rendah');
 
-        $this->get('/anime?tahun=2023')
+        $this->get('/anivibe?tahun=2023')
             ->assertOk()
             ->assertSee('Skor Rendah')
             ->assertDontSee('Skor Tinggi');
 
-        $this->get('/anime?musim=fall&sort=tahun')
+        $this->get('/anivibe?musim=fall&sort=tahun')
             ->assertOk()
             ->assertSee('Skor Tinggi');
     }
@@ -311,7 +311,7 @@ class FigmaDesainTest extends TestCase
     {
         $anime = $this->buatAnime(['judul' => 'Tanpa Gambar', 'poster_url' => null]);
 
-        $this->get('/anime')
+        $this->get('/anivibe')
             ->assertOk()
             ->assertSee('poster-fallback', false)
             ->assertDontSee('No Poster');

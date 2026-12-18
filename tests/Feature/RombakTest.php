@@ -111,7 +111,7 @@ class RombakTest extends TestCase
             ]]);
         });
 
-        $this->get('/anime?q=Frieren')->assertOk()->assertSee('Sousou no Frieren');
+        $this->get('/anivibe?q=Frieren')->assertOk()->assertSee('Sousou no Frieren');
         $this->assertDatabaseHas('anime', ['mal_id' => 52991, 'judul' => 'Sousou no Frieren']);
     }
 
@@ -123,7 +123,7 @@ class RombakTest extends TestCase
             $mock->shouldReceive('cari')->once()->andReturn(null);
         });
 
-        $this->get('/anime?q=Frieren')
+        $this->get('/anivibe?q=Frieren')
             ->assertOk()
             ->assertSee('Jikan dan AniList sedang tidak bisa dihubungi');
     }

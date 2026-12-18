@@ -22,7 +22,7 @@ Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])->middlewar
 Route::get('/privasi', [HalamanController::class, 'privasi'])->name('privasi');
 Route::get('/ketentuan', [HalamanController::class, 'ketentuan'])->name('ketentuan');
 
-Route::get('/anime', [AnimeController::class, 'index'])->name('anime.index');
+Route::get('/anivibe', [AnimeController::class, 'index'])->name('anime.index');
 
 Route::middleware('auth')->group(function () {
     Route::get('/my-list', [AnimeController::class, 'myList'])->name('my-list');

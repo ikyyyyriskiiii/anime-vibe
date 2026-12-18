@@ -33,14 +33,14 @@ class AnimeCrudTest extends TestCase
     {
         Anime::create($this->dataDasar());
 
-        $this->get('/anime')->assertOk()->assertSee('Frieren');
+        $this->get('/anivibe')->assertOk()->assertSee('Frieren');
     }
 
     public function test_admin_bisa_menambah_anime(): void
     {
         $admin = $this->admin();
 
-        $this->actingAs($admin)->post('/anime', $this->dataDasar())->assertRedirect('/anime');
+        $this->actingAs($admin)->post('/anime', $this->dataDasar())->assertRedirect('/anivibe');
         $this->assertDatabaseHas('anime', ['judul' => 'Frieren']);
     }
 
@@ -59,10 +59,10 @@ class AnimeCrudTest extends TestCase
 
         $this->actingAs($admin)->get("/anime/{$anime->id}/edit")->assertOk();
         $this->actingAs($admin)->put("/anime/{$anime->id}", $this->dataDasar(['judul' => 'Frieren S2']))
-            ->assertRedirect('/anime');
+            ->assertRedirect('/anivibe');
         $this->assertDatabaseHas('anime', ['id' => $anime->id, 'judul' => 'Frieren S2']);
 
-        $this->actingAs($admin)->delete("/anime/{$anime->id}")->assertRedirect('/anime');
+        $this->actingAs($admin)->delete("/anime/{$anime->id}")->assertRedirect('/anivibe');
         $this->assertDatabaseMissing('anime', ['id' => $anime->id]);
     }
 
@@ -73,7 +73,7 @@ class AnimeCrudTest extends TestCase
 
         $this->actingAs($admin)->post('/anime', $this->dataDasar([
             'poster_file' => UploadedFile::fake()->image('poster.jpg'),
-        ]))->assertRedirect('/anime');
+        ]))->assertRedirect('/anivibe');
 
         $anime = Anime::first();
         $this->assertStringContainsString('/storage/posters/', $anime->poster_url);
@@ -138,7 +138,7 @@ class AnimeCrudTest extends TestCase
             'status_tayang' => 'Finished',
             'musim' => 'fall',
             'studio' => 'Madhouse',
-        ]))->assertRedirect('/anime');
+        ]))->assertRedirect('/anivibe');
 
         $anime = Anime::first();
         $this->assertDatabaseHas('anime', [
@@ -160,7 +160,7 @@ class AnimeCrudTest extends TestCase
             'status_tayang' => 'Airing',
             'musim' => 'spring',
             'studio' => 'Bones',
-        ]))->assertRedirect('/anime');
+        ]))->assertRedirect('/anivibe');
 
         $this->assertDatabaseHas('anime', [
             'id' => $anime->id,

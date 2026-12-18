@@ -43,7 +43,7 @@ class RoleTest extends TestCase
         $katalog = Anime::create(['judul' => 'Katalog Umum']);
 
         $this->actingAs($admin)->get("/anime/{$katalog->id}/edit")->assertOk();
-        $this->actingAs($admin)->delete("/anime/{$katalog->id}")->assertRedirect('/anime');
+        $this->actingAs($admin)->delete("/anime/{$katalog->id}")->assertRedirect('/anivibe');
         $this->assertDatabaseMissing('anime', ['id' => $katalog->id]);
     }
 
