@@ -175,6 +175,8 @@ Temuan kontras (untuk B):
   `--text-disabled` hanya untuk elemen dekoratif (`aria-hidden`, pemisah `·`) — misalnya `.dot-sep`,
   `.page-ellipsis`, `.breadcrumb span[aria-hidden]` boleh tetap.
 - Placeholder input: tetap harus terbaca; pakai `textSecondary`.
+- **Status (18 Des 2026)**: 8 selector informatif sudah diganti ke `--text-secondary`, placeholder auth
+  `--text-secondary`; `--text-disabled` tersisa hanya untuk elemen dekoratif (`aria-hidden`, `·`, elipsis).
 
 ### 2. Ukuran target sentuh
 | Elemen | Ukuran sekarang | Catatan |
@@ -188,6 +190,9 @@ Temuan kontras (untuk B):
 | `.filter-pill` | tinggi 38px | Rekomendasi 44px di mobile |
 | `.nav-search input` | tinggi 40px | Di bawah 44px; rekomendasi 44px di mobile |
 
+**Status (18 Des 2026)**: `.step-btn` 32px, `.catalog-add` 36px, `.modal-close` 36px, `.toast-close` 32px,
+`.filter-pill` 40px, `.nav-search` 44px — dinaikkan sesuai rekomendasi (sisanya `.step-lg`/`.btn` 44px).
+
 ### 3. Heading & struktur
 - Semua halaman utama punya tepat satu `<h1>` (Home: hanya satu yang dirender karena hero fallback di `@else`;
   Catalog, Detail, My List, Profil, Admin, Ulasan edit, Auth, Error: satu `<h1>`).
@@ -199,9 +204,8 @@ Temuan kontras (untuk B):
 - Semua `<input>`, `<select>`, `<textarea>` punya nama aksesibel: dibungkus `<label class="auth-field">` /
   `<label class="field">`, atau punya `aria-label` (search, stepper, radio status di `label.opt-pill`).
   Pengecekan `grep` tidak menemukan kontrol tanpa label.
-- `aria-invalid="true"` sudah ada di input auth saat `@error`; belum ada di form master anime, form ulasan,
-  dan profil → tambahkan `@error('x') aria-invalid="true" @enderror` dan hubungkan `field-error` dengan
-  `aria-describedby` saat B-7/D-8 mengerjakan form.
+- `aria-invalid="true"` + `aria-describedby` + `id` pada `field-error` sudah dipasang di form auth, profil,
+  form master anime (`anime/_form`), form ulasan (`ulasan/_form`), dan form cepat detail (selesai 18 Des 2026).
 - Pesan error validasi tampil dekat field (`field-error` 12px) dan dalam panel `alert-error` di atas form.
 
 ### 5. Gambar & ikon

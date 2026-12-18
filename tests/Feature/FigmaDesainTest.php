@@ -67,12 +67,9 @@ class FigmaDesainTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('data-hero', false)
-            ->assertSee('MUSIM INI')
-            ->assertSee('Hero Pertama')
-            ->assertSee('Tambah ke Daftar Saya')
-            ->assertSee('Lihat Detail')
-            ->assertSee('Musim Ini')
+            ->assertSee('data-home-season', false)
+            ->assertSee('home-skeleton', false)
+            ->assertSee('aria-busy="true"', false)
             ->assertSee('Anime Teratas')
             ->assertDontSee('Mingguan')
             ->assertDontSee('Bulanan')
@@ -85,6 +82,15 @@ class FigmaDesainTest extends TestCase
             ->assertSee('Ketentuan Penggunaan')
             ->assertDontSee('Lanjut Menonton')
             ->assertDontSee('Favorit');
+
+        $this->get('/beranda/season')
+            ->assertOk()
+            ->assertSee('data-hero', false)
+            ->assertSee('MUSIM INI')
+            ->assertSee('Hero Pertama')
+            ->assertSee('Tambah ke Daftar Saya')
+            ->assertSee('Lihat Detail')
+            ->assertSee('Musim Ini');
     }
 
     public function test_katalog_filter_dan_urutan_skor(): void

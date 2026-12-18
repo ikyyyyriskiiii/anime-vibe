@@ -1,7 +1,8 @@
 (function () {
-  // Hero slider
-  var hero = document.querySelector('[data-hero]');
-  if (hero) {
+  // Hero slider (dipanggil ulang setelah konten musim dimuat lewat JS)
+  function initHero(scope) {
+    var hero = scope.querySelector('[data-hero]');
+    if (!hero) return;
     var slides = hero.querySelectorAll('[data-slide]');
     var bars = hero.querySelectorAll('[data-bar]');
     // Fallback thumbnail YouTube: bila maxresdefault tidak ada, pakai poster
@@ -57,4 +58,31 @@
       start();
     }
   }
+
+  initHero(document);
+
+  // Skeleton beranda: ambil hero + Musim Ini setelah halaman tampil
+  var wrap = document.querySelector('[data-home-season]');
+  if (!wrap) return;
+
+  var url = wrap.getAttribute('data-season-url');
+  if (!url) return;
+
+  function tampilkanFallback() {
+    var tpl = document.getElementById('season-fallback');
+    if (tpl) wrap.innerHTML = tpl.innerHTML;
+    wrap.removeAttribute('aria-busy');
+  }
+
+  fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(function (res) {
+      if (!res.ok) throw new Error('gagal memuat musim');
+      return res.text();
+    })
+    .then(function (html) {
+      wrap.innerHTML = html;
+      wrap.removeAttribute('aria-busy');
+      initHero(wrap);
+    })
+    .catch(tampilkanFallback);
 })();

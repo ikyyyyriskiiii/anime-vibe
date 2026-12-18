@@ -36,7 +36,7 @@ Dua item tersisa dari review sebelumnya:
 |---|---|
 | Branch | `main`, working tree bersih |
 | Commit terakhir | `adf6882 docs: perbarui angka test terbaru dan status task di dokumen tim` |
-| Test | `php artisan test` -> **102 passed (608 assertions)** |
+| Test | `php artisan test` -> **112 passed (688 assertions)** |
 | Pint | `pint --test` -> **PASS 94 file** |
 | Branch E | Sudah termuat di `main` (fast-forward, tanpa konflik) |
 | CI GitHub Actions | **SUCCESS** untuk `45a7ad0` dan `adf6882` (workflow `CI`, job `tests` + `lint`); run pertama sejak workflow ditambahkan |
@@ -48,11 +48,8 @@ Dua item tersisa dari review sebelumnya:
 
 ## 3. Sisa / Catatan
 
-- **Belum dikerjakan**: `E-3` (E2E test alur kritis) dan `E-6` (verifikasi responsive & aksesibilitas) di `docs/RENCANA_KERJA_TIM.md` — masih `[ ] TODO`.
+- **Sudah dikerjakan (18 Des 2026)**: `E-3` (feature test HTTP alur kritis `AlurKritisTest`) dan `E-6` (QA responsive 5 ukuran + perbaikan kontras/target sentuh/aria) di `docs/RENCANA_KERJA_TIM.md` — `[x] SELESAI`.
 - **Pint menyentuh file anggota lain**: perubahan hanya format, tetapi rekan tim dengan branch lama perlu pull/rebase sebelum melanjutkan.
 - **Commit dokumen tetap memicu auto-deploy Railway** (tidak berbahaya, hanya rebuild).
 - **Belum diverifikasi**: tampilan/browser upload & API langsung di production (probe hanya HTTP status).
-- `docs/screenshots/` sudah terisi 7 PNG (6 desktop 1440x900: `01`, `02`, `03`, `05`, `06`, `11`;
-  1 mobile 390x844: `13`) + README. Sisa yang belum diambil (butuh login admin/user):
-  `04-my-list.png`, `07-modal-tambah.png`, `08-admin-form.png`, `09-admin-pengguna.png`,
-  `10-ulasan-edit.png`, `12-404.png` — daftar di `docs/screenshots/README.md`.
+- `docs/screenshots/` lengkap 13 PNG (12 desktop 1440x900: `01`-`12`; 1 mobile 390x844: `13`) + README — rincian di `docs/screenshots/README.md`.

@@ -234,7 +234,7 @@ tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
   untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
 - [x] **Bonus — Cache** — `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
   (karakter + episode) 6 jam, genre 10 menit.
-- [x] **Bonus — Feature test** — 110 test, 652 assertion, lulus semua (`php artisan test`), termasuk test
+- [x] **Bonus — Feature test** — 112 test, 688 assertion, lulus semua (`php artisan test`), termasuk test
   bagian E (upload, kontrak API, helper storage). Detail: bagian 7.
 - [x] **Bonus — CI** — GitHub Actions `.github/workflows/ci.yml` (job `tests` + `lint` Pint file bagian E).
 - [x] **Bonus — Deploy online** — Railway: https://anivibe.up.railway.app (langkah deploy di
@@ -332,7 +332,7 @@ php artisan test tests/Feature/ApiTest.php tests/Feature/UploadBerkasTest.php te
     field sensitif, detail dengan ulasan + `foto_hasil_url`, rate limit 60/menit -> 429.
   - `tests/Unit/BerkasPublikTest.php` (3 test): parsing URL storage aplikasi, penolakan host remote/
     folder lain/path traversal.
-- Status terakhir: **110 test, 652 assertion, semua lulus** (`php artisan test`, exit 0).
+- Status terakhir: **112 test, 688 assertion, semua lulus** (`php artisan test`, exit 0).
 
 ### 7.2 CI GitHub Actions
 
@@ -392,7 +392,7 @@ Ringkasan:
 - API sendiri: `docs/API.md`
 - Deploy Railway: `docs/DEPLOY_RAILWAY.md`
 - ERD: `docs/erd.png` (sumber SVG `docs/erd.svg`)
-- Screenshot halaman: `docs/screenshots/` (7 screenshot tampilan baru sudah ada: 6 desktop 1440x900 + 1 mobile 390x844; daftar yang belum diambil ada di `docs/screenshots/README.md`)
+- Screenshot halaman: `docs/screenshots/` (13 screenshot tampilan baru: 12 desktop 1440x900 + 1 mobile 390x844; rincian di `docs/screenshots/README.md`)
 - Laporan: `docs/laporan.pdf` (sumber `docs/laporan.html`)
 - Arsitektur & peta kode: `docs/ARSITEKTUR.md`
 - Desain & token: `docs/DESIGN.md`, `docs/design-tokens.json`

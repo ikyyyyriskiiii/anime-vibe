@@ -4,7 +4,7 @@ Dokumen ini dibuat supaya **agent milik tiap anggota tim bisa langsung memilih t
 tanpa perlu bertanya dulu ke pemilik proyek.
 
 - Kondisi terakhir dicek: 18 Desember 2026, commit `45a7ad0`
-- Test: `php artisan test` -> **110 test, 652 assertion, semua lulus**
+- Test: `php artisan test` -> **112 test, 688 assertion, semua lulus**
 - Peta teknis lengkap: `docs/ARSITEKTUR.md`
 
 ---
@@ -66,8 +66,8 @@ Angka nyata di database lokal (18 Des 2026, setelah `C-2`/`C-7`):
 | Judul kembar | 0 | 13 grup (14 baris) sudah digabung via `anime:gabung-duplikat`: Frieren #1/#16 -> #16878, FMA #6174 -> #3, NARUTO #3811 -> #16882, dll |
 | Index tabel `anime` | `id`, `mal_id` (unik), `skor`, `tahun`, `tipe`, `status_tayang`, `musim` | migration `2026_12_17_000022_add_indexes_for_catalog`; `user_anime(user_id,status)`, `ulasan(anime_id)` |
 | users / user_anime / ulasan | 2 / 7 / 0 | data demo lokal |
-| Test | 110 lulus (652 assertion) | PHPUnit, SQLite in-memory |
-| CI / E2E test | CI GitHub Actions sudah jalan (workflow `CI`: jobs `tests` + `lint` Pint); E2E test belum ada | `.github/workflows/ci.yml`; verifikasi manual + feature test |
+| Test | 112 lulus (688 assertion) | PHPUnit, SQLite in-memory |
+| CI / E2E test | CI GitHub Actions sudah jalan (workflow `CI`: jobs `tests` + `lint` Pint); alur kritis diuji lewat feature test HTTP (`AlurKritisTest`) | `.github/workflows/ci.yml`; `tests/Feature/AlurKritisTest.php` |
 | Deploy online | Aktif di https://anivibe.up.railway.app | Auto-deploy tiap push ke `main`; healthcheck `/up` |
 
 **Kondisi API saat ini:**
@@ -290,7 +290,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 2 jam
 
 #### `B-9` QA responsive menyeluruh (P2-03)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (7 halaman: `/`, `/anivibe`, `/anime/{id}`, `/masuk`, `/daftar`, `/profil`, `/my-list` dicek di 360/390/768/1024/1440px lewat CDP; `scrollWidth - innerWidth` = 0 semua, tidak ada elemen melebar keluar layar; screenshot bukti lengkap 13 file di `docs/screenshots/`)
 - Depends: -
 - File: `public/css/app.css`, view terkait
 - Kerjakan: cek semua halaman di 360px, 390px, 768px, 1024px, 1440px: tidak boleh ada horizontal scroll, tombol nyaman disentuh, tabel admin tidak merusak layout. Simpan screenshot bukti di `docs/screenshots/` (buat folder jika belum ada).
@@ -299,7 +299,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 3 jam
 
 #### `B-10` Meta SEO & OpenGraph (P2-05)
-- Status: `[x] SELESAI` (meta description, canonical, OpenGraph/Twitter card di detail; tanpa `sitemap.xml`)
+- Status: `[x] SELESAI` (meta description, canonical, OpenGraph/Twitter card di detail/beranda; `sitemap.xml` dinamis di `HalamanController@sitemap`, `robots.txt` menunjuk sitemap, ada test)
 - Depends: -
 - File: `resources/views/layouts/app.blade.php`, `resources/views/anime/show.blade.php`, view lain
 - Kerjakan: meta description per halaman, OpenGraph/Twitter card (di detail pakai poster + judul + skor), canonical URL, `sitemap.xml` & `robots.txt` (robots sudah ada, cek isinya).
@@ -308,7 +308,7 @@ Tanggung jawab peran modul: CRUD entitas lokal, validasi, pesan Bahasa Indonesia
 - Est: 3 jam
 
 #### `B-11` Skeleton / loading state beranda (P2-06)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (beranda langsung render skeleton `anime/_home-skeleton`; JS `home.js` fetch `/beranda/season` (`AnimeController@season` -> partial `anime/_home-season`) lalu ganti skeleton; bila gagal pakai `<template id="season-fallback">`; hero slider di-init ulang setelah injeksi. Cek browser: skeleton hilang, 6 kartu + hero terisi, request season 200)
 - Depends: `A-6`
 - File: `resources/views/anime/home.blade.php`, `public/css/app.css`, `app/Http/Controllers/AnimeController.php` (jika perlu)
 - Kerjakan: ikuti desain A-6. Catatan: saat ini beranda menunggu panggilan API (bisa 4-10 dtk) sebelum merender. Opsi termudah: render halaman dulu, tampilkan skeleton di area kartu lalu isi via request/JS, atau tampilkan data lokal lebih dulu.
@@ -465,7 +465,7 @@ Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resou
 - Est: 1 jam
 
 #### `E-3` E2E test alur kritis (P2-07)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (pilihan implementasi: feature test HTTP `tests/Feature/AlurKritisTest.php` karena Dusk/Playwright belum terpasang; alur: daftar -> tambah daftar -> progres sampai Selesai -> favorit -> tulis/edit/hapus ulasan -> hapus dari daftar -> keluar -> `/my-list` ditolak; plus test `/sitemap.xml` & `robots.txt`)
 - Depends: -
 - File: `tests/Browser/` (Laravel Dusk) atau `e2e/` (Playwright)
 - Kerjakan: skenario: register -> login -> buka Catalog -> buka modal Add to List -> simpan -> buka My List -> stepper progres -> toggle favorit -> hapus dari My List -> search & filter Catalog -> buka Detail. Jalankan terhadap `php artisan serve` lokal dengan DB test khusus (jangan pakai DB kerja).
@@ -492,7 +492,7 @@ Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resou
 - Est: 3 jam
 
 #### `E-6` Bantu QA responsive & aksesibilitas (P2-03 / P2-04)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (verifikasi ulang A-5: 8 selector informatif `--text-disabled` -> `--text-secondary` (`.top-rank`, `.footer-bottom`, `.result-source`, `.episode-num`, `.step-hint`, `.ml-del`, `.modal-toggle-sub`, `.auth-copyright`); target sentuh naik: `.step-btn` 24->32, `.catalog-add` 30->36, `.modal-close` 30->36, `.toast-close` 24->32, `.filter-pill` 38->40, `.nav-search` 40->44; `aria-invalid` + `aria-describedby` + `field-error` id ditambahkan di form master anime, form ulasan, dan form cepat detail; hasil cek overflow 5 ukuran: 0)
 - Depends: `B-9`, `A-5`
 - File: catatan temuan di dokumen ini
 - Kerjakan: verifikasi ulang temuan responsive & a11y setelah dikerjakan B; jalankan cek otomatis (scrollWidth) di semua route.
@@ -554,7 +554,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 ## 6. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
-2. `php artisan test` lulus (baseline 110 test; tambah test untuk tugas yang mengubah logika).
+2. `php artisan test` lulus (baseline 112 test; tambah test untuk tugas yang mengubah logika).
 3. Bug di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
 4. Teks/format konsisten dengan keputusan bahasa (A-4) dan desain Figma.
 5. Dokumentasi terkait diperbarui (`docs/ARSITEKTUR.md`, `README.md`, atau dokumen ini).

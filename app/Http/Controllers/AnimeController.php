@@ -9,6 +9,7 @@ use App\Support\BerkasPublik;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -17,14 +18,9 @@ use Illuminate\View\View;
 
 class AnimeController extends Controller
 {
-    public function home(AnimeApiService $api): View
+    public function home(): View
     {
-        $inSeason = $this->katalogMusimBerjalan($api);
-
         $data = [
-            'inSeason' => $inSeason->take(6)->values(),
-            'heroSlides' => $inSeason->take(3)->values(),
-            'hero' => $inSeason->first(),
             'topAnime' => Anime::whereNotNull('skor')->orderByDesc('skor')->orderByDesc('id')->take(8)->get(),
         ];
 
@@ -45,6 +41,19 @@ class AnimeController extends Controller
         }
 
         return view('anime.home', $data);
+    }
+
+    /**
+     * Potongan beranda (hero + Musim Ini) yang dimuat lewat JS setelah skeleton tampil.
+     */
+    public function season(AnimeApiService $api): Response
+    {
+        $inSeason = $this->katalogMusimBerjalan($api);
+
+        return response()->view('anime._home-season', [
+            'inSeason' => $inSeason->take(6)->values(),
+            'heroSlides' => $inSeason->take(3)->values(),
+        ])->header('Cache-Control', 'no-store');
     }
 
     public function index(Request $request, AnimeApiService $api): View

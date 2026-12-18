@@ -397,7 +397,7 @@ input[type="file"]::file-selector-button:hover {
     align-items: center;
     gap: 8px;
     width: 220px;
-    height: 40px;
+    height: 44px;
     padding: 0 12px;
     background: var(--input);
     border-radius: var(--radius);
@@ -714,8 +714,8 @@ input[type="file"]::file-selector-button:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
@@ -1169,6 +1169,71 @@ a.chip:hover {
     color: var(--text-secondary);
 }
 
+/* ============================ SKELETON BERANDA ============================ */
+
+.skeleton {
+    display: block;
+    background: linear-gradient(90deg, var(--surface) 0%, var(--surface-alt) 50%, var(--surface) 100%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.4s ease-in-out infinite;
+    border-radius: var(--radius-md);
+}
+
+@keyframes skeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton {
+        animation: none;
+        background: var(--surface);
+    }
+}
+
+.hero-skeleton {
+    min-height: 420px;
+    display: flex;
+    align-items: flex-end;
+    padding: 48px 24px;
+    background: var(--bg);
+}
+
+.hero-skeleton .hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.sk-badge { width: 96px; height: 26px; border-radius: var(--radius-full); }
+.sk-title { width: 60%; height: 64px; }
+.sk-line { height: 16px; }
+.sk-w-30 { width: 30%; }
+.sk-w-45 { width: 45%; }
+.sk-w-85 { width: 85%; }
+.sk-btn { width: 140px; height: 44px; border-radius: var(--radius); }
+
+.skeleton-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sk-poster {
+    width: 100%;
+    aspect-ratio: 193 / 270;
+    border-radius: var(--radius-md);
+}
+
+@media (max-width: 900px) {
+    .hero-skeleton { min-height: 320px; }
+    .sk-title { height: 48px; }
+}
+
 /* ============================ TOP ANIME ============================ */
 
 .top-columns {
@@ -1203,7 +1268,7 @@ a.chip:hover {
     font-size: 28px;
     line-height: 1;
     letter-spacing: 0.5px;
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .top-poster {
@@ -1492,7 +1557,7 @@ a.chip:hover {
     align-items: center;
     gap: 12px;
     font-size: 12px;
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .footer-bottom p {
@@ -1585,7 +1650,7 @@ a.chip:hover {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 38px;
+    height: 40px;
     padding: 0 16px;
     border-radius: var(--radius-full);
     background: var(--surface);
@@ -1856,7 +1921,7 @@ button.dropdown-item {
 
 .result-source {
     font-size: 12px;
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .catalog-grid {
@@ -1875,10 +1940,10 @@ button.dropdown-item {
     position: absolute;
     right: 8px;
     /* pojok kanan bawah poster; tinggi poster = lebar kartu * 270/193 */
-    top: calc(100cqw * 270 / 193 - 38px);
+    top: calc(100cqw * 270 / 193 - 44px);
     z-index: 4; /* di atas poster (z-index 1), scrim (2), dan badge (3) */
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
     border-radius: var(--radius-full);
     border: 0;
     background: var(--primary);
@@ -2270,7 +2335,7 @@ button.dropdown-item {
     font-family: var(--font-display);
     font-size: 24px;
     line-height: 1;
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .episode-info {
@@ -2669,8 +2734,8 @@ button.dropdown-item {
 }
 
 .step-btn {
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
     border-radius: var(--radius-sm);
     border: 0;
     background: var(--surface-alt);
@@ -2706,7 +2771,7 @@ button.dropdown-item {
     font-weight: 500;
     letter-spacing: 0.8px;
     text-transform: uppercase;
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .ml-status {
@@ -2795,7 +2860,7 @@ button.dropdown-item {
 }
 
 .ml-del {
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .ml-del:hover {
@@ -2859,8 +2924,8 @@ button.dropdown-item {
 }
 
 .modal-close {
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
@@ -3070,7 +3135,7 @@ button.dropdown-item {
     margin-top: 3px;
     font-size: 12px;
     font-weight: 500;
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .switch {
@@ -3340,7 +3405,7 @@ button.dropdown-item {
 .auth-copyright {
     margin: 0;
     font-size: 12px;
-    color: var(--text-disabled);
+    color: var(--text-secondary);
 }
 
 .auth-visual {

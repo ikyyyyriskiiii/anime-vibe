@@ -11,7 +11,7 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
 
 ## 1. Kondisi Terakhir (per 18 Desember 2026)
 
-- Test: `php artisan test` -> **110 test, 652 assertion, semua lulus** (PHPUnit, SQLite
+- Test: `php artisan test` -> **112 test, 688 assertion, semua lulus** (PHPUnit, SQLite
   in-memory, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` di `phpunit.xml`).
 - Database lokal: 14.228 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
 - Data katalog: 1.056 baris punya `mal_id` (> 0), 1.107 baris punya `tipe`/`status_tayang`/`musim`/`studio`
@@ -175,10 +175,8 @@ git push origin fitur-nama-teman
 
 ## 7. Screenshot, Laporan & Dump Katalog
 
-- `docs/screenshots/` berisi 7 PNG tampilan terbaru: 6 desktop 1440x900 (`01-beranda`, `02-catalog`,
-  `03-detail-anime`, `05-masuk`, `06-daftar`, `11-api-anime`) + 1 mobile 390x844 (`13-beranda-mobile`).
-  Belum diambil (perlu login / menunggu `B-2`): `04-my-list`, `07-modal-tambah`, `08-admin-form`,
-  `09-admin-pengguna`, `10-ulasan-edit`, `12-404` — rincian di `docs/screenshots/README.md`.
+- `docs/screenshots/` berisi 13 PNG tampilan terbaru: 12 desktop 1440x900 (`01-beranda` sampai
+  `12-404`) + 1 mobile 390x844 (`13-beranda-mobile`) — rincian di `docs/screenshots/README.md`.
 - `docs/laporan.pdf` / `docs/laporan.html` juga dokumen laporan lama; sesuaikan bila dipakai untuk
   pengumpulan.
 - `docs/erd.png` / `docs/erd.svg`: cek ulang relasi terbaru sebelum dikumpulkan (tabel: `users`, `anime`,

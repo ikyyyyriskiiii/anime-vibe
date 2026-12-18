@@ -220,14 +220,14 @@
                                 <label for="rating">Rating</label>
                                 @include('ulasan._rating-dropdown', ['nilai' => (int) old('rating', 8), 'id' => 'rating'])
                                 @error('rating')
-                                    <span class="field-error">{{ $message }}</span>
+                                    <span class="field-error" id="rating-error">{{ $message }}</span>
                                 @enderror
                             </div>
                             <p class="field">
                                 <label for="komentar">Ulasan</label>
-                                <textarea id="komentar" name="komentar" rows="2" required placeholder="Tulis pendapatmu...">{{ old('komentar') }}</textarea>
+                                <textarea id="komentar" name="komentar" rows="2" required placeholder="Tulis pendapatmu..." @error('komentar') aria-invalid="true" aria-describedby="komentar-error" @enderror>{{ old('komentar') }}</textarea>
                                 @error('komentar')
-                                    <span class="field-error">{{ $message }}</span>
+                                    <span class="field-error" id="komentar-error">{{ $message }}</span>
                                 @enderror
                             </p>
                             <button type="submit" class="btn btn-primary">Kirim</button>

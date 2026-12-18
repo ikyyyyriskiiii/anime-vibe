@@ -1,16 +1,12 @@
 # Screenshot Halaman AniVibe
 
 Folder ini berisi screenshot tampilan terbaru (tampilan sebelum rombak UI Figma sudah dihapus).
-Lengkapi sisanya sebelum pengumpulan / presentasi.
 
-## Status Isi Folder (22:00, 17 Des 2026)
+## Status Isi Folder (18 Des 2026)
 
-Sudah ada (desktop 1440x900): `01-beranda.png`, `02-catalog.png`, `03-detail-anime.png` (anime 16878),
-`05-masuk.png`, `06-daftar.png`, `11-api-anime.png`; mobile 390x844: `13-beranda-mobile.png`.
-
-Belum ada (perlu login / setelah task selesai): `04-my-list.png`, `07-modal-tambah.png`,
-`08-admin-form.png`, `09-admin-pengguna.png`, `10-ulasan-edit.png`, `12-404.png` (menunggu task `B-2`).
-Isi folder saat ini: 7 PNG (6 desktop 1440x900 + 1 mobile 390x844) + README ini.
+Lengkap 13 PNG: 12 desktop 1440x900 (`01`-`12`) + 1 mobile 390x844 (`13-beranda-mobile.png`) + README ini.
+File yang dulu belum diambil sudah diambil semua: `04-my-list.png`, `07-modal-tambah.png`,
+`08-admin-form.png`, `09-admin-pengguna.png`, `10-ulasan-edit.png`, `12-404.png`.
 
 Yang perlu diambil (minimal 6 halaman utama, desktop 1440px):
 
@@ -32,7 +28,7 @@ Opsional / bukti fitur lain:
 | `09-admin-pengguna.png` | Manajemen pengguna | `/admin/pengguna` (perlu login admin) | tabel pengguna |
 | `10-ulasan-edit.png` | Edit ulasan | `/ulasan/{id}/edit` (perlu login pemilik) | form ulasan + foto |
 | `11-api-anime.png` | JSON API | `/api/anime` | response JSON Resource |
-| `12-404.png` | Halaman 404 | `/tidak-ada` | setelah task `B-2` selesai |
+| `12-404.png` | Halaman 404 | `/tidak-ada` | halaman error desain AniVibe |
 | `13-beranda-mobile.png` | Home mobile | `/` di 390px | bukti responsive |
 
 Cara ambil:

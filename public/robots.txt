@@ -1,2 +1,3 @@
 User-agent: *
 Disallow:
+Sitemap: https://anivibe.up.railway.app/sitemap.xml

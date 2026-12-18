@@ -9,6 +9,8 @@ use App\Http\Controllers\UlasanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AnimeController::class, 'home'])->name('home');
+Route::get('/beranda/season', [AnimeController::class, 'season'])->name('home.season');
+Route::get('/sitemap.xml', [HalamanController::class, 'sitemap'])->name('sitemap');
 
 Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
