@@ -227,11 +227,14 @@ class AnimeController extends Controller
 
     public function create(): View
     {
+        Gate::authorize('kelola-anime', new Anime);
+
         return view('anime.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        Gate::authorize('kelola-anime', new Anime);
         $data = $this->validatedData($request);
         if ($request->hasFile('poster_file')) {
             $path = $request->file('poster_file')->store('posters', 'public');

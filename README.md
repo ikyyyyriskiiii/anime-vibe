@@ -195,7 +195,7 @@ tamu tidak pernah melihat bagian "Lanjut menonton / Favorit" milik user.
   untuk menyimpannya ke `user_anime` dan mengolahnya (status, progres, skor, favorit, catatan, ulasan).
 - [x] **Bonus — Cache** — `Cache::remember`: musim berjalan 6 jam, pencarian 10 menit, detail tambahan
   (karakter + episode) 6 jam, genre 10 menit.
-- [x] **Bonus — Feature test** — 72 test, 360 assertion, lulus semua (`php artisan test`).
+- [x] **Bonus — Feature test** — 81 test, 429 assertion, lulus semua (`php artisan test`).
 - [x] **Bonus — Deploy online** — Railway: https://anivibe.up.railway.app (langkah deploy di
   `docs/CATATAN_TIM.md`).
 

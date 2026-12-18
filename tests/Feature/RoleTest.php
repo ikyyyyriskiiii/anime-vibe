@@ -37,6 +37,22 @@ class RoleTest extends TestCase
         $this->assertDatabaseHas('anime', ['id' => $katalog->id, 'judul' => 'Katalog Umum']);
     }
 
+    public function test_user_biasa_tidak_bisa_membuka_form_dan_menambah_anime(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($user)->get('/anime/create')->assertForbidden();
+        $this->actingAs($user)->post('/anime', ['judul' => 'Titipan'])->assertForbidden();
+        $this->assertDatabaseMissing('anime', ['judul' => 'Titipan']);
+    }
+
+    public function test_admin_bisa_membuka_form_tambah_anime(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/anime/create')->assertOk();
+    }
+
     public function test_admin_bisa_edit_dan_hapus_anime(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
