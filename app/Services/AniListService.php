@@ -45,6 +45,52 @@ class AniListService
     }
 
     /**
+     * Cari banyak judul sekaligus dalam satu request (maks 10 judul per request).
+     * Hasil: array dengan index sama seperti $judul; null bila judul tidak ditemukan.
+     *
+     * @param  array<int, string>  $judul
+     * @return array<int, array<string, mixed>|null>
+     */
+    public function cariBanyak(array $judul): array
+    {
+        $judul = array_values($judul);
+        $bagian = [];
+        $variabel = [];
+        $definisi = [];
+
+        foreach ($judul as $i => $t) {
+            $bagian[] = "a{$i}: Media(search: \$t{$i}, type: ANIME, isAdult: false) { " . self::FIELDS . ' }';
+            $variabel["t{$i}"] = $t;
+            $definisi[] = "\$t{$i}: String";
+        }
+
+        $query = 'query (' . implode(', ', $definisi) . ') { ' . implode(' ', $bagian) . ' }';
+        $data = $this->queryData($query, $variabel);
+
+        $hasil = [];
+        foreach ($judul as $i => $t) {
+            $media = $data["a{$i}"] ?? null;
+            $hasil[$i] = is_array($media) ? $this->normalisasi($media) : null;
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Anime populer per halaman (maks 50). 1 request = 1 poin kuota AniList.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    public function halamanPopuler(int $page, int $limit = 50, string $sort = 'POPULARITY_DESC'): ?array
+    {
+        $sort = in_array($sort, ['POPULARITY_DESC', 'SCORE_DESC'], true) ? $sort : 'POPULARITY_DESC';
+        $query = 'query ($page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, isAdult: false, sort: ' . $sort . ') { ' . self::FIELDS . ' } } }';
+        $media = $this->query($query, ['page' => $page, 'perPage' => $limit]);
+
+        return $media === null ? null : $this->normalisasiBanyak($media);
+    }
+
+    /**
      * Anime yang sedang tayang (untuk sinkronisasi cadangan).
      *
      * @return array<int, array<string, mixed>>|null
@@ -231,26 +277,62 @@ class AniListService
 
     /**
      * @param  array<string, mixed>  $variables
+     * @return array<string, mixed>
+     */
+    private function queryData(string $query, array $variables): array
+    {
+        $json = $this->post($query, $variables, 15);
+
+        return is_array($json['data'] ?? null) ? $json['data'] : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $variables
      * @return array<int, array<string, mixed>>|null
      */
     private function query(string $query, array $variables): ?array
     {
-        try {
-            $res = $this->client->post('', [
-                'json' => ['query' => $query, 'variables' => $variables],
-                'http_errors' => false,
-            ]);
-        } catch (GuzzleException $e) {
-            return null;
-        }
-
-        if ($res->getStatusCode() !== 200) {
-            return null;
-        }
-
-        $json = json_decode((string) $res->getBody(), true);
+        $json = $this->post($query, $variables);
         $media = $json['data']['Page']['media'] ?? null;
 
         return is_array($media) ? $media : null;
+    }
+
+    /**
+     * Kirim query GraphQL; bila kena 429 (rate limit), tunggu sesuai header Retry-After lalu coba sekali lagi.
+     *
+     * @param  array<string, mixed>  $variables
+     * @return array<string, mixed>|null
+     */
+    private function post(string $query, array $variables, ?int $timeout = null): ?array
+    {
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            try {
+                $opsi = ['json' => ['query' => $query, 'variables' => $variables], 'http_errors' => false];
+                if ($timeout !== null) {
+                    $opsi['timeout'] = $timeout;
+                }
+                $res = $this->client->post('', $opsi);
+            } catch (GuzzleException $e) {
+                return null;
+            }
+
+            $status = $res->getStatusCode();
+            if ($status === 429 && $attempt === 0) {
+                $tunggu = (int) ($res->getHeaderLine('Retry-After') ?: 30);
+                sleep(max(1, min(60, $tunggu)));
+                continue;
+            }
+
+            if ($status !== 200) {
+                return null;
+            }
+
+            $json = json_decode((string) $res->getBody(), true);
+
+            return is_array($json) ? $json : null;
+        }
+
+        return null;
     }
 }

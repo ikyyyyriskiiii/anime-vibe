@@ -57,4 +57,28 @@ class ApiTest extends TestCase
             ->assertJsonFragment(['judul' => 'K-On!'])
             ->assertJsonMissing(['judul' => 'One Piece']);
     }
+
+    public function test_api_anime_filter_tipe_dan_tahun(): void
+    {
+        Anime::create(['judul' => 'Frieren', 'tipe' => 'TV', 'tahun' => 2023]);
+        Anime::create(['judul' => 'Suzume', 'tipe' => 'Movie', 'tahun' => 2023]);
+        Anime::create(['judul' => 'Naruto', 'tipe' => 'TV', 'tahun' => 2002]);
+
+        $this->getJson('/api/anime?tipe=TV&tahun=2023')
+            ->assertOk()
+            ->assertJsonFragment(['judul' => 'Frieren'])
+            ->assertJsonMissing(['judul' => 'Suzume'])
+            ->assertJsonMissing(['judul' => 'Naruto']);
+    }
+
+    public function test_api_anime_filter_status_tayang(): void
+    {
+        Anime::create(['judul' => 'Frieren', 'status_tayang' => 'Finished']);
+        Anime::create(['judul' => 'One Piece', 'status_tayang' => 'Airing']);
+
+        $this->getJson('/api/anime?status_tayang=Airing')
+            ->assertOk()
+            ->assertJsonFragment(['judul' => 'One Piece'])
+            ->assertJsonMissing(['judul' => 'Frieren']);
+    }
 }

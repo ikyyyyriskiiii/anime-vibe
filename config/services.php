@@ -21,7 +21,7 @@ return [
 
     'jikan' => [
         'url' => env('JIKAN_URL', 'https://api.jikan.moe/v4/'),
-        'timeout' => (int) env('JIKAN_TIMEOUT', 10),
+        'timeout' => (int) env('JIKAN_TIMEOUT', 5),
     ],
 
     'anilist' => [

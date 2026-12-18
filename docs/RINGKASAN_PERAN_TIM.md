@@ -2,14 +2,15 @@
 
 Bacaan cepat sebelum ambil tugas. Detail lengkap per task ada di `docs/RENCANA_KERJA_TIM.md` bagian 3.
 
-Kondisi terakhir: 64 test lulus, 14.227 anime, 0 judul kembar, 14.151 belum ber-`mal_id`.
-`.env` lokal mode Jikan saja (`ANILIST_FALLBACK=false`).
+Kondisi terakhir: 72 test lulus (360 assertion), 14.228 anime, 0 judul kembar, 1.056 ber-`mal_id`
+(1.107 sudah punya `tipe`/`studio`/`status_tayang`/`musim` lewat `anime:perkaya`).
+`.env` lokal `ANILIST_FALLBACK` tidak diset (default aktif / `true`).
 
 | Kode | Nama | Peran modul | Pegang bagian web | Backlog |
 |---|---|---|---|---|
 | A | Juli | Ketua / Integrator + UI/UX | Koordinasi tim, review PR, laptop demo, desain Figma + `public/css/app.css` | `A-1` s/d `A-8` |
 | B | (isi nama) | CRUD & Validasi | Form CRUD anime/ulasan, modal Add to List, `old()`, flash/toast, konfirmasi hapus, error page, layout/partial/JS/CSS | `B-1` s/d `B-11` |
-| C | (isi nama) | Database + Integrasi API | Migration/model/relasi/seeder/ERD + service Guzzle Jikan/AniList, cache, auto-sync API ke tabel `anime` | `C-1` s/d `C-7` |
+| C | Muhamad Riski Wagiman (H253600459) | Database + Integrasi API | Migration/model/relasi/seeder/ERD + service Guzzle Jikan/AniList, cache, auto-sync API ke tabel `anime` | `C-1` s/d `C-7` |
 | D | (isi nama) | Keamanan | Auth login/register/logout, role, `RoleMiddleware`, Gate, 403, throttle, aturan validasi backend | `D-1` s/d `D-8` |
 | E | (isi nama) | File & API Sendiri | Upload poster & foto ulasan, `routes/api.php` + API Resource, README/docs, test, CI, deploy | `E-1` s/d `E-7` |
 
@@ -40,7 +41,7 @@ bersihkan CSS mati (`B-8`), QA responsive (`B-9`), SEO/OG (`B-10`), skeleton ber
 File untuk presentasi: `resources/views/anime/*.blade.php`, `resources/views/ulasan/`,
 `resources/views/layouts/*`, `resources/views/errors/*`, `public/js/*`, `public/css/app.css`.
 
-## C — (nama) · Database + Integrasi API
+## C — Muhamad Riski Wagiman · Database + Integrasi API
 
 Bagian: migration, model & relasi, seeder, ERD; `JikanService` (utama), `AniListService` (cadangan),
 `AnimeApiService` + cache, auto-sync ke tabel `anime` (`simpanKatalog`), switch `ANILIST_FALLBACK`.

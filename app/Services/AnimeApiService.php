@@ -29,7 +29,7 @@ class AnimeApiService
      */
     public function berjalan(int $limit = 24): ?array
     {
-        return Cache::remember('api.berjalan.' . $limit, now()->addHours(6), fn () => $this->halamanBerjalan(1, $limit));
+        return $this->ingat('api.berjalan.' . $limit, now()->addHours(6), fn () => $this->halamanBerjalan(1, $limit));
     }
 
     /**
@@ -41,11 +41,31 @@ class AnimeApiService
     {
         $kata = trim($kata);
 
-        return Cache::remember('api.cari.' . md5(mb_strtolower($kata)), now()->addMinutes(10), function () use ($kata) {
+        return $this->ingat('api.cari.' . md5(mb_strtolower($kata)), now()->addMinutes(10), function () use ($kata) {
             $hasil = $this->jikan->cari($kata);
 
             return $hasil ?? ($this->bolehFallbackAnilist() ? $this->anilist->cari($kata) : null);
         });
+    }
+
+    /**
+     * Cache hasil sukses sesuai TTL; hasil null (API gagal) di-cache singkat 60 detik
+     * supaya request berikutnya tidak menunggu timeout lagi.
+     *
+     * @param  callable(): (array<int, array<string, mixed>>|null)  $ambil
+     * @return array<int, array<string, mixed>>|null
+     */
+    private function ingat(string $key, \DateTimeInterface $ttl, callable $ambil): ?array
+    {
+        $tersimpan = Cache::get($key);
+        if ($tersimpan !== null) {
+            return $tersimpan === false ? null : $tersimpan;
+        }
+
+        $hasil = $ambil();
+        Cache::put($key, $hasil ?? false, $hasil === null ? now()->addSeconds(60) : $ttl);
+
+        return $hasil;
     }
 
     /**

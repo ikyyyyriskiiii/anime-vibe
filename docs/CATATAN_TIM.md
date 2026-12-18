@@ -11,13 +11,14 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
 
 ## 1. Kondisi Terakhir (per 17 Desember 2026)
 
-- Baseline test: `php artisan test` -> **64 test, 320 assertion, semua lulus** (PHPUnit, SQLite
+- Baseline test: `php artisan test` -> **72 test, 360 assertion, semua lulus** (PHPUnit, SQLite
   in-memory, `CACHE_STORE=array`, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` di `phpunit.xml`).
-- Database lokal: 14.227 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
-- Data katalog: 76 baris punya `mal_id`, 49 baris punya `tipe`/`status_tayang`/`musim`/`studio`,
-  5.403 baris punya `trailer_youtube_id`, 0 judul kembar. 13 grup duplikat (14 baris) sudah digabung
-  lewat `php artisan anime:gabung-duplikat` (Frieren #1/#16 -> #16878, FMA #6174 -> #3, dll);
-  `simpanKatalog()` kini juga mencocokkan judul/alternatif agar sync API tidak membuat baris kembar baru.
+- Database lokal: 14.228 baris `anime` (0 tanpa poster), 7 entri `user_anime`, 2 user, 0 ulasan.
+- Data katalog: 1.056 baris punya `mal_id` (> 0), 1.107 baris punya `tipe`/`status_tayang`/`musim`/`studio`
+  (hasil `php artisan anime:perkaya`), 5.400 baris punya `trailer_youtube_id`, 0 judul kembar.
+  13 grup duplikat (14 baris) sudah digabung lewat `php artisan anime:gabung-duplikat` (Frieren
+  #1/#16 -> #16878, FMA #6174 -> #3, dll); `simpanKatalog()` kini juga mencocokkan judul/alternatif
+  agar sync API tidak membuat baris kembar baru.
 - Server dev: tidak ada yang berjalan permanen. Jalankan `php artisan serve --host=127.0.0.1 --port=8125`
   saat butuh mengecek tampilan.
 - Detail lengkap & backlog P0/P1/P2 ada di `docs/RENCANA_KERJA_TIM.md`.
@@ -30,10 +31,11 @@ Untuk peta kode & arsitektur, lihat `docs/ARSITEKTUR.md`.
   AniList menjawab ~0,5 detik.
 - `ANILIST_FALLBACK` di `config/services.php` (default `true`): `false` = hanya Jikan, AniList tidak
   dipanggil sama sekali, pesan gagal menjadi "Jikan sedang tidak bisa dihubungi. Coba lagi nanti.".
-- `.env` lokal saat ini `ANILIST_FALLBACK=false` (mode Jikan saja, sesuai permintaan pemilik proyek untuk
-  mengecek kondisi Jikan). `.env.example` dan `phpunit.xml` tetap `true`.
-- Efek mode Jikan saja tanpa cache di mesin lokal: beranda ~10,6 dtk lalu memakai data lokal, catalog
-  ~10,2 dtk, search ~10,2 dtk + banner error, detail ~4,1 dtk dengan episode generik tanpa Characters.
+- `.env` lokal saat ini tidak menyetel `ANILIST_FALLBACK` sehingga berlaku default `true` (AniList
+  cadangan aktif; `JIKAN_TIMEOUT` default 5 dtk). `.env.example` dan `phpunit.xml` juga `true`.
+- Efek bila Jikan timeout: beranda/catalog menunggu maks ~5 dtk lalu fallback AniList; bila kedua API
+  gagal, kegagalan di-cache 60 dtk (`AnimeApiService::ingat`) sehingga request berikutnya langsung
+  menjawab; detail ~4 dtk lalu fallback AniList / episode generik.
 - Setelah mengubah `.env`, jalankan `php artisan config:clear`.
 - Panggilan pelengkap detail memakai `JikanService::halamanCepat()` (satu percobaan, timeout 4 dtk).
   Jangan menambah panggilan Jikan tanpa timeout pendek.
@@ -174,8 +176,9 @@ git push origin fitur-nama-teman
   pengumpulan.
 - `docs/erd.png` / `docs/erd.svg`: cek ulang relasi terbaru sebelum dikumpulkan (tabel: `users`, `anime`,
   `user_anime`, `ulasan`; `rak` sudah dihapus).
-- Dump katalog: `database/data/anime_katalog.sql` (~9,8 MB, 14.235 baris di dump, 14.227 di database setelah
-  sinkronisasi). Regenerasi setelah perkaya data adalah task `C-7`.
+- Dump katalog: `database/data/anime_katalog.sql` (~10,9 MB, 14.224 baris di dump, 14.228 di database
+  setelah sinkronisasi; sudah termasuk kolom `tipe,status_tayang,musim,studio`). Dihasilkan ulang di
+  `C-7` (18 Des 2026) dan diuji di database bersih: 14.228 anime, 0 judul kembar.
 
 ---
 
