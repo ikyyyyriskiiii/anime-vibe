@@ -3506,8 +3506,13 @@ button.dropdown-item {
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 18px 16px;
     margin-bottom: 18px;
+}
+
+.form-grid .field-full {
+    grid-column: 1 / -1;
 }
 
 .form-panel .field {
@@ -3529,6 +3534,14 @@ button.dropdown-item {
 .form-panel input[type="file"] {
     height: 48px;
     padding: 8px 12px;
+}
+
+.form-panel .field > .ulasan-foto {
+    max-width: 110px;
+    max-height: 154px;
+    object-fit: cover;
+    margin-top: 4px;
+    border: 1px solid var(--border);
 }
 
 .form-actions {
