@@ -92,7 +92,7 @@ C memegang dua peran (Database + Integrasi API). Total 6 peran modul terbagi ke 
 
 | Kode | Nama | Peran modul | Materi acuan | Alasan berdasarkan kondisi web sekarang |
 |---|---|---|---|---|
-| **A** | **Juli** | **Ketua / Integrator** + UI/UX Designer | P1-P3 | Sebagai ketua: koordinasi pembagian tugas, memantau status di dokumen ini, review & approve semua PR (khusus tampilan wajib approve Juli), memimpin latihan demo dan menyiapkan laptop demo. Sebagai UI/UX: desain Figma seluruh halaman dan review visual. Teknis layout Blade & merge dibantu B |
+| **A** | **Juli** (H253600462) | **Ketua / Integrator** + UI/UX Designer | P1-P3 | Sebagai ketua: koordinasi pembagian tugas, memantau status di dokumen ini, review & approve semua PR (khusus tampilan wajib approve Juli), memimpin latihan demo dan menyiapkan laptop demo. Sebagai UI/UX: desain Figma seluruh halaman dan review visual. Teknis layout Blade & merge dibantu B |
 | **B** | **Nisa** (H253600465) | **CRUD & Validasi** | P6-P7 | Semua form & interaksi CRUD ada di Blade/JS miliknya: form master admin (`_form`, create/edit), form/edit ulasan, modal Add to List, tombol hapus + konfirmasi, flash/toast, halaman error. Layout Blade/partial/JS/CSS juga di tangan B (bantuan teknis untuk ketua) |
 | **C** | **Muhamad Riski Wagiman** (H253600459) | **Database + Integrasi API** (2 peran) | P4-P5, P13 | Kondisi data: 14.228 anime, 0 judul kembar, 1.056 ber-`mal_id`/1.107 ber-metadata hasil `anime:perkaya`, index sudah ditambah. Service Guzzle (Jikan + fallback AniList) + cache sudah ada dan perlu dirawat. Dua peran ini paling pas digabung di C |
 | **D** | **Nabiel sahri** (H253600451) | **Keamanan** | P9-P10 | Login/register/logout, role admin/user, middleware `role`, Gate `kelola-anime`/`kelola-ulasan`, halaman 403 sudah jalan; sisanya reset password, throttle register, validasi terms, aturan ulasan. D juga membantu B di sisi backend untuk validasi CRUD (pesan Bahasa Indonesia, aturan validasi) |
@@ -142,7 +142,7 @@ Format tiap task:
 
 - **Status**, **Depends**, **File**, **Kerjakan**, **Verifikasi**, **Selesai jika**, **Estimasi**
 
-### A — Juli (UI/UX Designer + Ketua / Integrator) — peran modul: Ketua / Integrator (P1-P3)
+### A — Juli (H253600462) · UI/UX Designer + Ketua / Integrator — peran modul: Ketua / Integrator (P1-P3)
 
 A adalah Juli: ketua tim sekaligus UI/UX Designer (pemilik produk). Sebagai ketua, Juli tidak menulis
 kode aplikasi; tanggung jawabnya: koordinasi pembagian tugas mingguan, memantau status backlog di

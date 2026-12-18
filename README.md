@@ -17,7 +17,7 @@ Panduan lengkap deploy: `docs/DEPLOY_RAILWAY.md`.
 
 | Nama | NIM | Peran (modul) |
 |------|-----|---------------|
-| Juli | *(isi NIM Juli)* | Ketua / Integrator + UI/UX Designer |
+| Juli | H253600462 | Ketua / Integrator + UI/UX Designer |
 | Nisa | H253600465 | CRUD & Validasi |
 | Muhamad Riski Wagiman | H253600459 | Database + Integrasi API |
 | *Nabiel sahri* | *H253600451* | Keamanan |

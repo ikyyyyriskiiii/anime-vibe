@@ -8,7 +8,7 @@ Kondisi terakhir: 113 test lulus (696 assertion), 14.228 anime, 0 judul kembar, 
 
 | Kode | Nama | Peran modul | Pegang bagian web | Backlog |
 |---|---|---|---|---|
-| A | Juli | Ketua / Integrator + UI/UX | Koordinasi tim, review PR, laptop demo, desain Figma + `public/css/app.css` | `A-1` s/d `A-8` |
+| A | Juli (H253600462) | Ketua / Integrator + UI/UX | Koordinasi tim, review PR, laptop demo, desain Figma + `public/css/app.css` | `A-1` s/d `A-8` |
 | B | Nisa (H253600465) | CRUD & Validasi | Form CRUD anime/ulasan, modal Add to List, `old()`, flash/toast, konfirmasi hapus, error page, layout/partial/JS/CSS | `B-1` s/d `B-11` |
 | C | Muhamad Riski Wagiman (H253600459) | Database + Integrasi API | Migration/model/relasi/seeder/ERD + service Guzzle Jikan/AniList, cache, auto-sync API ke tabel `anime` | `C-1` s/d `C-7` |
 | D | Nabiel sahri (H253600451) | Keamanan | Auth login/register/logout, role, `RoleMiddleware`, Gate, 403, throttle, aturan validasi backend | `D-1` s/d `D-8` |
@@ -17,7 +17,7 @@ Kondisi terakhir: 113 test lulus (696 assertion), 14.228 anime, 0 judul kembar, 
 Juli pegang Ketua/Integrator sekaligus UI/UX (UI/UX tidak ada di tabel peran modul); C dobel peran
 Database + Integrasi API sesuai aturan modul untuk kelompok 5 orang.
 
-## A — Juli · Ketua / Integrator + UI/UX
+## A — Juli (H253600462) · Ketua / Integrator + UI/UX
 
 Bagian: koordinasi & bagi tugas, approve PR (tampilan wajib), laptop demo + latihan presentasi, desain
 Figma AniVibe, token/komponen `public/css/app.css` & `docs/DESIGN.md`.
