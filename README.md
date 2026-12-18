@@ -16,7 +16,7 @@ Aplikasi online: https://web-production-0fb21c05.up.railway.app
 | Nama | NIM | Peran (modul) |
 |------|-----|---------------|
 | Juli | *(isi NIM Juli)* | Ketua / Integrator + UI/UX Designer |
-| *(isi nama anggota 2)* | *(isi NIM)* | CRUD & Validasi |
+| Nisa | H253600465 | CRUD & Validasi |
 | Muhamad Riski Wagiman | H253600459 | Database + Integrasi API |
 | *Nabiel sahri* | *H253600451* | Keamanan |
 | *(isi nama anggota 5)* | *(isi NIM)* | File & API Sendiri |
