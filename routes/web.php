@@ -10,12 +10,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [AnimeController::class, 'home'])->name('home');
 
 Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
+Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
 Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/masuk', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.store');
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/lupa-sandi', [HalamanController::class, 'lupaSandi'])->name('lupa-sandi');
+Route::get('/lupa-sandi', [AuthController::class, 'showForgotPassword'])->name('lupa-sandi');
+Route::post('/lupa-sandi', [AuthController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-sandi/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-sandi', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.update');
 Route::get('/privasi', [HalamanController::class, 'privasi'])->name('privasi');
 Route::get('/ketentuan', [HalamanController::class, 'ketentuan'])->name('ketentuan');
 

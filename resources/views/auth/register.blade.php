@@ -90,10 +90,13 @@
                     </label>
 
                     <label class="check-wrap auth-terms">
-                        <input type="checkbox" name="terms" value="1" checked>
+                        <input type="checkbox" name="terms" value="1" @checked(old('terms', true))>
                         <span class="check-box" aria-hidden="true"></span>
                         <span>I agree to the <a class="auth-link" href="{{ route('ketentuan') }}">Terms of Use</a> and <a class="auth-link" href="{{ route('privasi') }}">Privacy Policy</a></span>
                     </label>
+                    @error('terms')
+                        <span class="field-error">{{ $message }}</span>
+                    @enderror
 
                     <button type="submit" class="btn btn-primary btn-block">Create account</button>
                 </form>

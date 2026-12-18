@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -17,6 +20,7 @@ class AuthTest extends TestCase
             'email' => 'budi@example.com',
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
+            'terms' => '1',
         ]);
 
         $response->assertRedirect('/');
@@ -98,5 +102,83 @@ class AuthTest extends TestCase
             'email' => 'login@example.com',
             'password' => 'salah',
         ])->assertSee('Email atau kata sandi salah.');
+    }
+
+    public function test_register_wajib_setujui_terms(): void
+    {
+        $this->from('/daftar')->post('/daftar', [
+            'name' => 'Budi',
+            'email' => 'budi2@example.com',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertRedirect('/daftar')->assertSessionHasErrors('terms');
+
+        $this->assertGuest();
+    }
+
+    public function test_register_dibatasi_throttle(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/daftar', [
+                'name' => 'Budi',
+                'email' => 'tidak-valid',
+                'password' => '123',
+                'password_confirmation' => '123',
+            ])->assertSessionHasErrors();
+        }
+
+        $this->post('/daftar', [
+            'name' => 'Budi',
+            'email' => 'tidak-valid',
+            'password' => '123',
+            'password_confirmation' => '123',
+        ])->assertStatus(429);
+    }
+
+    public function test_lupa_sandi_mengirim_notifikasi_reset_password(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+
+        $this->get('/lupa-sandi')->assertOk()->assertSee('Lupa Kata Sandi');
+
+        $this->from('/lupa-sandi')->post('/lupa-sandi', [
+            'email' => 'reset@example.com',
+        ])->assertRedirect('/lupa-sandi')->assertSessionHas('status');
+
+        Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_reset_sandi_berhasil_mengubah_password_dan_bisa_login(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'reset2@example.com',
+            'password' => bcrypt('passwordlama'),
+        ]);
+
+        $token = Password::createToken($user);
+
+        $this->get("/reset-sandi/{$token}?email=reset2@example.com")
+            ->assertOk()
+            ->assertSee('Reset Kata Sandi');
+
+        $this->post('/reset-sandi', [
+            'token' => $token,
+            'email' => 'reset2@example.com',
+            'password' => 'passwordbaru123',
+            'password_confirmation' => 'passwordbaru123',
+        ])->assertRedirect('/masuk')->assertSessionHas('success');
+
+        $this->post('/masuk', [
+            'email' => 'reset2@example.com',
+            'password' => 'passwordlama',
+        ])->assertSessionHas('error');
+
+        $this->post('/masuk', [
+            'email' => 'reset2@example.com',
+            'password' => 'passwordbaru123',
+        ])->assertRedirect('/');
+        $this->assertAuthenticatedAs($user);
     }
 }

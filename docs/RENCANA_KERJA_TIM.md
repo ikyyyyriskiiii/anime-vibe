@@ -118,7 +118,7 @@ orang wajib membaca file berikut sebelum demo:
 | 2 | Blade layout & partial (`@yield`, navbar partial, `_form` dipakai ulang) | Sudah: `layouts/app`, `_navbar`, `_toast`, `anime/_card`, `anime/_form`, `anime/_modal-tambah` | A (ketua memastikan) + B (teknis) |
 | 3 | Migration & seeder: min 4 tabel, 3 FK, akun tiap role | Sudah: `users`, `anime`, `user_anime` (2 FK), `ulasan` (2 FK); seeder admin + user | C |
 | 4 | Model & relasi `hasMany`/`belongsTo`, `with()` tanpa N+1 | Sudah: `User/Anime/Ulasan/UserAnime`, eager loading di `myList`/`home`/`show`/`ApiController` | C |
-| 5 | CRUD minimal 3 entitas + validasi + `old()` + flash + konfirmasi hapus | Sudah: anime (admin), `user_anime` (tambah/edit/hapus via modal & My List), ulasan (tambah/edit/hapus); edit ulasan belum ditautkan (task `D-1`) | B (form) + D (validasi backend) |
+| 5 | CRUD minimal 3 entitas + validasi + `old()` + flash + konfirmasi hapus | Sudah: anime (admin), `user_anime` (tambah/edit/hapus via modal & My List), ulasan (tambah/edit/hapus); edit ulasan sudah ditautkan (`D-1`) | B (form) + D (validasi backend) |
 | 6 | Autentikasi register, login, logout; halaman olah data wajib login | Sudah: `AuthController`, middleware `auth`, throttle login | D |
 | 7 | Otorisasi 2 role, middleware role, minimal 1 Gate/`@can` | Sudah: role `admin`/`user`, `RoleMiddleware`, Gate `kelola-anime`, `kelola-ulasan`, halaman 403 | D |
 | 8 | Upload file + validasi tipe/ukuran, disk public, hapus file lama | Sudah: poster di form master, foto di ulasan, `storage:link` | E |
@@ -396,49 +396,34 @@ Tanggung jawab peran modul: ERD, migration, model, relasi, seeder data contoh & 
 Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can, halaman 403. D juga membantu B di sisi backend untuk aturan validasi CRUD & pesan Bahasa Indonesia (lihat bagian 2).
 
 #### `D-1` Tautkan tombol Edit ulasan (P0-06)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
 - Depends: -
 - File: `resources/views/anime/show.blade.php`, `app/Http/Controllers/UlasanController.php`, `tests/Feature/AnimeCrudTest.php`
-- Kerjakan: route `ulasan.edit` (`GET /ulasan/{ulasan}/edit`) sudah ada tapi belum pernah ditautkan di daftar ulasan halaman detail. Tambahkan link/tombol Edit untuk pemilik ulasan / admin (`@can('kelola-ulasan', $u)`), lalu sesuaikan styling halaman edit (koordinasi dengan `B-1` kalau perlu). Tambah test update ulasan lewat halaman edit.
-- Verifikasi: `php artisan test`; coba edit ulasan di browser.
-- Selesai jika: user bisa buka edit, ubah rating/komentar, kembali ke detail dengan flash sukses.
-- Est: 2 jam
+- Hasil: link Edit (`route('ulasan.edit', $u)`) ditambahkan di samping tombol Hapus pada daftar ulasan (`@can('kelola-ulasan', $u)`). Validasi `store()` dan `update()` di `UlasanController` disatukan lewat helper `validasiUlasan()` dengan pesan Bahasa Indonesia konsisten. Test `test_pemilik_bisa_edit_ulasan_dan_bukan_pemilik_ditolak` lulus.
 
 #### `D-2` Test CRUD admin untuk kolom baru (P0-07)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
 - Depends: -
-- File: `tests/Feature/AnimeCrudTest.php` (atau test baru)
-- Kerjakan: kolom `tipe`, `status_tayang`, `musim`, `studio` sudah diterima `AnimeController` & ada di `_form`. Tambahkan test feature simpan & edit keempat kolom tersebut dan pastikan tampil di halaman detail.
-- Verifikasi: `php artisan test`.
-- Selesai jika: test baru lulus dan mencakup store + update.
-- Est: 2 jam
+- File: `tests/Feature/AnimeCrudTest.php`
+- Hasil: test `test_admin_bisa_simpan_dan_edit_kolom_metadata_baru` ditambahkan, memverifikasi store + update kolom `tipe`, `status_tayang`, `musim`, `studio` serta tampilannya di halaman detail anime.
 
 #### `D-3` Reset password fungsional (P1-01)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
 - Depends: `A-1` tidak wajib (desain form reset bisa mengikuti halaman auth existing)
-- File: `app/Http/Controllers/Auth/AuthController.php`, `routes/web.php`, `resources/views/auth/`, `config/mail.php`, `.env.example`, `tests/Feature/AuthTest.php`
-- Kerjakan: `/lupa-sandi` sekarang hanya halaman info. Implementasikan password broker Laravel: form email -> kirim link reset (mail driver `log`/Mailtrap; dokumentasikan di `.env.example`), halaman `/reset-sandi/{token}` (email, password, konfirmasi), update password. Atau kalau tim memutuskan tetap manual, tulis alasannya di `docs/ARSITEKTUR.md` dan tutup task.
-- Verifikasi: test dengan `Notification::fake()`; alur request -> ganti password -> login password baru.
-- Selesai jika: fitur jalan dan ada test.
-- Est: 6 jam
+- File: `app/Http/Controllers/Auth/AuthController.php`, `routes/web.php`, `resources/views/auth/forgot-password.blade.php`, `resources/views/auth/reset-password.blade.php`, `resources/views/auth/login.blade.php`, `tests/Feature/AuthTest.php`
+- Hasil: `/lupa-sandi` (`GET`/`POST`, `throttle:5,1`) dan `/reset-sandi/{token}` (`GET`/`POST`, `throttle:5,1`) diimplementasikan dengan Laravel `Password` broker (`MAIL_MAILER=log` di `.env.example`), tampilan split auth layout, serta test `Notification::fake()` + alur ganti password dan login ulang lulus.
 
 #### `D-4` Register: throttle + validasi Terms (P1-11)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
 - Depends: -
 - File: `routes/web.php`, `app/Http/Controllers/Auth/AuthController.php`, `resources/views/auth/register.blade.php`, `tests/Feature/AuthTest.php`
-- Kerjakan: `POST /daftar` belum di-throttle (login sudah `throttle:10,1`); checkbox Terms di register belum divalidasi server (sekarang hanya hiasan, default checked). Tambahkan throttle, validasi `accepted` untuk terms dengan pesan Indonesia, sesuaikan test.
-- Verifikasi: `php artisan test`; request daftar berulang kena 429; submit tanpa centang ditolak.
-- Selesai jika: test baru lulus & pesan error jelas.
-- Est: 2 jam
+- Hasil: `POST /daftar` diberi `throttle:10,1`, validasi `terms => ['accepted']` dengan pesan Indonesia ditambahkan di `AuthController::register()`, `@error('terms')` ditampilkan di `register.blade.php`, serta test wajib centang terms dan 429 throttle lulus.
 
 #### `D-5` Aturan ulasan (1 ulasan per user per anime) (P1-12)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI (lokal, 18 Des 2026; belum di-commit)`
 - Depends: `D-1` (biar edit ulasan sudah bisa ditautkan)
-- File: `app/Http/Controllers/UlasanController.php`, `app/Models/Ulasan.php`, `resources/views/anime/show.blade.php`, `tests/Feature/AnimeCrudTest.php`
-- Kerjakan: putuskan aturan (1 ulasan per user per anime atau boleh banyak), sanitasi teks, paginasi daftar ulasan kalau banyak, empty state jelas. Sesuaikan test lama yang menulis ulasan.
-- Verifikasi: `php artisan test`.
-- Selesai jika: aturan diterapkan konsisten dan test mencakupnya.
-- Est: 3 jam
+- File: `app/Http/Controllers/UlasanController.php`, `resources/views/anime/show.blade.php`, `tests/Feature/AnimeCrudTest.php`
+- Hasil: aturan 1 ulasan per user per anime diterapkan di `UlasanController::store()` (duplikat ditolak dengan pesan error dan diarahkan untuk edit ulasan yang ada), komentar disanitasi (`trim(strip_tags(...))`), form tulis ulasan di `show.blade.php` diganti tautan edit bila user sudah mengulas, dan test `test_satu_ulasan_per_user_per_anime_dan_sanitasi_komentar` lulus.
 
 #### `D-6` Implementasi halaman Profil / Pengaturan akun (P1-02)
 - Status: `[ ] TODO`

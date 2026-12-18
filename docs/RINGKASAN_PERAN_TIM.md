@@ -58,9 +58,9 @@ File untuk presentasi: `database/migrations/*`, `database/seeders/DatabaseSeeder
 Bagian: register/login/logout, throttle login, middleware `auth`, role admin/user, `RoleMiddleware`,
 Gate `kelola-anime` & `kelola-ulasan`, `@can`, halaman 403, admin pengguna, validasi backend CRUD.
 
-Bisa dikerjakan: tautkan edit ulasan (`D-1`), test CRUD kolom baru (`D-2`), reset password (`D-3`),
-throttle + validasi Terms register (`D-4`), aturan ulasan (`D-5`), halaman Profil (`D-6`), catatan
-pribadi (`D-7`), label bahasa di controller (`D-8`).
+Sudah dikerjakan (`D-1` s/d `D-5`, 18 Des 2026, lokal): tautkan tombol edit ulasan (`D-1`), test CRUD kolom metadata baru (`D-2`), reset password fungsional via email broker (`D-3`), throttle + validasi Terms register (`D-4`), aturan 1 ulasan per user per anime + sanitasi (`D-5`).
+
+Menunggu keputusan desain/label dari A: halaman Profil (`D-6`, tunggu `A-1`), catatan pribadi (`D-7`, tunggu `A-2`), label bahasa di controller (`D-8`, tunggu `A-4`).
 
 File untuk presentasi: `AuthController.php`, `RoleMiddleware.php`, `AppServiceProvider.php`,
 `UlasanController.php`, `AdminController.php`, `resources/views/errors/403.blade.php`.

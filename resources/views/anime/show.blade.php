@@ -182,30 +182,50 @@
             @endif
 
             <section class="detail-section" data-reveal id="ulasan">
+                @php
+                    $ulasanPengguna = auth()->check() ? $anime->ulasan->firstWhere('user_id', auth()->id()) : null;
+                @endphp
                 <div class="block-head">
                     <h2 class="block-title">Ulasan ({{ $anime->ulasan->count() }})</h2>
                     @auth
-                        <a class="link-arrow" href="{{ route('anime.show', $anime) }}#form-ulasan">Tulis ulasan</a>
+                        @if ($ulasanPengguna)
+                            <a class="link-arrow" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Edit ulasanmu</a>
+                        @else
+                            <a class="link-arrow" href="{{ route('anime.show', $anime) }}#form-ulasan">Tulis ulasan</a>
+                        @endif
                     @endauth
                 </div>
 
                 @auth
-                    <form class="ulasan-form panel" id="form-ulasan" method="POST" action="{{ route('ulasan.store', $anime) }}">
-                        @csrf
-                        <label class="field">
-                            <span class="field-label">Rating</span>
-                            <select name="rating" class="input" required>
-                                @for ($i = 10; $i >= 1; $i--)
-                                    <option value="{{ $i }}" @selected((int) old('rating', 8) === $i)>{{ $i }}</option>
-                                @endfor
-                            </select>
-                        </label>
-                        <label class="field field-grow">
-                            <span class="field-label">Ulasan</span>
-                            <textarea name="komentar" rows="3" class="input" required placeholder="Tulis pendapatmu...">{{ old('komentar') }}</textarea>
-                        </label>
-                        <button type="submit" class="btn btn-primary">Kirim</button>
-                    </form>
+                    @if ($ulasanPengguna)
+                        <p class="panel panel-empty">
+                            Anda sudah menulis ulasan untuk anime ini.
+                            <a class="auth-link" href="{{ route('ulasan.edit', $ulasanPengguna) }}">Edit ulasan</a>
+                        </p>
+                    @else
+                        <form class="ulasan-form panel" id="form-ulasan" method="POST" action="{{ route('ulasan.store', $anime) }}">
+                            @csrf
+                            <label class="field">
+                                <span class="field-label">Rating</span>
+                                <select name="rating" class="input" required>
+                                    @for ($i = 10; $i >= 1; $i--)
+                                        <option value="{{ $i }}" @selected((int) old('rating', 8) === $i)>{{ $i }}</option>
+                                    @endfor
+                                </select>
+                                @error('rating')
+                                    <span class="field-error">{{ $message }}</span>
+                                @enderror
+                            </label>
+                            <label class="field field-grow">
+                                <span class="field-label">Ulasan</span>
+                                <textarea name="komentar" rows="3" class="input" required placeholder="Tulis pendapatmu...">{{ old('komentar') }}</textarea>
+                                @error('komentar')
+                                    <span class="field-error">{{ $message }}</span>
+                                @enderror
+                            </label>
+                            <button type="submit" class="btn btn-primary">Kirim</button>
+                        </form>
+                    @endif
                 @endauth
 
                 @forelse ($anime->ulasan as $u)
@@ -217,17 +237,20 @@
                                 {{ $u->rating }}/10
                             </span>
                             @can('kelola-ulasan', $u)
-                                <form method="POST" action="{{ route('ulasan.destroy', $u) }}" onsubmit="return confirm('Hapus ulasan ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-link-danger">Hapus</button>
-                                </form>
+                                <div style="margin-left: auto; display: inline-flex; align-items: center; gap: 12px;">
+                                    <a href="{{ route('ulasan.edit', $u) }}" class="auth-link" style="font-size: 12px; font-weight: 600;">Edit</a>
+                                    <form method="POST" action="{{ route('ulasan.destroy', $u) }}" style="margin-left: 0;" onsubmit="return confirm('Hapus ulasan ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-link-danger">Hapus</button>
+                                    </form>
+                                </div>
                             @endcan
                         </header>
                         <p>{{ $u->komentar }}</p>
                     </article>
                 @empty
-                    <p class="panel-empty">Belum ada ulasan.</p>
+                    <p class="panel-empty">Belum ada ulasan. Jadilah yang pertama menulis ulasan.</p>
                 @endforelse
             </section>
         </div>

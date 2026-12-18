@@ -77,7 +77,7 @@ class AnimeCrudTest extends TestCase
 
         $anime = Anime::first();
         $this->assertStringContainsString('/storage/posters/', $anime->poster_url);
-        Storage::disk('public')->assertExists('posters/' . basename(parse_url($anime->poster_url, PHP_URL_PATH)));
+        Storage::disk('public')->assertExists('posters/'.basename(parse_url($anime->poster_url, PHP_URL_PATH)));
     }
 
     public function test_upload_poster_menolak_bukan_gambar(): void
@@ -127,5 +127,120 @@ class AnimeCrudTest extends TestCase
         $anime->ulasan()->create(['user_id' => $user->id, 'rating' => 8, 'komentar' => 'Seru banget']);
 
         $this->get("/anime/{$anime->id}")->assertOk()->assertSee('Seru banget')->assertSee('Sinta');
+    }
+
+    public function test_admin_bisa_simpan_dan_edit_kolom_metadata_baru(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post('/anime', $this->dataDasar([
+            'tipe' => 'TV',
+            'status_tayang' => 'Finished',
+            'musim' => 'fall',
+            'studio' => 'Madhouse',
+        ]))->assertRedirect('/anime');
+
+        $anime = Anime::first();
+        $this->assertDatabaseHas('anime', [
+            'id' => $anime->id,
+            'tipe' => 'TV',
+            'status_tayang' => 'Finished',
+            'musim' => 'fall',
+            'studio' => 'Madhouse',
+        ]);
+
+        $this->get("/anime/{$anime->id}")
+            ->assertOk()
+            ->assertSee('TV')
+            ->assertSee('FINISHED')
+            ->assertSee('Madhouse');
+
+        $this->actingAs($admin)->put("/anime/{$anime->id}", $this->dataDasar([
+            'tipe' => 'Movie',
+            'status_tayang' => 'Airing',
+            'musim' => 'spring',
+            'studio' => 'Bones',
+        ]))->assertRedirect('/anime');
+
+        $this->assertDatabaseHas('anime', [
+            'id' => $anime->id,
+            'tipe' => 'Movie',
+            'status_tayang' => 'Airing',
+            'musim' => 'spring',
+            'studio' => 'Bones',
+        ]);
+
+        $this->get("/anime/{$anime->id}")
+            ->assertOk()
+            ->assertSee('MOVIE')
+            ->assertSee('AIRING')
+            ->assertSee('Bones');
+    }
+
+    public function test_pemilik_bisa_edit_ulasan_dan_bukan_pemilik_ditolak(): void
+    {
+        $pemilik = User::factory()->create();
+        $lain = User::factory()->create();
+        $admin = $this->admin();
+        $anime = Anime::create($this->dataDasar());
+        $ulasan = $anime->ulasan()->create([
+            'user_id' => $pemilik->id,
+            'rating' => 7,
+            'komentar' => 'Lumayan',
+        ]);
+
+        $this->actingAs($pemilik)->get("/anime/{$anime->id}")
+            ->assertOk()
+            ->assertSee(route('ulasan.edit', $ulasan), false);
+
+        $this->actingAs($lain)->get("/ulasan/{$ulasan->id}/edit")->assertForbidden();
+        $this->actingAs($lain)->put("/ulasan/{$ulasan->id}", ['rating' => 1, 'komentar' => 'Ubah'])->assertForbidden();
+
+        $this->actingAs($pemilik)->get("/ulasan/{$ulasan->id}/edit")->assertOk();
+        $this->actingAs($pemilik)->put("/ulasan/{$ulasan->id}", [
+            'rating' => 10,
+            'komentar' => 'Ternyata sangat bagus!',
+        ])->assertRedirect("/anime/{$anime->id}");
+
+        $this->assertDatabaseHas('ulasan', [
+            'id' => $ulasan->id,
+            'rating' => 10,
+            'komentar' => 'Ternyata sangat bagus!',
+        ]);
+
+        $this->actingAs($admin)->put("/ulasan/{$ulasan->id}", [
+            'rating' => 9,
+            'komentar' => 'Disunting admin',
+        ])->assertRedirect("/anime/{$anime->id}");
+
+        $this->assertDatabaseHas('ulasan', [
+            'id' => $ulasan->id,
+            'rating' => 9,
+            'komentar' => 'Disunting admin',
+        ]);
+    }
+
+    public function test_satu_ulasan_per_user_per_anime_dan_sanitasi_komentar(): void
+    {
+        $user = User::factory()->create();
+        $anime = Anime::create($this->dataDasar());
+
+        $this->actingAs($user)->post("/anime/{$anime->id}/ulasan", [
+            'rating' => 9,
+            'komentar' => '<b>Keren</b> sekali',
+        ])->assertRedirect("/anime/{$anime->id}");
+
+        $this->assertDatabaseHas('ulasan', [
+            'anime_id' => $anime->id,
+            'user_id' => $user->id,
+            'komentar' => 'Keren sekali',
+        ]);
+
+        $this->actingAs($user)->post("/anime/{$anime->id}/ulasan", [
+            'rating' => 5,
+            'komentar' => 'Ulasan kedua',
+        ])->assertRedirect("/anime/{$anime->id}")->assertSessionHas('error');
+
+        $this->assertSame(1, $anime->ulasan()->where('user_id', $user->id)->count());
     }
 }

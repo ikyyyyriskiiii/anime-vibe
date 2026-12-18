@@ -27,6 +27,10 @@
                     <p>Sign in to continue tracking your anime</p>
                 </div>
 
+                @if (session('success'))
+                    <div class="alert alert-sukses" role="status">{{ session('success') }}</div>
+                @endif
+
                 @if (session('error'))
                     <div class="alert alert-error" role="alert">{{ session('error') }}</div>
                 @endif
