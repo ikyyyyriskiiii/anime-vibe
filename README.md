@@ -29,24 +29,24 @@ Pembagian tugas teknis di kode:
   demo, desain tampilan (Figma AniVibe, token & komponen di `public/css/app.css`, `docs/DESIGN.md`), serta
   memastikan layout Blade (`resources/views/layouts/app.blade.php`, `_navbar.blade.php`) dan penggabungan
   kode semua anggota berjalan.
-- **Anggota 2 — CRUD & Validasi**: form & interaksi CRUD — form master anime
+- **Nisa (H253600465) — CRUD & Validasi**: form & interaksi CRUD — form master anime
   (`resources/views/anime/_form.blade.php`, `create.blade.php`, `edit.blade.php`), form/edit ulasan
   (`resources/views/ulasan/`), modal Add to List (`anime/_modal-tambah.blade.php`), tombol hapus +
   konfirmasi, `old()`, pesan validasi Bahasa Indonesia, flash/toast (`layouts/_toast.blade.php`,
   `public/js/toast.js`), halaman error (`resources/views/errors/`), layout/partial/JS/CSS (`public/js/`,
   `public/css/app.css`).
-- **Anggota 3 — Muhamad Riski Wagiman (H253600459) — Database + Integrasi API** (dua peran karena kelompok 5 orang):
+- **Muhamad Riski Wagiman (H253600459) — Database + Integrasi API** (dua peran karena kelompok 5 orang):
   - Database: migration (`database/migrations/`), model & relasi (`app/Models/User.php`, `Anime.php`,
     `UserAnime.php`, `Ulasan.php`), seeder data contoh & akun uji (`database/seeders/DatabaseSeeder.php`),
     ERD (`docs/erd.png`).
   - Integrasi API: service Guzzle `app/Services/JikanService.php` + cadangan `app/Services/AniListService.php`
     lewat `AnimeApiService` (cache musim berjalan 6 jam, pencarian 10 menit, detail 6 jam), auto-sync hasil
     API ke tabel `anime` (`AnimeController::index`, `home`, `simpanKatalog`), switch `ANILIST_FALLBACK`.
-- **Anggota 4 — Keamanan**: login/register/logout (`app/Http/Controllers/Auth/AuthController.php`),
+- **Nabiel sahri (H253600451) — Keamanan**: login/register/logout (`app/Http/Controllers/Auth/AuthController.php`),
   `RoleMiddleware`, role admin/user, Gate `kelola-anime` & `kelola-ulasan` di
   `app/Providers/AppServiceProvider.php`, halaman 403 (`resources/views/errors/403.blade.php`), halaman admin
   pengguna (`AdminController`, `resources/views/admin/pengguna.blade.php`), aturan validasi backend CRUD.
-- **Anggota 5 — File & API Sendiri**: upload poster anime dan foto ulasan ke disk `public`
+- **Aril (H253600455) — File & API Sendiri**: upload poster anime dan foto ulasan ke disk `public`
   (`app/Support/BerkasPublik.php`, `storage:link`, validasi tipe/ukuran/kosong, nama hash acak, hapus
   file lama hanya setelah file baru tersimpan dan hanya file milik aplikasi), endpoint `routes/api.php`
   (throttle 60/menit), API Resource (`app/Http/Resources/`), `README.md`, `docs/API.md`,
