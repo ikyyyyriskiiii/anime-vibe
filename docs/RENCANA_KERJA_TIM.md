@@ -4,7 +4,7 @@ Dokumen ini dibuat supaya **agent milik tiap anggota tim bisa langsung memilih t
 tanpa perlu bertanya dulu ke pemilik proyek.
 
 - Kondisi terakhir dicek: 18 Desember 2026, commit `45a7ad0`
-- Test: `php artisan test` -> **108 test, 630 assertion, semua lulus**
+- Test: `php artisan test` -> **109 test, 647 assertion, semua lulus**
 - Peta teknis lengkap: `docs/ARSITEKTUR.md`
 
 ---
@@ -66,7 +66,7 @@ Angka nyata di database lokal (18 Des 2026, setelah `C-2`/`C-7`):
 | Judul kembar | 0 | 13 grup (14 baris) sudah digabung via `anime:gabung-duplikat`: Frieren #1/#16 -> #16878, FMA #6174 -> #3, NARUTO #3811 -> #16882, dll |
 | Index tabel `anime` | `id`, `mal_id` (unik), `skor`, `tahun`, `tipe`, `status_tayang`, `musim` | migration `2026_12_17_000022_add_indexes_for_catalog`; `user_anime(user_id,status)`, `ulasan(anime_id)` |
 | users / user_anime / ulasan | 2 / 7 / 0 | data demo lokal |
-| Test | 108 lulus (630 assertion) | PHPUnit, SQLite in-memory |
+| Test | 109 lulus (647 assertion) | PHPUnit, SQLite in-memory |
 | CI / E2E test | CI GitHub Actions sudah jalan (workflow `CI`: jobs `tests` + `lint` Pint); E2E test belum ada | `.github/workflows/ci.yml`; verifikasi manual + feature test |
 | Deploy online | Aktif di https://anivibe.up.railway.app | Auto-deploy tiap push ke `main`; healthcheck `/up` |
 
@@ -152,7 +152,7 @@ dan review PR tampilan. Agent yang mendampingi Juli boleh membantu menyiapkan sp
 tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B.
 
 #### `A-1` Desain halaman Profil / Pengaturan akun (P1-02)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` — spec lengkap di `docs/SPESIFIKASI_DESAIN_A.md` (frame Figma menyusul)
 - Depends: -
 - File / output: frame Figma baru + catat link/spec di dokumen ini
 - Kerjakan: desain halaman profil (ubah nama, ganti kata sandi, info akun), tombol masuk di dropdown akun navbar, state error/sukses validasi.
@@ -161,7 +161,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 - Setelah selesai: aktifkan `D-6` (implementasi halaman profil).
 
 #### `A-2` Desain field Notes di modal Add to List (P1-03)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` — keputusan: Notes masuk modal, textarea 2 baris (spec di `docs/SPESIFIKASI_DESAIN_A.md`)
 - Depends: -
 - File / output: frame Figma modal Add to List versi dengan field "Notes" (atau keputusan resmi kalau catatan cukup tampil di detail)
 - Kerjakan: putuskan apakah catatan pribadi masuk modal (textarea) atau hanya tampil di halaman detail; desain state-nya.
@@ -170,7 +170,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 - Setelah selesai: aktifkan `D-7`.
 
 #### `A-3` Review desain toast & mini-interaction My List (P1-05)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` — toast existing dinyatakan cocok dengan DESIGN.md; spec toast My List di `docs/SPESIFIKASI_DESAIN_A.md`
 - Depends: -
 - File / output: catatan review / Figma
 - Kerjakan: komponen toast sudah ada di kode (`layouts/_toast.blade.php`, `.toast` di `public/css/app.css`) untuk flash login/logout. Cek apakah style-nya sudah cocok dengan bahasa desain, lalu tentukan spec toast untuk aksi My List (stepper progres & favorit) termasuk state sukses/gagal.
@@ -178,7 +178,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 - Est: 1 jam
 
 #### `A-4` Tetapkan daftar label bahasa UI final (P1-04)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` — keputusan: semua teks UI bahasa Inggris; tabel label lengkap ada di bagian 8 dan `docs/SPESIFIKASI_DESAIN_A.md`
 - Depends: -
 - File / output: tabel label final ditulis di dokumen ini (bagian bawah) atau Figma
 - Kerjakan: desain memakai bahasa Inggris (Watching, Episodes, Synopsis), tapi masih ada teks Indonesia: "Ulasan", "Lanjut menonton", "Favorit", "Catatan", "Tidak ada anime ditemukan", flash "Berhasil masuk.", "Berhasil keluar.", "Disimpan ke My List.", dll. Tentukan label final untuk tiap teks (Inggris semua, atau Indonesia semua untuk halaman tertentu).
@@ -186,7 +186,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 - Est: 2 jam
 
 #### `A-5` Audit aksesibilitas tampilan (P2-04)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` — temuan kontras/ukuran target/label di `docs/SPESIFIKASI_DESAIN_A.md` (3 temuan utama: `--text-disabled` 2.05-2.54:1 gagal AA, target sentuh < 44px, aria-invalid belum konsisten)
 - Depends: -
 - File / output: daftar temuan di dokumen ini
 - Kerjakan: cek kontras (catatan: `--text-disabled #4b5563` di atas `#0f0f0f` rendah untuk teks penting), urutan heading, label form, alt gambar, ukuran target sentuh, fokus terlihat. Sudah beres: `:focus-visible`, `prefers-reduced-motion`.
@@ -194,7 +194,7 @@ tapi keputusan akhir desain tetap di Juli. Teknis layout Blade & merge dibantu B
 - Est: 3 jam
 
 #### `A-6` Desain loading state beranda (P2-06)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` — spec skeleton hero + kartu In Season + baris Top Anime di `docs/SPESIFIKASI_DESAIN_A.md`
 - Depends: -
 - File / output: frame Figma / spec
 - Kerjakan: desain skeleton loading untuk hero + kartu In Season saat data API belum siap (kondisi saat ini bisa menunggu 4-10 dtk).
@@ -554,7 +554,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 ## 6. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
-2. `php artisan test` lulus (baseline 108 test; tambah test untuk tugas yang mengubah logika).
+2. `php artisan test` lulus (baseline 109 test; tambah test untuk tugas yang mengubah logika).
 3. Bug di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
 4. Teks/format konsisten dengan keputusan bahasa (A-4) dan desain Figma.
 5. Dokumentasi terkait diperbarui (`docs/ARSITEKTUR.md`, `README.md`, atau dokumen ini).
@@ -594,12 +594,18 @@ Kalau tim memakai GitHub Issues: judul issue `[ID] Judul task` (mis. `[C-1] Gabu
 
 ### Tabel label bahasa final (diisi oleh A-4)
 
+Keputusan A-4: **semua teks tampilan memakai bahasa Inggris** (mengikuti Figma & `docs/DESIGN.md`).
+Nilai status di database tidak diubah; hanya label tampilannya. Daftar lengkap (termasuk flash & pesan
+validasi) ada di `docs/SPESIFIKASI_DESAIN_A.md` bagian A-4.
+
 | Lokasi | Teks sekarang | Keputusan final |
 |---|---|---|
-| Halaman detail, judul seksi ulasan | Ulasan | |
-| Beranda auth, judul panel | Lanjut menonton / Favorit | |
-| Detail, seksi catatan | Catatan | |
-| Flash login/logout | Berhasil masuk. / Berhasil keluar. | |
-| Flash My List | Disimpan ke My List. / Anime dihapus dari My List. | |
-| Empty state catalog | Tidak ada anime ditemukan | |
-| Halaman statis (`/privasi`, `/ketentuan`, `/lupa-sandi`) | campur Indonesia/Inggris | |
+| Halaman detail, judul seksi ulasan | Ulasan | Reviews |
+| Beranda auth, judul panel | Lanjut menonton / Favorit | Continue Watching / Favorites |
+| Detail, seksi catatan | Catatan | Notes |
+| Flash login/logout | Berhasil masuk. / Berhasil keluar. | Signed in. / Signed out. |
+| Flash My List | Disimpan ke My List. / Anime dihapus dari My List. | Saved to My List. / Removed from My List. |
+| Empty state catalog | Tidak ada anime ditemukan | No anime found |
+| Halaman statis (`/privasi`, `/ketentuan`, `/lupa-sandi`) | campur Indonesia/Inggris | Isi diterjemahkan ke Inggris; judul sudah Inggris |
+| Form & tombol (Simpan, Batal, Hapus, dll.) | Indonesia | Save, Cancel, Delete, dst. (lihat tabel lengkap) |
+| Pesan validasi & flash controller | Indonesia | Inggris (lihat tabel lengkap) |
