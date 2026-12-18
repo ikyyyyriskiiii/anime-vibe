@@ -392,7 +392,7 @@ Ringkasan:
 - API sendiri: `docs/API.md`
 - Deploy Railway: `docs/DEPLOY_RAILWAY.md`
 - ERD: `docs/erd.png` (sumber SVG `docs/erd.svg`)
-- Screenshot halaman: `docs/screenshots/` (screenshot lama sudah dihapus; daftar yang perlu diisi ulang ada di `docs/screenshots/README.md`)
+- Screenshot halaman: `docs/screenshots/` (7 screenshot tampilan baru sudah ada: 6 desktop 1440x900 + 1 mobile 390x844; daftar yang belum diambil ada di `docs/screenshots/README.md`)
 - Laporan: `docs/laporan.pdf` (sumber `docs/laporan.html`)
 - Arsitektur & peta kode: `docs/ARSITEKTUR.md`
 - Desain & token: `docs/DESIGN.md`, `docs/design-tokens.json`

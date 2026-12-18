@@ -52,4 +52,7 @@ Dua item tersisa dari review sebelumnya:
 - **Pint menyentuh file anggota lain**: perubahan hanya format, tetapi rekan tim dengan branch lama perlu pull/rebase sebelum melanjutkan.
 - **Commit dokumen tetap memicu auto-deploy Railway** (tidak berbahaya, hanya rebuild).
 - **Belum diverifikasi**: tampilan/browser upload & API langsung di production (probe hanya HTTP status).
-- `docs/screenshots/` masih kosong (per `docs/CATATAN_TIM.md`).
+- `docs/screenshots/` sudah terisi 7 PNG (6 desktop 1440x900: `01`, `02`, `03`, `05`, `06`, `11`;
+  1 mobile 390x844: `13`) + README. Sisa yang belum diambil (butuh login admin/user):
+  `04-my-list.png`, `07-modal-tambah.png`, `08-admin-form.png`, `09-admin-pengguna.png`,
+  `10-ulasan-edit.png`, `12-404.png` — daftar di `docs/screenshots/README.md`.

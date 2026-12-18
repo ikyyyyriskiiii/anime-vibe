@@ -1,7 +1,7 @@
 # Screenshot Halaman AniVibe
 
-Folder ini kosong karena screenshot lama (tampilan sebelum rombak UI Figma) sudah dihapus.
-Isi dengan screenshot tampilan terbaru sebelum pengumpulan / presentasi.
+Folder ini berisi screenshot tampilan terbaru (tampilan sebelum rombak UI Figma sudah dihapus).
+Lengkapi sisanya sebelum pengumpulan / presentasi.
 
 ## Status Isi Folder (22:00, 17 Des 2026)
 

@@ -523,7 +523,7 @@ Jaringan lokal saat verifikasi: Jikan timeout (5 detik) dari mesin ini, fallback
 12. **Upload**: poster disimpan absolut (`asset('storage/...')`), foto ulasan relatif di disk `public`. Perbedaan ini disengaja.
 13. **API publik tidak pernah dipanggil dari Blade/JS**; pengecualian: poster eksternal & iframe YouTube dimuat browser. `anime-form.js` memanggil endpoint server `anime.cari-jikan`.
 14. **Background `.bg`** di layout masih ada elemennya (`#bg-poster-img`, `#bg-video`) tapi tidak ada JS yang mengisinya setelah `anime-index.js` dihapus; hero beranda memakai poster lewat CSS `--hero-img`.
-15. `welcome.blade.php` tidak dipakai. `docs/laporan.pdf`/`laporan.html`/`erd.*` adalah dokumen laporan lama, bisa tidak cocok dengan UI/struktur sekarang. `docs/screenshots/` sudah dikosongkan (screenshot lama dihapus) dan menunggu diisi screenshot baru sesuai `docs/screenshots/README.md`.
+15. `welcome.blade.php` tidak dipakai. `docs/laporan.pdf`/`laporan.html`/`erd.*` adalah dokumen laporan lama, bisa tidak cocok dengan UI/struktur sekarang. `docs/screenshots/` sudah berisi 7 screenshot tampilan baru (6 desktop 1440x900 + 1 mobile 390x844); yang belum diambil (`04`, `07`–`10`, `12`) tercatat di `docs/screenshots/README.md`.
 16. **Keamanan**: repo public, jangan commit `.env`/sandi/token. `trustProxies(at: '*')` penting di Railway. `ADMIN_PASSWORD` kosong = sandi admin acak; seeder `updateOrCreate` menimpa sandi saat `db:seed` dijalankan ulang.
 17. **Filter konten dewasa** ada di `normalisasi()` Jikan & AniList (genre `Hentai`/`Ecchi` -> `null`) + `isAdult: false` di query AniList.
 18. **Mesin ini**: Jikan sering timeout; fallback AniList yang menjawab. Jangan panik bila permintaan pencarian pertama ~11 detik (lihat 13).
