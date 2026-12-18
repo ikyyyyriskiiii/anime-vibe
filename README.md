@@ -19,7 +19,7 @@ Aplikasi online: https://anivibe.up.railway.app
 | Nisa | H253600465 | CRUD & Validasi |
 | Muhamad Riski Wagiman | H253600459 | Database + Integrasi API |
 | *Nabiel sahri* | *H253600451* | Keamanan |
-| *(isi nama anggota 5)* | *(isi NIM)* | File & API Sendiri |
+| Aril | *(isi NIM)* | File & API Sendiri |
 
 Pembagian tugas teknis di kode:
 
