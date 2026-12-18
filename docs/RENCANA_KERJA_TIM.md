@@ -3,8 +3,8 @@
 Dokumen ini dibuat supaya **agent milik tiap anggota tim bisa langsung memilih tugasnya sendiri**
 tanpa perlu bertanya dulu ke pemilik proyek.
 
-- Kondisi terakhir dicek: 17 Desember 2026, commit `8ddcf59`
-- Test: `php artisan test` -> **72 test, 360 assertion, semua lulus**
+- Kondisi terakhir dicek: 18 Desember 2026, commit `45a7ad0`
+- Test: `php artisan test` -> **102 test, 608 assertion, semua lulus**
 - Peta teknis lengkap: `docs/ARSITEKTUR.md`
 
 ---
@@ -66,8 +66,9 @@ Angka nyata di database lokal (18 Des 2026, setelah `C-2`/`C-7`):
 | Judul kembar | 0 | 13 grup (14 baris) sudah digabung via `anime:gabung-duplikat`: Frieren #1/#16 -> #16878, FMA #6174 -> #3, NARUTO #3811 -> #16882, dll |
 | Index tabel `anime` | `id`, `mal_id` (unik), `skor`, `tahun`, `tipe`, `status_tayang`, `musim` | migration `2026_12_17_000022_add_indexes_for_catalog`; `user_anime(user_id,status)`, `ulasan(anime_id)` |
 | users / user_anime / ulasan | 2 / 7 / 0 | data demo lokal |
-| Test | 72 lulus (360 assertion) | PHPUnit, SQLite in-memory |
-| CI / E2E test | belum ada | verifikasi masih manual + feature test |
+| Test | 102 lulus (608 assertion) | PHPUnit, SQLite in-memory |
+| CI / E2E test | CI GitHub Actions sudah jalan (workflow `CI`: jobs `tests` + `lint` Pint); E2E test belum ada | `.github/workflows/ci.yml`; verifikasi manual + feature test |
+| Deploy online | Aktif di https://anivibe.up.railway.app | Auto-deploy tiap push ke `main`; healthcheck `/up` |
 
 **Kondisi API saat ini:**
 
@@ -125,7 +126,7 @@ orang wajib membaca file berikut sebelum demo:
 | 9 | REST API sendiri min 2 GET + API Resource + 200/404 | Sudah: `GET /api/anime`, `GET /api/anime/{anime}`, `AnimeResource`/`UlasanResource`, 404 JSON | E |
 | 10 | Konsumsi API publik lewat Guzzle di Service, URL `.env` + `config/services.php`, timeout, try/catch, pesan ramah | Sudah: `JikanService` (utama) + `AniListService` (cadangan, switch `ANILIST_FALLBACK`), `config/services.php`, timeout, catch `GuzzleException`, pesan Indonesia saat gagal | C |
 | 11 | Alur "API ke database" lalu diolah (catatan, kategori, status, foto, dll.) | Sudah berjalan: search Jikan mengisi form master + auto-sync Catalog (`simpanKatalog`), olahan di `user_anime` (status, skor, progres, favorit) & ulasan (rating, komentar, foto). Catatan pribadi masih perlu diputuskan (`A-2`/`D-7`) | C + D |
-| Bonus | Cache `Cache::remember`, feature test, deploy online | Cache sudah (+3), 60 feature test lulus (+4), deploy online perlu verifikasi ulang (`E-4`, +3) | C / E |
+| Bonus | Cache `Cache::remember`, feature test, deploy online | Cache sudah (+3), 102 test lulus (+4), deploy online aktif di Railway (+3) | C / E |
 
 Catatan kepatuhan lain dari modul:
 
@@ -446,7 +447,7 @@ Tanggung jawab peran modul: login, register, logout, role, middleware, Gate/@can
 Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resource, README; ditambah QA/test/CI/deploy bonus (lihat bagian 2).
 
 #### `E-1` CI GitHub Actions (P2-08)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI commit 9b7de00` (workflow `.github/workflows/ci.yml`; run pertama di `main` @ `45a7ad0` sukses)
 - Depends: -
 - File: `.github/workflows/tests.yml` (baru), `README.md`
 - Kerjakan: workflow pada push & PR: PHP 8.2+/8.4 (sesuai `Dockerfile`), `composer install`, `cp .env.example .env`, `php artisan key:generate`, `php artisan test` (SQLite in-memory, `AUTO_CATALOG=false`, `ANILIST_FALLBACK=true` dari `phpunit.xml`), `vendor/bin/pint --test`. Tambah badge status di README.
@@ -455,7 +456,7 @@ Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resou
 - Est: 3 jam
 
 #### `E-2` Rapikan format kode dengan Pint (P2-02)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI commit 45a7ad0` (`pint --test` 94 file PASS; hanya format, tanpa ubah logika)
 - Depends: -
 - File: seluruh `app/`, `routes/`, `tests/`, `config/` (yang belum rapi)
 - Kerjakan: jalankan `vendor/bin/pint` (tersedia di `vendor/bin/pint`). Usahakan diff hanya format, jangan ubah logika. Kalau terlalu banyak file, pecah per folder dan pastikan test tetap lulus.
@@ -473,7 +474,7 @@ Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resou
 - Est: 6 jam
 
 #### `E-4` Verifikasi ulang deploy Docker/Railway (P2-09)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI` (production aktif di https://anivibe.up.railway.app; auto-deploy tiap push ke `main`; volume `/var/www/html/storage/app/public`; smoke `/`, `/up`, `/api/anime`, `/anivibe` -> 200)
 - Depends: `C-1`, `C-2` (kalau dump berubah)
 - File: `Dockerfile`, `docker/entrypoint.sh`, `railway.json`, `README.md`
 - Kerjakan: pastikan deploy bersih dari nol jalan: migrate, import dump, `storage:link`, env `AUTO_CATALOG=true`, `ANILIST_FALLBACK=true`, dan catatan bahwa upload poster di Railway butuh volume persisten / storage eksternal. Smoke test URL utama.
@@ -482,7 +483,7 @@ Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resou
 - Est: 3 jam
 
 #### `E-5` Sinkronisasi dokumentasi & README (P2-10)
-- Status: `[~] sebagian` (`docs/ARSITEKTUR.md` sudah diupdate untuk fitur terbaru; README & bagian anggota belum)
+- Status: `[x] SELESAI commit 9b7de00` (README, ARSITEKTUR, CATATAN_TIM, RINGKASAN, RENCANA, PENJELASAN_PERAN_C sudah dicocokkan dengan kode & angka terbaru)
 - Depends: -
 - File: `README.md`, `docs/DESIGN.md`, `docs/ARSITEKTUR.md`, `docs/screenshots/`
 - Kerjakan: update README (fitur terbaru: Figma UI, hero slider, dropdown kustom, toast, animasi, foto karakter, placeholder poster, switch `ANILIST_FALLBACK`), daftar anggota & pembagian tugas, screenshot halaman, cara menjalankan & test. Tambahkan catatan di `docs/DESIGN.md` bahwa Figma adalah sumber utama tampilan (file `1lT2usfw7uWkVzYSTkgLDo`).
@@ -499,7 +500,7 @@ Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resou
 - Est: 2 jam
 
 #### `E-7` Review test & kontrak API (P1-10)
-- Status: `[ ] TODO`
+- Status: `[x] SELESAI commit 9b7de00` (`ApiTest` 12 -> 15 test: filter `tipe`/`tahun`/`status_tayang`, pagination/clamp, tanpa field sensitif, throttle 60/menit; kontrak didokumentasikan di `docs/API.md`)
 - Depends: `C-6`
 - File: `tests/Feature/ApiTest.php`, `README.md`
 - Kerjakan: cek kontrak JSON `AnimeResource` & `UlasanResource` sesuai dokumen, cek status code & error, pastikan contoh response di README nyata.
@@ -520,7 +521,7 @@ Tanggung jawab peran modul: fitur upload, endpoint JSON milik sendiri, API Resou
 | Placeholder poster untuk anime tanpa gambar | `21442e2` | `.poster-fallback` gradien + huruf awal (aksesor `initial`, `placeholder_hue`); poster 4 anime seeder sudah diisi |
 | Animasi halus sederhana | `cab6e0f` | Scroll reveal `[data-reveal]` + `public/js/motion.js`, stagger hero, hover lift kartu, modal/dropdown animation, `prefers-reduced-motion` dimatikan |
 | Flash message jadi toast auto-hilang | `cab6e0f` | `layouts/_toast.blade.php` + `public/js/toast.js`; sukses 4 dtk, error 5 dtk, tombol tutup, pause saat hover |
-| Switch `ANILIST_FALLBACK` (mode Jikan saja) | `8ddcf59` | `config/services.php`; `.env` lokal `false`, `.env.example` & `phpunit.xml` `true` |
+| Switch `ANILIST_FALLBACK` (mode Jikan saja) | `8ddcf59` | `config/services.php`; `.env` lokal tidak menyetel (default `true`), `.env.example` & `phpunit.xml` `true` |
 | Rencana kerja tim | `45d4bea` | Dokumen ini |
 
 File/komponen penting yang sudah ada (jangan dibuat ulang):
@@ -553,7 +554,7 @@ File/komponen penting yang sudah ada (jangan dibuat ulang):
 ## 6. Definition of Done
 
 1. Fitur berjalan dan dicek di browser nyata (bukan hanya lolos test): 1440px, 390px, tanpa horizontal scroll.
-2. `php artisan test` lulus (baseline 72 test; tambah test untuk tugas yang mengubah logika).
+2. `php artisan test` lulus (baseline 102 test; tambah test untuk tugas yang mengubah logika).
 3. Bug di area yang disentuh ikut diperbaiki (root cause, bukan gejala).
 4. Teks/format konsisten dengan keputusan bahasa (A-4) dan desain Figma.
 5. Dokumentasi terkait diperbarui (`docs/ARSITEKTUR.md`, `README.md`, atau dokumen ini).

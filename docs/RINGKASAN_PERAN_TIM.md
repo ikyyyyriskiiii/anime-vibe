@@ -71,8 +71,8 @@ File untuk presentasi: `AuthController.php`, `RoleMiddleware.php`, `AppServicePr
 Bagian: upload poster & foto ulasan (disk `public`, `storage:link`, hapus file lama), `routes/api.php`,
 `AnimeApiController`, `AnimeResource`, `README.md`, dokumentasi, feature test, CI, deploy Railway.
 
-Bisa dikerjakan: CI GitHub Actions (`E-1`), Pint (`E-2`), E2E test alur kritis (`E-3`), verifikasi deploy
-(`E-4`), sinkron dokumentasi & README (`E-5`), verifikasi responsive/a11y (`E-6`), review kontrak API (`E-7`).
+Sudah selesai: CI GitHub Actions (`E-1`), Pint (`E-2`), verifikasi deploy (`E-4`), sinkron dokumentasi &
+README (`E-5`), review kontrak API (`E-7`). Sisa: E2E test alur kritis (`E-3`), verifikasi responsive/a11y (`E-6`).
 
 File untuk presentasi: `AnimeController.php` (bagian upload), `UlasanController.php` (upload foto),
 `Api/AnimeApiController.php`, `Resources/AnimeResource.php`, `routes/api.php`, `README.md`,

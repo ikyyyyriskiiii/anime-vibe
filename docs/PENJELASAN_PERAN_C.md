@@ -183,7 +183,7 @@ Uji di DB terpisah `anime_vibe_cleancheck` (lalu dihapus): `migrate --seed` + `a
 | Index `anime` | `id`, `mal_id` | + `skor`, `tahun`, `tipe`, `status_tayang`, `musim` |
 | `JIKAN_TIMEOUT` default | 10 dtk | 5 dtk + cache gagal 60 dtk |
 | Dump katalog | 14.235 baris, 10 kolom | 14.224 baris, 14 kolom |
-| Test | 64 (320 assertion) | **72 (360 assertion)** |
+| Test | 64 (320 assertion) | **72 (360 assertion)** → per 18 Des 2026: **102 (608 assertion)** setelah bagian D/E masuk |
 
 ---
 
@@ -218,8 +218,8 @@ normalisasi, cache, fallback, dan simpan data API ke tabel anime."
     `Episode N`; cache `api.detail.v2.<malId>.<total>` 6 jam.
 14. **Apa itu dump katalog?** File SQL `INSERT IGNORE INTO anime ...` untuk demo offline; regenerate
     setelah dedupe + perkaya, tanpa 4 judul seeder agar fresh install tidak dobel.
-15. **Bukti tidak merusak fitur lain?** `php artisan test`: 72 lulus (360 assertion), termasuk
-    8 test baru (6 `PerkayaKatalogTest`, 2 `ApiTest`).
+15. **Bukti tidak merusak fitur lain?** `php artisan test`: 102 lulus (608 assertion) per 18 Des 2026
+    (saat bagian C selesai: 72 lulus / 360 assertion, termasuk 8 test baru `C-2`/`C-6`).
 16. **Kenapa test tidak panggil internet?** `phpunit.xml`: `AUTO_CATALOG=false`, `CACHE_STORE=array`,
     SQLite in-memory; service di-mock.
 17. **Migration bisa rollback?** Ya, `down()` hapus index (dengan cek `Schema::hasIndex`).
@@ -227,7 +227,7 @@ normalisasi, cache, fallback, dan simpan data API ke tabel anime."
     SQLite belum tentu; `Schema::hasIndex` mengamankan keduanya.
 
 **Penutup:** "Skema & index sudah siap; data Jikan/AniList otomatis masuk dan di-cache dengan
-fallback tahan API lambat/mati. Semua diuji 72 test lulus."
+fallback tahan API lambat/mati. Semua diuji 102 test lulus."
 
 ---
 
