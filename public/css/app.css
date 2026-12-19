@@ -5007,7 +5007,8 @@ button.dropdown-item {
     .detail-badges {
         position: static;
         margin-left: 108px;
-        justify-content: flex-end;
+        margin-bottom: 16px;
+        justify-content: flex-start;
         gap: 6px;
     }
 
@@ -5044,7 +5045,7 @@ button.dropdown-item {
     }
 
     .detail-info .genre-row {
-        margin-top: 10px;
+        margin-top: 24px;
         flex-wrap: nowrap;
         overflow-x: auto;
         scrollbar-width: none;
