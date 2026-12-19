@@ -5071,6 +5071,12 @@ button.dropdown-item {
         font-size: 14px;
     }
 
+    .trailer-frame {
+        max-width: none;
+        margin-inline: -16px;
+        border-radius: 0;
+    }
+
     .detail-content {
         padding-top: 20px;
         padding-bottom: 28px;
