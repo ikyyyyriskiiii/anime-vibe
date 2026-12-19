@@ -33,9 +33,9 @@
             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             <input type="search" name="q" value="{{ $diKatalog ? request('q') : '' }}" placeholder="Cari anime..." aria-label="Cari anime">
         </form>
-        <a class="nav-search-link" href="{{ route('anime.index') }}#cari" aria-label="Cari anime">
+        <button type="button" class="nav-search-link" data-search-open aria-label="Cari anime" aria-controls="m-search" aria-expanded="false">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </a>
+        </button>
         @auth
             <span class="nav-divider" aria-hidden="true"></span>
             <details class="user-menu">

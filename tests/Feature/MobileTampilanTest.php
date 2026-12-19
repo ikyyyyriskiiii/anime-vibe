@@ -49,6 +49,9 @@ class MobileTampilanTest extends TestCase
             ->assertSee('id="mobile-drawer"', false)
             ->assertSee('class="m-bottom-nav"', false)
             ->assertSee('class="nav-search-link"', false)
+            ->assertSee('data-search-open', false)
+            ->assertSee('id="m-search"', false)
+            ->assertSee('class="m-search-form"', false)
             ->assertSee(route('login'), false)
             ->assertSee(route('register'), false)
             ->assertDontSee(route('my-list'), false);

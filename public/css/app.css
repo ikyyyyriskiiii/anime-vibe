@@ -4105,7 +4105,8 @@ button.dropdown-item {
 .detail-back,
 .auth-back,
 .m-bottom-nav,
-.m-drawer {
+.m-drawer,
+.m-search {
     display: none;
 }
 
@@ -4120,7 +4121,8 @@ button.dropdown-item {
     }
 
     body.modal-open,
-    body.drawer-open {
+    body.drawer-open,
+    body.search-open {
         overflow: hidden;
     }
 
@@ -4193,8 +4195,117 @@ button.dropdown-item {
         justify-content: center;
         width: 44px;
         height: 44px;
+        padding: 0;
+        border: 0;
         border-radius: var(--radius-full);
+        background: transparent;
         color: var(--text);
+        cursor: pointer;
+    }
+
+    /* ---------- Modal pencarian (tombol search di top bar) ---------- */
+    .m-search {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 115;
+    }
+
+    .m-search[hidden] {
+        display: none;
+    }
+
+    .m-search-scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--scrim);
+    }
+
+    .m-search-panel {
+        position: relative;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 16px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        animation: searchIn 0.2s var(--ease-out);
+    }
+
+    @keyframes searchIn {
+        from { transform: translateY(-12px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    .m-search-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .m-search-field {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 48px;
+        padding: 0 4px 0 14px;
+        background: var(--input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-secondary);
+    }
+
+    .m-search-field:focus-within {
+        border-color: var(--primary);
+    }
+
+    .m-search-field input {
+        flex: 1;
+        min-width: 0;
+        height: 24px;
+        line-height: 24px;
+        padding: 0 2px;
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: var(--text);
+        font-size: 14px;
+        caret-color: var(--text);
+    }
+
+    .m-search-field input::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .m-search-field input::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+        display: none;
+    }
+
+    .m-search-close {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: var(--radius-full);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+    }
+
+    .m-search-close:hover,
+    .m-search-close:active {
+        color: var(--text);
+    }
+
+    .m-search-submit {
+        flex: none;
+        height: 48px;
+        padding: 0 18px;
+        font-size: 14px;
     }
 
     .nav-avatar-mobile {

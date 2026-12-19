@@ -23,6 +23,7 @@
             @include('layouts._navbar')
         </header>
         @include('layouts._mobile-drawer')
+        @include('layouts._search-modal')
 
         <main class="site-main">
             @yield('content')
@@ -93,6 +94,7 @@
 
     <script src="@assetVersi('js/dropdown.js')" defer></script>
     <script src="@assetVersi('js/mobile-nav.js')" defer></script>
+    <script src="@assetVersi('js/search-modal.js')" defer></script>
     <script src="@assetVersi('js/motion.js')" defer></script>
     <script src="@assetVersi('js/toast.js')" defer></script>
     @stack('scripts')
