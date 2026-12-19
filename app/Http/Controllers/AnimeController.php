@@ -485,10 +485,15 @@ class AnimeController extends Controller
         $malIds = array_values(array_filter(array_column($items, 'mal_id')));
 
         $rows = Anime::whereIn('mal_id', $malIds)->get()->keyBy('mal_id');
+        $tahunIni = (int) date('Y');
 
         return collect($items)
             ->map(fn ($item) => $rows->get($item['mal_id'] ?? 0))
             ->filter()
+            // Buang judul lama yang masih tayang (mis. One Piece 1999, Detective Conan 1996)
+            ->filter(fn (Anime $anime) => $anime->tahun !== null && $anime->tahun >= $tahunIni)
+            // Urutkan tetap: tahun terbaru, lalu skor tertinggi, lalu judul
+            ->sortBy([['tahun', 'desc'], ['skor', 'desc'], ['judul', 'asc']])
             ->values();
     }
 

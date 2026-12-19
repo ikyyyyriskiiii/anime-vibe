@@ -128,6 +128,70 @@ class RombakTest extends TestCase
             ->assertSee('Jikan dan AniList sedang tidak bisa dihubungi');
     }
 
+    public function test_beranda_season_menyaring_anime_lama_dan_mengurutkan_skor(): void
+    {
+        config(['services.auto_catalog' => true]);
+        $tahunIni = (int) date('Y');
+
+        $this->mock(AnimeApiService::class, function ($mock) use ($tahunIni) {
+            $mock->shouldReceive('berjalan')->once()->andReturn([
+                [
+                    'mal_id' => 91001,
+                    'judul' => 'One Piece Lama',
+                    'judul_alternatif' => null,
+                    'tahun' => 1999,
+                    'tipe' => 'TV',
+                    'status_tayang' => 'Airing',
+                    'musim' => 'fall',
+                    'studio' => 'Studio Uji',
+                    'skor' => 8.7,
+                    'episode' => null,
+                    'genre' => 'Action',
+                    'sinopsis' => 'Sinopsis lama.',
+                    'poster_url' => null,
+                    'trailer_youtube_id' => null,
+                ],
+                [
+                    'mal_id' => 91002,
+                    'judul' => 'Musim Skor Rendah',
+                    'judul_alternatif' => null,
+                    'tahun' => $tahunIni,
+                    'tipe' => 'TV',
+                    'status_tayang' => 'Airing',
+                    'musim' => 'fall',
+                    'studio' => 'Studio Uji',
+                    'skor' => 7.0,
+                    'episode' => 12,
+                    'genre' => 'Action',
+                    'sinopsis' => 'Sinopsis.',
+                    'poster_url' => null,
+                    'trailer_youtube_id' => null,
+                ],
+                [
+                    'mal_id' => 91003,
+                    'judul' => 'Musim Skor Tinggi',
+                    'judul_alternatif' => null,
+                    'tahun' => $tahunIni,
+                    'tipe' => 'TV',
+                    'status_tayang' => 'Airing',
+                    'musim' => 'fall',
+                    'studio' => 'Studio Uji',
+                    'skor' => 8.4,
+                    'episode' => 12,
+                    'genre' => 'Action',
+                    'sinopsis' => 'Sinopsis.',
+                    'poster_url' => null,
+                    'trailer_youtube_id' => null,
+                ],
+            ]);
+        });
+
+        $this->get('/beranda/season')
+            ->assertOk()
+            ->assertDontSee('One Piece Lama')
+            ->assertSeeInOrder(['Musim Skor Tinggi', 'Musim Skor Rendah']);
+    }
+
     public function test_berjalan_di_cache_enam_jam(): void
     {
         $this->partialMock(JikanService::class, function ($mock) {
