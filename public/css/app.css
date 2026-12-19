@@ -3437,6 +3437,7 @@ button.dropdown-item {
 .auth-poster img {
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
 }
 
@@ -4102,6 +4103,7 @@ button.dropdown-item {
 .nav-search-link,
 .nav-avatar-mobile,
 .detail-back,
+.auth-back,
 .m-bottom-nav,
 .m-drawer {
     display: none;
@@ -5558,10 +5560,31 @@ button.dropdown-item {
     }
 
     /* ---------- Auth mobile ---------- */
-    body.auth-body .auth-screen {
+    .auth-screen {
+        position: relative;
         display: flex;
         flex-direction: column;
         min-height: 100vh;
+    }
+
+    .auth-back {
+        display: inline-flex;
+        position: absolute;
+        top: 12px;
+        left: 16px;
+        z-index: 5;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-full);
+        background: var(--scrim);
+        color: var(--text);
+    }
+
+    .auth-back:hover,
+    .auth-back:active {
+        color: #fff;
     }
 
     .auth-visual {
@@ -5569,9 +5592,10 @@ button.dropdown-item {
         order: -1;
         position: relative;
         width: 100%;
-        height: 170px;
+        height: 300px;
         min-height: 0;
         overflow: hidden;
+        background: var(--bg);
     }
 
     .auth-visual::after {
@@ -5592,6 +5616,7 @@ button.dropdown-item {
         aspect-ratio: auto;
         border-radius: 0;
         box-shadow: none;
+        background: transparent;
     }
 
     .auth-poster img {
@@ -5607,9 +5632,9 @@ button.dropdown-item {
         position: relative;
         flex: 1;
         min-height: 0;
-        padding: 0 24px 28px;
+        padding: 24px 24px 24px;
         gap: 0;
-        justify-content: flex-start;
+        justify-content: center;
     }
 
     .auth-brand {
@@ -5624,7 +5649,8 @@ button.dropdown-item {
         width: 100%;
         max-width: none;
         margin: 0 auto;
-        padding-top: 24px;
+        padding-top: 0;
+        padding-bottom: 0;
         gap: 16px;
     }
 

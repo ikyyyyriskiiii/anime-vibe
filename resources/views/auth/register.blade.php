@@ -18,6 +18,10 @@
 
 @section('content')
     <div class="auth-screen">
+        <a class="auth-back" href="{{ route('home') }}" aria-label="Kembali ke beranda">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
+
         <section class="auth-panel">
             <a class="brand-wordmark auth-brand" href="{{ route('home') }}">AniVibe</a>
 

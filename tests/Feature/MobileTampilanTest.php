@@ -70,6 +70,18 @@ class MobileTampilanTest extends TestCase
             ->assertSee('Keluar');
     }
 
+    public function test_halaman_masuk_dan_daftar_punya_tombol_kembali_di_mobile(): void
+    {
+        $this->get('/masuk')
+            ->assertOk()
+            ->assertSee('class="auth-back"', false)
+            ->assertSee('aria-label="Kembali ke beranda"', false);
+
+        $this->get('/daftar')
+            ->assertOk()
+            ->assertSee('class="auth-back"', false);
+    }
+
     public function test_detail_anime_punya_tombol_kembali_mobile_dan_katalog_punya_anchor_cari(): void
     {
         $anime = $this->buatAnime();
