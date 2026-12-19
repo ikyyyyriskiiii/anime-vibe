@@ -122,13 +122,16 @@ class AnimeController extends Controller
         $tahun = (string) $request->query('tahun', '');
         if ($tahun !== '' && ctype_digit($tahun)) {
             $query->where('tahun', (int) $tahun);
+        } elseif ($musim !== '') {
+            // Filter "Musim" tanpa Tahun = musim berjalan tahun ini
+            $query->where('tahun', (int) date('Y'));
         }
 
         $sortDiminta = (string) $request->query('sort', '');
         $sort = $sortDiminta !== '' ? $sortDiminta : (($musim !== '' || $statusTayang !== '') ? 'tahun' : 'skor');
         match ($sort) {
             'judul' => $query->orderBy('judul'),
-            'tahun' => $query->orderByDesc('tahun')->orderByDesc('id'),
+            'tahun' => $query->orderByDesc('tahun')->orderByDesc('skor')->orderByDesc('id'),
             'baru' => $query->orderByDesc('created_at')->orderByDesc('id'),
             default => $query->orderByDesc('skor')->orderByDesc('id'),
         };
@@ -184,8 +187,11 @@ class AnimeController extends Controller
         }
         if ($musim !== '') {
             $label = ucfirst($musim);
+            if ($tahun !== '') {
+                return ['Musim '.$label.' '.$tahun, 'Anime musim '.$label.' tahun '.$tahun];
+            }
 
-            return ['Musim', 'Anime musim '.$label];
+            return ['Musim Ini', 'Anime musim '.$label.' '.date('Y')];
         }
         if ($tipe !== '') {
             return [$tipe.' Anime', 'Anime dengan format '.$tipe];

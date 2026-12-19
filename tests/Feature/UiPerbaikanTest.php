@@ -59,11 +59,15 @@ class UiPerbaikanTest extends TestCase
 
     public function test_katalog_seasonal_dan_airing_urut_anime_terbaru(): void
     {
-        Anime::create(['judul' => 'Fall New', 'status_tayang' => 'Airing', 'tahun' => 2025, 'musim' => 'fall', 'skor' => 5]);
-        Anime::create(['judul' => 'Fall Old', 'status_tayang' => 'Airing', 'tahun' => 2019, 'musim' => 'fall', 'skor' => 9.5]);
+        $tahunIni = (int) date('Y');
+        Anime::create(['judul' => 'Fall New', 'status_tayang' => 'Airing', 'tahun' => $tahunIni, 'musim' => 'fall', 'skor' => 5]);
+        Anime::create(['judul' => 'Fall Lawas', 'status_tayang' => 'Airing', 'tahun' => $tahunIni - 6, 'musim' => 'fall', 'skor' => 9.5]);
 
-        $this->get('/anivibe?musim=fall')->assertOk()->assertSeeInOrder(['Fall New', 'Fall Old']);
-        $this->get('/anivibe?status_tayang=Airing')->assertOk()->assertSeeInOrder(['Fall New', 'Fall Old']);
+        // Musim tanpa Tahun = musim berjalan tahun ini saja
+        $this->get('/anivibe?musim=fall')->assertOk()->assertSee('Fall New')->assertDontSee('Fall Lawas');
+        $this->get('/anivibe?musim=fall&tahun='.($tahunIni - 6))->assertOk()->assertSee('Fall Lawas');
+
+        $this->get('/anivibe?status_tayang=Airing')->assertOk()->assertSeeInOrder(['Fall New', 'Fall Lawas']);
     }
 
     public function test_form_tambah_anime_memakai_dropdown_kustom_bukan_select_native(): void

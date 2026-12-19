@@ -116,7 +116,7 @@ class FigmaDesainTest extends TestCase
             ->assertSee('Skor Rendah')
             ->assertDontSee('Skor Tinggi');
 
-        $this->get('/anivibe?musim=fall&sort=tahun')
+        $this->get('/anivibe?musim=fall&tahun=2024&sort=tahun')
             ->assertOk()
             ->assertSee('Skor Tinggi');
     }
