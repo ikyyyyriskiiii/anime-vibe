@@ -93,7 +93,7 @@
             <p class="auth-copyright">&copy; {{ date('Y') }} AniVibe. Hak cipta dilindungi.</p>
         </section>
 
-        <aside class="auth-visual" aria-hidden="true">
+        <aside class="auth-visual" aria-hidden="true" @if (! empty($posters[0])) style="--cover: url('{{ $posters[0] }}')" @endif>
             @foreach ($posisiPoster as $i => [$kiri, $atas])
                 @if (! empty($posters[$i]))
                     <span class="auth-poster" style="left: {{ $kiri }}; top: {{ $atas }}">

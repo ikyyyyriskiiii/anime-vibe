@@ -5595,7 +5595,11 @@ button.dropdown-item {
         height: 330px;
         min-height: 0;
         overflow: hidden;
-        background: var(--bg);
+        background-color: var(--bg);
+        background-image: var(--cover, none);
+        background-size: cover;
+        background-position: center 30%;
+        background-repeat: no-repeat;
     }
 
     .auth-visual::after {
@@ -5605,22 +5609,6 @@ button.dropdown-item {
 
     .auth-poster {
         display: none;
-    }
-
-    .auth-poster:first-of-type {
-        display: block;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100%;
-        height: 100%;
-        aspect-ratio: auto;
-        border-radius: 0;
-        box-shadow: none;
-        background: transparent;
-    }
-
-    .auth-poster img {
-        object-position: center 30%;
     }
 
     .auth-quote,
