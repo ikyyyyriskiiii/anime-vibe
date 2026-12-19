@@ -14,6 +14,9 @@
 @endphp
 <nav class="nav" aria-label="Navigasi utama">
     <div class="nav-left">
+        <button type="button" class="nav-burger" data-drawer-open aria-label="Buka menu" aria-controls="mobile-drawer" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <a class="brand-wordmark" href="{{ route('home') }}">AniVibe</a>
         <div class="nav-links">
             <a class="nav-link {{ $aktifPopular ? 'is-active' : '' }}" href="{{ route('anime.index') }}">Populer</a>
@@ -30,6 +33,9 @@
             <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             <input type="search" name="q" value="{{ $diKatalog ? request('q') : '' }}" placeholder="Cari anime..." aria-label="Cari anime">
         </form>
+        <a class="nav-search-link" href="{{ route('anime.index') }}#cari" aria-label="Cari anime">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </a>
         @auth
             <span class="nav-divider" aria-hidden="true"></span>
             <details class="user-menu">
@@ -52,6 +58,9 @@
                     </form>
                 </div>
             </details>
+            <a class="nav-avatar-mobile" href="{{ route('profil.edit') }}" aria-label="Profil {{ auth()->user()->name }}">
+                <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+            </a>
         @else
             <a class="nav-signin" href="{{ route('login') }}">Masuk</a>
             <a class="btn btn-primary btn-sm" href="{{ route('register') }}">Daftar</a>

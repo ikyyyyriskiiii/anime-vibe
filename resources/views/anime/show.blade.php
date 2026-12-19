@@ -16,6 +16,7 @@
 @endphp
 
 @section('title', $anime->judul . ' — AniVibe')
+@section('body-class', 'body-detail')
 @section('meta-description', \Illuminate\Support\Str::limit(strip_tags($anime->sinopsis ?: 'Detail anime ' . $anime->judul . ' di AniVibe.'), 155))
 
 @push('meta')
@@ -31,6 +32,9 @@
 
 @section('content')
     <section class="detail-banner" @if ($anime->poster_url) style="--hero-bg: url('{{ $anime->poster_url }}')" @endif>
+        <a class="detail-back" href="{{ route('anime.index') }}" aria-label="Kembali ke katalog">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </a>
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-grad-left" aria-hidden="true"></div>
         <div class="hero-grad-bottom" aria-hidden="true"></div>

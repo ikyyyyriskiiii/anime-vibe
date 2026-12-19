@@ -22,6 +22,7 @@
         <header class="site-header">
             @include('layouts._navbar')
         </header>
+        @include('layouts._mobile-drawer')
 
         <main class="site-main">
             @yield('content')
@@ -82,6 +83,8 @@
             </div>
         </footer>
 
+        @include('layouts._bottom-nav')
+
         @if (auth()->check())
             @include('anime._modal-tambah')
         @endif
@@ -89,6 +92,7 @@
     @endif
 
     <script src="@assetVersi('js/dropdown.js')" defer></script>
+    <script src="@assetVersi('js/mobile-nav.js')" defer></script>
     <script src="@assetVersi('js/motion.js')" defer></script>
     <script src="@assetVersi('js/toast.js')" defer></script>
     @stack('scripts')

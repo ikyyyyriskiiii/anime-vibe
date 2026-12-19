@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Daftar Saya — AniVibe')
+@section('body-class', 'body-mylist')
 
 @section('content')
     <div class="container page-mylist">
