@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "Dark, minimal anime catalog and personal watchlist inspired by Sorai, with a violet accent, Bebas Neue display type, Bitcount wordmark, and Plus Jakarta Sans UI text.",
+  "$description": "Dark, minimal anime catalog and personal watchlist inspired by Sorai, with a violet accent, Bebas Neue display type, Bitcount wordmark, and Plus Jakarta Sans UI text; desktop 1440px and mobile 390px Figma frames.",
   "color": {
     "$type": "color",
     "primary": {
@@ -259,6 +259,42 @@
         "value": 72,
         "unit": "px"
       }
+    },
+    "mobileGutter": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "touch": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "mobileTopbar": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      }
+    },
+    "mobileNav": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "mobileSheet": {
+      "$value": {
+        "value": 390,
+        "unit": "px"
+      }
+    },
+    "drawer": {
+      "$value": {
+        "value": 300,
+        "unit": "px"
+      }
     }
   },
   "rounded": {
@@ -379,6 +415,70 @@
           "unit": "px"
         },
         "lineHeight": 1.15
+      }
+    },
+    "mobile-hero": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 40,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.05
+      }
+    },
+    "mobile-h1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 34,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.05
+      }
+    },
+    "mobile-section": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 26,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.1
+      }
+    },
+    "mobile-card-title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Bebas Neue",
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.12
       }
     },
     "brand-wordmark": {
