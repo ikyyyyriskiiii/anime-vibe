@@ -77,6 +77,19 @@ class AniListService
     }
 
     /**
+     * Anime per tahun rilis (50 per halaman), untuk menelusuri seluruh katalog AniList.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    public function halamanTahun(int $tahun, int $page, int $limit = 50): ?array
+    {
+        $query = 'query ($tahun: Int, $page: Int, $perPage: Int) { Page(page: $page, perPage: $perPage) { media(type: ANIME, isAdult: false, seasonYear: $tahun, sort: ID) { '.self::FIELDS.' } } }';
+        $media = $this->query($query, ['tahun' => $tahun, 'page' => $page, 'perPage' => $limit]);
+
+        return $media === null ? null : $this->normalisasiBanyak($media);
+    }
+
+    /**
      * Anime populer per halaman (maks 50). 1 request = 1 poin kuota AniList.
      *
      * @return array<int, array<string, mixed>>|null
@@ -119,6 +132,26 @@ class AniListService
         ]);
 
         return $media === null ? null : $this->normalisasiBanyak($media);
+    }
+
+    /**
+     * AniList kadang mengirim URL playlist di trailer.id, bukan ID video.
+     */
+    private function idYoutube(?string $site, ?string $id): ?string
+    {
+        if ((string) $site !== 'youtube' || blank($id)) {
+            return null;
+        }
+
+        if (preg_match('/^[A-Za-z0-9_-]{11}$/', $id)) {
+            return $id;
+        }
+
+        if (preg_match('/(?:v=|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/', $id, $cocok)) {
+            return $cocok[1];
+        }
+
+        return null;
     }
 
     /**
@@ -204,7 +237,7 @@ class AniListService
             'genre' => $genres !== [] ? mb_substr(implode(', ', $genres), 0, 200, 'UTF-8') : null,
             'sinopsis' => $desc !== '' ? mb_substr($desc, 0, 65000, 'UTF-8') : null,
             'poster_url' => $m['coverImage']['extraLarge'] ?? $m['coverImage']['large'] ?? null,
-            'trailer_youtube_id' => (($m['trailer']['site'] ?? '') === 'youtube') ? ($m['trailer']['id'] ?? null) : null,
+            'trailer_youtube_id' => $this->idYoutube($m['trailer']['site'] ?? null, $m['trailer']['id'] ?? null),
         ];
     }
 
